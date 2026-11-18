@@ -1,0 +1,17 @@
+{
+  "query": "请比较知识库中两个示例计算产品的显存容量与互联方式。",
+  "conversation_history": [
+    {
+      "role": "user",
+      "content": "重点关注推理部署。"
+    }
+  ],
+  "constraints": {
+    "focus": [
+      "memory_capacity_gb",
+      "interconnect"
+    ],
+    "deployment_context": "large_model_inference",
+    "must_include_evidence": true
+  }
+}

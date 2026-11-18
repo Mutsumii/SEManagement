@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "tool_name": "compare_entities",
+  "data": {
+    "entities": [
+      {
+        "entity_id": "product-demo-a",
+        "name": "示例产品 A"
+      },
+      {
+        "entity_id": "product-demo-b",
+        "name": "示例产品 B"
+      }
+    ],
+    "rows": [
+      {
+        "dimension": "memory_capacity_gb",
+        "display_name": "显存容量",
+        "unit": "GB",
+        "values": [
+          {
+            "entity_id": "product-demo-a",
+            "value": 80,
+            "display_value": "80 GB",
+            "status": "available",
+            "evidence_ids": [
+              "evidence-demo-001"
+            ]
+          },
+          {
+            "entity_id": "product-demo-b",
+            "value": null,
+            "display_value": "未找到可靠数据",
+            "status": "missing",
+            "evidence_ids": []
+          }
+        ]
+      }
+    ]
+  },
+  "evidence_ids": [
+    "evidence-demo-001"
+  ],
+  "missing_fields": [
+    "product-demo-b:memory_capacity_gb"
+  ],
+  "warnings": [
+    "合成样例，仅用于接口校验。"
+  ],
+  "error": null
+}

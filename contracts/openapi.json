@@ -1,0 +1,1029 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "G02 AI Research Agent API",
+    "version": "1.0.0",
+    "description": "G02 一期 REST API 公共契约。研究接口同步返回 AgentResponse；其他成功 API 使用统一 {ok,data,request_id} 包装。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "健康检查",
+        "responses": {
+          "200": {
+            "description": "服务可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/research/run": {
+      "post": {
+        "operationId": "runResearch",
+        "summary": "同步执行研究任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./agent-request.schema.json"
+              },
+              "examples": {
+                "default": {
+                  "summary": "合法研究请求样例",
+                  "value": {
+                    "query": "请比较知识库中两个示例计算产品的显存容量与互联方式。",
+                    "conversation_history": [
+                      {
+                        "role": "user",
+                        "content": "重点关注推理部署。"
+                      }
+                    ],
+                    "constraints": {
+                      "focus": [
+                        "memory_capacity_gb",
+                        "interconnect"
+                      ],
+                      "deployment_context": "large_model_inference",
+                      "must_include_evidence": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "研究执行结果；completed/partial/failed 均由 AgentResponse.status 表达。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./agent-response.schema.json"
+                },
+                "examples": {
+                  "default": {
+                    "summary": "合法研究响应样例",
+                    "value": {
+                      "task_id": "task-demo-001",
+                      "status": "completed",
+                      "query": "请比较知识库中两个示例计算产品的显存容量与互联方式。",
+                      "summary": "这是用于接口校验的合成示例，不代表真实产品参数。",
+                      "plan": [
+                        {
+                          "step_id": "plan-1",
+                          "description": "检索两个示例实体并确认比较维度",
+                          "status": "completed"
+                        },
+                        {
+                          "step_id": "plan-2",
+                          "description": "读取属性和证据并生成比较结果",
+                          "status": "completed"
+                        }
+                      ],
+                      "steps": [
+                        {
+                          "step_id": "exec-1",
+                          "tool_name": "search_knowledge",
+                          "status": "succeeded",
+                          "input_summary": "检索两个示例实体",
+                          "output_summary": "找到两个已发布示例实体",
+                          "evidence_ids": [
+                            "evidence-demo-001"
+                          ],
+                          "error": null
+                        },
+                        {
+                          "step_id": "exec-2",
+                          "tool_name": "compare_entities",
+                          "status": "succeeded",
+                          "input_summary": "比较显存容量和互联方式",
+                          "output_summary": "生成两个维度的结构化比较",
+                          "evidence_ids": [
+                            "evidence-demo-001",
+                            "evidence-demo-002"
+                          ],
+                          "error": null
+                        }
+                      ],
+                      "sections": [
+                        {
+                          "title": "范围说明",
+                          "content": "本次结果仅用于验证接口结构。",
+                          "citation_ids": [
+                            "evidence-demo-001"
+                          ]
+                        },
+                        {
+                          "title": "结果说明",
+                          "content": "示例值来自合成测试数据，不能作为现实产品结论。",
+                          "citation_ids": [
+                            "evidence-demo-002"
+                          ]
+                        }
+                      ],
+                      "comparison": {
+                        "columns": [
+                          {
+                            "entity_id": "product-demo-a",
+                            "name": "示例产品 A"
+                          },
+                          {
+                            "entity_id": "product-demo-b",
+                            "name": "示例产品 B"
+                          }
+                        ],
+                        "rows": [
+                          {
+                            "dimension": "memory_capacity_gb",
+                            "display_name": "显存容量",
+                            "unit": "GB",
+                            "values": [
+                              {
+                                "entity_id": "product-demo-a",
+                                "value": 80,
+                                "display_value": "80 GB",
+                                "status": "available",
+                                "evidence_ids": [
+                                  "evidence-demo-001"
+                                ]
+                              },
+                              {
+                                "entity_id": "product-demo-b",
+                                "value": null,
+                                "display_value": "未找到可靠数据",
+                                "status": "missing",
+                                "evidence_ids": []
+                              }
+                            ]
+                          },
+                          {
+                            "dimension": "interconnect",
+                            "display_name": "互联方式",
+                            "unit": null,
+                            "values": [
+                              {
+                                "entity_id": "product-demo-a",
+                                "value": "示例互联 A",
+                                "display_value": "示例互联 A",
+                                "status": "available",
+                                "evidence_ids": [
+                                  "evidence-demo-002"
+                                ]
+                              },
+                              {
+                                "entity_id": "product-demo-b",
+                                "value": "示例互联 B",
+                                "display_value": "示例互联 B",
+                                "status": "available",
+                                "evidence_ids": [
+                                  "evidence-demo-002"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "citations": [
+                        {
+                          "evidence_id": "evidence-demo-001",
+                          "source_id": "source-demo-001",
+                          "source_title": "Synthetic Contract Fixture",
+                          "url": "https://example.invalid/fixture",
+                          "locator": "fixture#memory",
+                          "quote": "Synthetic evidence text for schema validation only.",
+                          "source_version": "fixture-v1",
+                          "captured_at": "2026-11-18T00:00:00Z"
+                        },
+                        {
+                          "evidence_id": "evidence-demo-002",
+                          "source_id": "source-demo-001",
+                          "source_title": "Synthetic Contract Fixture",
+                          "url": "https://example.invalid/fixture",
+                          "locator": "fixture#interconnect",
+                          "quote": "Synthetic evidence text for schema validation only.",
+                          "source_version": "fixture-v1",
+                          "captured_at": "2026-11-18T00:00:00Z"
+                        }
+                      ],
+                      "missing_information": [
+                        {
+                          "entity_id": "product-demo-b",
+                          "field": "memory_capacity_gb",
+                          "reason": "合成样例中故意不提供该属性。"
+                        }
+                      ],
+                      "warnings": [
+                        "该响应是合成接口样例，不代表真实产品信息。"
+                      ],
+                      "error": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/knowledge/entities": {
+      "get": {
+        "operationId": "listKnowledgeEntities",
+        "summary": "查询已发布知识实体",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "industry",
+                "product",
+                "technology"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "分页实体列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityListEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/knowledge/entities/{entity_id}": {
+      "get": {
+        "operationId": "getKnowledgeEntity",
+        "summary": "查询单个已发布实体",
+        "parameters": [
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "实体详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/evidence/{evidence_id}": {
+      "get": {
+        "operationId": "getEvidence",
+        "summary": "查询证据及来源",
+        "parameters": [
+          {
+            "name": "evidence_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "证据详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/import/preview": {
+      "post": {
+        "operationId": "previewImport",
+        "summary": "预览 Dataset 导入",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "dataset"
+                ],
+                "properties": {
+                  "dataset": {
+                    "$ref": "./knowledge.schema.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "导入预览结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/import/commit": {
+      "post": {
+        "operationId": "commitImport",
+        "summary": "确认导入并进入待审核状态",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "preview_id",
+                  "confirmed_by"
+                ],
+                "properties": {
+                  "preview_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "confirmed_by": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "导入结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCommitEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/entities/{entity_id}/publish": {
+      "post": {
+        "operationId": "publishEntity",
+        "summary": "人工审核发布实体",
+        "parameters": [
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reviewed_by",
+                  "review_note"
+                ],
+                "properties": {
+                  "reviewed_by": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "review_note": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "发布结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/entities/{entity_id}/revise": {
+      "post": {
+        "operationId": "reviseEntity",
+        "summary": "提交实体新版本修订",
+        "parameters": [
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "revised_by",
+                  "reason",
+                  "entity"
+                ],
+                "properties": {
+                  "revised_by": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "entity": {
+                    "$ref": "./knowledge.schema.json#/$defs/entity"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "修订后的实体",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "details"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "status",
+              "database",
+              "llm_configured"
+            ],
+            "properties": {
+              "status": {
+                "const": "ok"
+              },
+              "database": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "error"
+                ]
+              },
+              "llm_configured": {
+                "type": "boolean"
+              }
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "EntityListEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "items",
+              "total",
+              "limit",
+              "offset"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "./knowledge.schema.json#/$defs/entity"
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "EntityEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "./knowledge.schema.json#/$defs/entity"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "EvidenceEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/EvidenceDetail"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "ImportPreviewEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "preview_id",
+              "valid",
+              "entity_count",
+              "source_count",
+              "evidence_count",
+              "errors",
+              "warnings",
+              "duplicate_candidates"
+            ],
+            "properties": {
+              "preview_id": {
+                "type": "string"
+              },
+              "valid": {
+                "type": "boolean"
+              },
+              "entity_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "warnings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "duplicate_candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "ImportCommitEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok",
+          "data",
+          "request_id"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "created_count",
+              "skipped_count",
+              "failed_count"
+            ],
+            "properties": {
+              "created_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "EvidenceDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "source_id",
+          "entity_id",
+          "attribute_id",
+          "locator",
+          "quote",
+          "captured_at",
+          "source_version",
+          "source"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "entity_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "attribute_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locator": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "title",
+              "publisher",
+              "url",
+              "source_type",
+              "published_at",
+              "accessed_at",
+              "source_version"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string"
+              },
+              "publisher": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri"
+              },
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "official_doc",
+                  "vendor_page",
+                  "paper",
+                  "dataset",
+                  "other"
+                ]
+              },
+              "published_at": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "accessed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "source_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "ApiError": {
+        "description": "统一 API 错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      }
+    }
+  }
+}

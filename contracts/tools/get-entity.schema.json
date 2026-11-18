@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g02.local/contracts/tools/get-entity.schema.json",
+  "title": "get_entity",
+  "description": "get_entity 工具输入参数。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id"
+  ],
+  "properties": {
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

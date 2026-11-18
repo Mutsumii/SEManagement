@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g02.local/contracts/tools/search-knowledge.schema.json",
+  "title": "search_knowledge",
+  "description": "search_knowledge 工具输入参数。只检索 published 知识。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "entity_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "industry",
+          "product",
+          "technology"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 10
+    }
+  }
+}

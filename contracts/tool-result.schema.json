@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g02.local/contracts/tool-result.schema.json",
+  "title": "G02 Tool Result",
+  "description": "四个专业工具统一返回结构。查询无结果仍是 ok=true；只有执行失败才是 ok=false。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "tool_name",
+    "data",
+    "evidence_ids",
+    "missing_fields",
+    "warnings",
+    "error"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "tool_name": {
+      "type": "string",
+      "enum": [
+        "search_knowledge",
+        "get_entity",
+        "get_evidence",
+        "compare_entities"
+      ]
+    },
+    "data": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "uniqueItems": true
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "error": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "retryable"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "tool_name": {
+            "const": "search_knowledge"
+          }
+        },
+        "required": [
+          "ok",
+          "tool_name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "./tools/search-knowledge.result.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "tool_name": {
+            "const": "get_entity"
+          }
+        },
+        "required": [
+          "ok",
+          "tool_name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "./tools/get-entity.result.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "tool_name": {
+            "const": "get_evidence"
+          }
+        },
+        "required": [
+          "ok",
+          "tool_name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "./tools/get-evidence.result.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "tool_name": {
+            "const": "compare_entities"
+          }
+        },
+        "required": [
+          "ok",
+          "tool_name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "./tools/compare-entities.result.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

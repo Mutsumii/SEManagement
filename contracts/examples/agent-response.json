@@ -1,0 +1,154 @@
+{
+  "task_id": "task-demo-001",
+  "status": "completed",
+  "query": "请比较知识库中两个示例计算产品的显存容量与互联方式。",
+  "summary": "这是用于接口校验的合成示例，不代表真实产品参数。",
+  "plan": [
+    {
+      "step_id": "plan-1",
+      "description": "检索两个示例实体并确认比较维度",
+      "status": "completed"
+    },
+    {
+      "step_id": "plan-2",
+      "description": "读取属性和证据并生成比较结果",
+      "status": "completed"
+    }
+  ],
+  "steps": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "input_summary": "检索两个示例实体",
+      "output_summary": "找到两个已发布示例实体",
+      "evidence_ids": [
+        "evidence-demo-001"
+      ],
+      "error": null
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "compare_entities",
+      "status": "succeeded",
+      "input_summary": "比较显存容量和互联方式",
+      "output_summary": "生成两个维度的结构化比较",
+      "evidence_ids": [
+        "evidence-demo-001",
+        "evidence-demo-002"
+      ],
+      "error": null
+    }
+  ],
+  "sections": [
+    {
+      "title": "范围说明",
+      "content": "本次结果仅用于验证接口结构。",
+      "citation_ids": [
+        "evidence-demo-001"
+      ]
+    },
+    {
+      "title": "结果说明",
+      "content": "示例值来自合成测试数据，不能作为现实产品结论。",
+      "citation_ids": [
+        "evidence-demo-002"
+      ]
+    }
+  ],
+  "comparison": {
+    "columns": [
+      {
+        "entity_id": "product-demo-a",
+        "name": "示例产品 A"
+      },
+      {
+        "entity_id": "product-demo-b",
+        "name": "示例产品 B"
+      }
+    ],
+    "rows": [
+      {
+        "dimension": "memory_capacity_gb",
+        "display_name": "显存容量",
+        "unit": "GB",
+        "values": [
+          {
+            "entity_id": "product-demo-a",
+            "value": 80,
+            "display_value": "80 GB",
+            "status": "available",
+            "evidence_ids": [
+              "evidence-demo-001"
+            ]
+          },
+          {
+            "entity_id": "product-demo-b",
+            "value": null,
+            "display_value": "未找到可靠数据",
+            "status": "missing",
+            "evidence_ids": []
+          }
+        ]
+      },
+      {
+        "dimension": "interconnect",
+        "display_name": "互联方式",
+        "unit": null,
+        "values": [
+          {
+            "entity_id": "product-demo-a",
+            "value": "示例互联 A",
+            "display_value": "示例互联 A",
+            "status": "available",
+            "evidence_ids": [
+              "evidence-demo-002"
+            ]
+          },
+          {
+            "entity_id": "product-demo-b",
+            "value": "示例互联 B",
+            "display_value": "示例互联 B",
+            "status": "available",
+            "evidence_ids": [
+              "evidence-demo-002"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "evidence_id": "evidence-demo-001",
+      "source_id": "source-demo-001",
+      "source_title": "Synthetic Contract Fixture",
+      "url": "https://example.invalid/fixture",
+      "locator": "fixture#memory",
+      "quote": "Synthetic evidence text for schema validation only.",
+      "source_version": "fixture-v1",
+      "captured_at": "2026-11-18T00:00:00Z"
+    },
+    {
+      "evidence_id": "evidence-demo-002",
+      "source_id": "source-demo-001",
+      "source_title": "Synthetic Contract Fixture",
+      "url": "https://example.invalid/fixture",
+      "locator": "fixture#interconnect",
+      "quote": "Synthetic evidence text for schema validation only.",
+      "source_version": "fixture-v1",
+      "captured_at": "2026-11-18T00:00:00Z"
+    }
+  ],
+  "missing_information": [
+    {
+      "entity_id": "product-demo-b",
+      "field": "memory_capacity_gb",
+      "reason": "合成样例中故意不提供该属性。"
+    }
+  ],
+  "warnings": [
+    "该响应是合成接口样例，不代表真实产品信息。"
+  ],
+  "error": null
+}

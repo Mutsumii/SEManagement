@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g02.local/contracts/tools/get-evidence.schema.json",
+  "title": "get_evidence",
+  "description": "get_evidence 工具输入参数。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_ids"
+  ],
+  "properties": {
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true
+    }
+  }
+}

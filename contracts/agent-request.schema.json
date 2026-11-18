@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g02.local/contracts/agent-request.schema.json",
+  "title": "G02 Agent Request",
+  "description": "同步研究接口的请求体。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000
+    },
+    "conversation_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "content"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        }
+      },
+      "maxItems": 20,
+      "default": []
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "focus": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "deployment_context": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "must_include_evidence": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  }
+}
