@@ -1,0 +1,70 @@
+# 本地启动与重新部署
+
+冻结地址：
+
+- 后端 `http://127.0.0.1:8000`
+- 前端 `http://127.0.0.1:5173`
+- 数据库文件 `data/g02.db`，运行时文件不提交
+- 模型配置只放在仓库根目录的 `.env`，由 `.env.example` 复制
+
+Python 基线是 3.11.x，Node.js 基线是 20。版本文件 `.python-version` 和 `.nvmrc` 由成员 1 写入团队已经验证的版本。文件缺失时，部署检查失败，不能用手写一个未验证的补丁号代替。
+
+## 第一次准备
+
+```text
+python -m venv .venv
+.venv\Scripts\python -m pip install -r tests\requirements.txt
+copy .env.example .env
+```
+
+`.env` 里的 `LLM_API_KEY` 只在本地填写。超时保持 60、10 和 180 秒，自动重试保持 1 次。
+
+后端依赖清单 `backend/requirements.txt` 由成员 4 提供。文件交付后，在同一个虚拟环境里安装它。前端依赖在 `frontend/` 里执行 `npm ci`。
+
+## 启动前检查
+
+```text
+.venv\Scripts\python scripts\run_local.py --check
+```
+
+输出 `PREFLIGHT PASS` 才可以启动。输出 `DEPLOY FAIL` 时，退出码是 2，进程不会被拉起。Windows 也可以执行 `scripts\run_local.ps1 --check`，Unix 执行 `sh scripts/run_local.sh --check`。
+
+## 启动
+
+```text
+.venv\Scripts\python scripts\run_local.py
+```
+
+脚本会启动：
+
+- `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`，工作目录是 `backend/`
+- `npm run dev -- --host 127.0.0.1 --port 5173`，工作目录是 `frontend/`
+
+记下两个 PID。停止时结束这两个进程。
+
+## 重新部署验证
+
+1. 结束上一轮后端和前端进程。
+2. 不删除源码。只有准备重建知识库时才删除本地 `data/g02.db`。
+3. 重新执行启动前检查和启动命令。
+4. 执行：
+
+```text
+.venv\Scripts\python scripts\redeploy_verify.py --junit evaluation\results\pytest-junit.xml
+```
+
+命令会重跑契约校验、任务集校验、环境检查和 `GET /api/v1/health`。API 可用时继续测量基本性能。结果写入：
+
+- `evaluation/results/release-gate.json`
+- `docs/testing/test-report.md`
+- `docs/testing/known-issues.md`
+
+输出 `RELEASE READY` 且退出码为 0，才表示这次部署可以进入验收。输出 `RELEASE NOT READY` 时退出码为 1，报告里的 FAIL 和 BLOCKED 就是没有通过的项。
+
+## 固定任务实跑
+
+```text
+.venv\Scripts\python evaluation\scripts\run_agent_tasks.py --live
+```
+
+不加 `--live` 时只检查任务文件，每条状态都是 `NOT_RUN`。实跑结果写入 `evaluation/results/agent-live.json`，之后再跑一次发布门禁，十二条阻塞项才会读取这些结果。

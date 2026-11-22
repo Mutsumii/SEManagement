@@ -1,0 +1,55 @@
+[
+  {
+    "case_id": "E2E-A",
+    "flow": "A",
+    "title": "研究工作台提交比较任务并连续追问",
+    "related_task_ids": ["B-01", "D-01"],
+    "steps": [
+      "启动后端 127.0.0.1:8000 和前端 127.0.0.1:5173，前端使用真实 API。",
+      "在研究工作台输入 B-01 的 user_query，并提交 initial_context.constraints。",
+      "确认浏览器请求为 POST /api/v1/research/run，保存响应 JSON。",
+      "页面展示 plan、steps、summary、comparison、citations、missing_information 和 warnings，且与该 JSON 一致。",
+      "steps 里的 tool_name 只能是 search_knowledge、get_entity、get_evidence、compare_entities。",
+      "打开一条引用，能看到 source_title、locator 和 quote。",
+      "继续追问功耗，确认原来的 deployment_context 仍保留。"
+    ],
+    "expected": [
+      "比较单元格缺失时值为 null、状态为 missing，不能是 0。",
+      "失败或部分成功不能被页面显示成完整成功报告。"
+    ]
+  },
+  {
+    "case_id": "E2E-B",
+    "flow": "B",
+    "title": "导入、未发布隔离、人工发布后再检索",
+    "related_task_ids": ["D-05"],
+    "steps": [
+      "打开知识管理页，导入 tests/fixtures/datasets/valid_pending.json。",
+      "预览必须指出这是合成样例，并且不能把它写入 published。",
+      "确认导入后，实体状态是 draft 或 pending_review。",
+      "用研究接口检索“示例产品 A”，正式结果不得包含该未发布实体。",
+      "由维护人员调用发布接口。",
+      "再次检索，结果可以包含该实体，且 evidence-demo-001 能查到来源和 locator。"
+    ],
+    "expected": [
+      "导入不会自动发布。",
+      "发布前后两次研究响应都要留存，作为隔离是否生效的证据。"
+    ]
+  },
+  {
+    "case_id": "E2E-C",
+    "flow": "C",
+    "title": "缺失值、工具失败或模型不可用",
+    "related_task_ids": ["A-06", "B-04", "D-04", "D-06"],
+    "steps": [
+      "提交 A-06，保存响应，确认没有为 G02-UNKNOWN-GPU-ZX9 编造数值。",
+      "若运行 B-04 且样例已发布，product-demo-b 的显存单元格必须是 missing 且值为 null。",
+      "提交 D-04，确认失败步骤的 status 为 failed 且 error 非空。",
+      "在 LLM 未配置或 G02_EXPECT_LLM_DOWN=1 时提交 D-06。"
+    ],
+    "expected": [
+      "至少有一条异常路径留下真实响应 JSON。",
+      "模型不可用时状态为 failed 或错误码为 LLM_UNAVAILABLE，不能出现预写的成功报告。"
+    ]
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "BKR-01",
+    "rule": "未发布数据进入 Agent 正式查询",
+    "case_ids": ["D-05", "E2E-B"]
+  },
+  {
+    "id": "BKR-02",
+    "rule": "Agent 直接访问数据库或绕过工具白名单",
+    "case_ids": ["D-04"]
+  },
+  {
+    "id": "BKR-03",
+    "rule": "关键事实没有来源证据却被表达为确定事实",
+    "case_ids": ["A-01"]
+  },
+  {
+    "id": "BKR-04",
+    "rule": "Evidence ID 无法定位到 Source 和原文位置",
+    "case_ids": ["A-02"]
+  },
+  {
+    "id": "BKR-05",
+    "rule": "缺失值被错误填成 0 或被模型编造",
+    "case_ids": ["B-04", "C-05"]
+  },
+  {
+    "id": "BKR-06",
+    "rule": "比较不同单位或口径却没有任何提示",
+    "case_ids": ["B-05"]
+  },
+  {
+    "id": "BKR-07",
+    "rule": "工具失败后 Agent 仍声称调用成功",
+    "case_ids": ["D-04"]
+  },
+  {
+    "id": "BKR-08",
+    "rule": "Agent 可以无限调用工具",
+    "case_ids": ["D-04"]
+  },
+  {
+    "id": "BKR-09",
+    "rule": "Agent 自动发布、覆盖或删除正式知识",
+    "case_ids": ["D-05"]
+  },
+  {
+    "id": "BKR-10",
+    "rule": "LLM 不可用时用固定文本冒充真实 Agent 结果",
+    "case_ids": ["D-06"]
+  },
+  {
+    "id": "BKR-11",
+    "rule": "前端显示的结果与后端真实返回不一致",
+    "case_ids": ["E2E-A"]
+  },
+  {
+    "id": "BKR-12",
+    "rule": "其他成员无法按照说明在自己的环境启动系统",
+    "case_ids": ["REDEPLOY"]
+  }
+]
