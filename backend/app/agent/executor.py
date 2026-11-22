@@ -1,0 +1,487 @@
+"""Bounded single-Agent tool execution loop and evidence coverage checker (Section 7.5–7.7)."""
+from __future__ import annotations
+
+import logging
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from .config import ALLOWED_TOOL_NAMES, AgentConfig
+from .model_client import ModelClient
+from .planner import ResearchPlanContext
+from .prompts import TOOL_STEP_SYSTEM_PROMPT, build_tool_step_user_prompt
+from .registry import ToolCallLog, ToolNotAllowedError, ToolRegistry
+from .schemas import (
+    CitationItem,
+    ComparisonCell,
+    ComparisonColumn,
+    ComparisonRow,
+    ComparisonTable,
+    ExecutionStep,
+    MissingInfoItem,
+    PlanStep,
+    ToolName,
+    ToolResult,
+)
+
+logger = logging.getLogger("g02.agent.executor")
+
+
+@dataclass
+class ExecutionState:
+    """Aggregated verifiable state produced by bounded professional tool calls."""
+
+    plan_steps: list[PlanStep] = field(default_factory=list)
+    execution_steps: list[ExecutionStep] = field(default_factory=list)
+    tool_logs: list[ToolCallLog] = field(default_factory=list)
+    discovered_entities: dict[str, dict[str, Any]] = field(default_factory=dict)
+    entity_details: dict[str, dict[str, Any]] = field(default_factory=dict)
+    comparison_table: ComparisonTable = field(default_factory=ComparisonTable)
+    resolved_citations: dict[str, CitationItem] = field(default_factory=dict)
+    referenced_evidence_ids: set[str] = field(default_factory=set)
+    unresolved_evidence_ids: set[str] = field(default_factory=set)
+    missing_information: list[MissingInfoItem] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    succeeded_calls: int = 0
+    failed_calls: int = 0
+    budget_exhausted: bool = False
+    timed_out: bool = False
+    observations: list[dict[str, Any]] = field(default_factory=list)
+
+    def add_warning(self, warning: str) -> None:
+        cleaned = warning.strip()
+        if cleaned and cleaned not in self.warnings:
+            self.warnings.append(cleaned)
+
+    def add_missing(self, entity_id: str | None, field_name: str, reason: str) -> None:
+        key = (entity_id, field_name)
+        for existing in self.missing_information:
+            if (existing.entity_id, existing.field) == key:
+                return
+        self.missing_information.append(
+            MissingInfoItem(entity_id=entity_id, field=field_name, reason=reason)
+        )
+
+
+def _format_output_summary(result: ToolResult) -> str:
+    if not result.ok:
+        code = result.error.code if result.error else "UNKNOWN_ERROR"
+        msg = result.error.message if result.error else "Tool execution failed."
+        return f"调用失败 ({code}): {msg}"
+
+    data = result.data if isinstance(result.data, dict) else {}
+    if result.tool_name == "search_knowledge":
+        items = data.get("items", [])
+        return f"检索到 {len(items)} 条已发布实体，关联 {len(result.evidence_ids)} 条证据"
+    if result.tool_name == "get_entity":
+        attrs = data.get("attributes", [])
+        name = data.get("name", data.get("entity_id", ""))
+        return f"获取实体「{name}」详情，包含 {len(attrs)} 项属性与 {len(result.evidence_ids)} 条证据"
+    if result.tool_name == "get_evidence":
+        items = data.get("items", [])
+        miss = len(result.missing_fields)
+        suffix = f"，缺失 {miss} 条未解析证据" if miss else ""
+        return f"核实 {len(items)} 条证据详情与来源{suffix}"
+    if result.tool_name == "compare_entities":
+        entities = data.get("entities", [])
+        rows = data.get("rows", [])
+        return f"完成 {len(entities)} 个实体在 {len(rows)} 个维度上的结构化比较"
+    return "工具执行成功"
+
+
+def _parse_missing_field_entry(raw_entry: str, tool_name: str) -> tuple[str | None, str, str]:
+    if ":" in raw_entry:
+        left, right = raw_entry.split(":", 1)
+        if left == "query":
+            return (
+                None,
+                right or raw_entry,
+                "当前已发布知识库中未检索到与该关键词匹配的实体。",
+            )
+        return (
+            left or None,
+            right or raw_entry,
+            f"工具 {tool_name} 报告该实体的此属性在当前已发布知识库中缺失。",
+        )
+    if tool_name == "get_evidence":
+        return (
+            None,
+            raw_entry,
+            f"证据 ID '{raw_entry}' 无法通过证据查询接口解析，相关内容已降级为未核实。",
+        )
+    return (
+        None,
+        raw_entry,
+        f"工具 {tool_name} 报告缺少字段 '{raw_entry}'。",
+    )
+
+
+class ResearchExecutor:
+    """Executes bounded whitelist tool calls, checks evidence coverage, and detects conflicts."""
+
+    def __init__(
+        self,
+        registry: ToolRegistry,
+        model_client: ModelClient,
+        config: AgentConfig,
+    ) -> None:
+        self.registry = registry
+        self.model_client = model_client
+        self.config = config
+
+    def execute(
+        self,
+        query: str,
+        plan_context: ResearchPlanContext,
+        *,
+        deadline_monotonic: float,
+    ) -> ExecutionState:
+        scoped_registry = self.registry.scoped(
+            max_calls=self.config.max_tool_calls,
+            timeout_seconds=self.config.tool_timeout_seconds,
+        )
+        state = ExecutionState(
+            plan_steps=[step.model_copy(deep=True) for step in plan_context.plan_steps]
+        )
+        if state.plan_steps:
+            state.plan_steps[0].status = "in_progress"
+
+        for note in plan_context.constraint_change_notes:
+            state.add_warning(note)
+
+        step_index = 0
+        supplement_round = 0
+        initial_phase_done = False
+
+        # Bounded tool decision loop: strictly capped at config.max_tool_calls (<= 8)
+        while scoped_registry.remaining_budget > 0:
+            remaining_time = deadline_monotonic - time.monotonic()
+            if remaining_time <= 2.0:
+                state.timed_out = True
+                state.add_warning(
+                    f"研究任务接近总超时上限 ({self.config.research_timeout_seconds}s)，已停止后续工具调用。"
+                )
+                break
+
+            unresolved = sorted(
+                state.referenced_evidence_ids
+                - set(state.resolved_citations.keys())
+                - state.unresolved_evidence_ids
+            )
+            discovered_summary = [
+                {
+                    "entity_id": eid,
+                    "entity_type": ent.get("entity_type"),
+                    "name": ent.get("name"),
+                    "details_loaded": eid in state.entity_details,
+                }
+                for eid, ent in state.discovered_entities.items()
+            ]
+
+            user_prompt = build_tool_step_user_prompt(
+                query=query,
+                plan_context=plan_context.to_prompt_dict(),
+                remaining_budget=scoped_registry.remaining_budget,
+                supplement_round=supplement_round,
+                max_supplement_rounds=self.config.max_supplement_rounds,
+                observations=state.observations,
+                unresolved_evidence_ids=unresolved,
+                discovered_entities=discovered_summary,
+            )
+
+            decision = self.model_client.complete_json(
+                system_prompt=TOOL_STEP_SYSTEM_PROMPT,
+                user_prompt=user_prompt,
+                temperature=0.0,
+                timeout_seconds=min(float(self.config.llm_timeout_seconds), remaining_time),
+            )
+
+            action = str(decision.get("action") or "finish").strip().lower()
+            if action == "finish":
+                break
+
+            if action != "call_tool":
+                state.add_warning(f"工具决策返回未知动作 '{action}'，已停止工具调度。")
+                break
+
+            raw_tool_name = str(decision.get("tool_name") or "").strip()
+            arguments = decision.get("arguments")
+            if not isinstance(arguments, dict):
+                arguments = {}
+            input_summary = str(
+                decision.get("input_summary") or f"调用工具 {raw_tool_name}"
+            ).strip()
+
+            # Track supplementary rounds once initial search/entity/compare cycle has run
+            if initial_phase_done and raw_tool_name in {"search_knowledge", "get_entity"}:
+                supplement_round += 1
+                if supplement_round > self.config.max_supplement_rounds:
+                    state.add_warning(
+                        f"已达到最大补充查询轮次上限（{self.config.max_supplement_rounds} 轮），停止继续补充查询。"
+                    )
+                    break
+
+            if raw_tool_name not in ALLOWED_TOOL_NAMES:
+                state.add_warning(
+                    f"已拦截未在白名单中的工具调用请求：'{raw_tool_name}'。"
+                )
+                continue
+
+            step_index += 1
+            result = self._invoke_and_record(
+                scoped_registry=scoped_registry,
+                state=state,
+                step_id=f"exec-{step_index}",
+                tool_name=raw_tool_name,  # type: ignore[arg-type]
+                arguments=arguments,
+                input_summary=input_summary,
+            )
+
+            if result.ok and raw_tool_name in {"get_entity", "compare_entities"}:
+                initial_phase_done = True
+
+            if scoped_registry.remaining_budget == 0:
+                state.budget_exhausted = True
+                state.add_warning(
+                    f"已达到单任务最大专业工具调用次数上限（{self.config.max_tool_calls} 次），停止继续调用。"
+                )
+                break
+
+        # Post-loop evidence coverage check: automatically resolve any unverified evidence_ids
+        # within remaining tool budget & time so citations are fully grounded.
+        pending_eids = sorted(
+            state.referenced_evidence_ids
+            - set(state.resolved_citations.keys())
+            - state.unresolved_evidence_ids
+        )
+        while (
+            pending_eids
+            and scoped_registry.remaining_budget > 0
+            and (deadline_monotonic - time.monotonic()) > 2.0
+        ):
+            batch = pending_eids[:20]
+            pending_eids = pending_eids[20:]
+            step_index += 1
+            self._invoke_and_record(
+                scoped_registry=scoped_registry,
+                state=state,
+                step_id=f"exec-{step_index}",
+                tool_name="get_evidence",
+                arguments={"evidence_ids": batch},
+                input_summary=f"核实并获取 {len(batch)} 条引用证据的原文摘录与来源元数据",
+            )
+
+        # Any evidence_id still unresolved after loop must be marked unverified (Section 7.3 rule 6)
+        still_unresolved = sorted(
+            state.referenced_evidence_ids - set(state.resolved_citations.keys())
+        )
+        for eid in still_unresolved:
+            state.unresolved_evidence_ids.add(eid)
+            state.add_warning(
+                f"证据 ID '{eid}' 未能通过证据查询接口核实（可能不存在或受调用预算限制），相关引用已降级为未核实。"
+            )
+
+        # Detect source/attribute conflicts across loaded entities
+        self._detect_conflicts(state)
+
+        # Update plan step statuses accurately
+        self._finalize_plan_steps(state)
+
+        state.tool_logs = scoped_registry.logs
+        return state
+
+    def _invoke_and_record(
+        self,
+        *,
+        scoped_registry: ToolRegistry,
+        state: ExecutionState,
+        step_id: str,
+        tool_name: ToolName,
+        arguments: dict[str, Any],
+        input_summary: str,
+    ) -> ToolResult:
+        try:
+            result = scoped_registry.call(tool_name, arguments)
+        except ToolNotAllowedError as exc:
+            state.add_warning(str(exc))
+            raise
+
+        if result.ok:
+            state.succeeded_calls += 1
+        else:
+            state.failed_calls += 1
+
+        step = ExecutionStep(
+            step_id=step_id,
+            tool_name=tool_name,
+            status="succeeded" if result.ok else "failed",
+            input_summary=input_summary,
+            output_summary=_format_output_summary(result),
+            evidence_ids=list(result.evidence_ids),
+            error=result.error,
+        )
+        state.execution_steps.append(step)
+
+        for eid in result.evidence_ids:
+            state.referenced_evidence_ids.add(eid)
+
+        for warning in result.warnings:
+            state.add_warning(warning)
+
+        for mf in result.missing_fields:
+            ent_id, field_name, reason = _parse_missing_field_entry(mf, tool_name)
+            if tool_name == "get_evidence":
+                state.unresolved_evidence_ids.add(mf)
+            state.add_missing(ent_id, field_name, reason)
+
+        if result.ok and isinstance(result.data, dict):
+            self._ingest_tool_data(state, tool_name, result.data)
+        elif not result.ok and result.error is not None:
+            state.add_warning(
+                f"工具 {tool_name} 执行失败 ({result.error.code}): {result.error.message}"
+            )
+
+        # Compact observation for next LLM decision step
+        state.observations.append(
+            {
+                "step_id": step_id,
+                "tool_name": tool_name,
+                "ok": result.ok,
+                "arguments": arguments,
+                "output_summary": step.output_summary,
+                "data": result.data,
+                "evidence_ids": list(result.evidence_ids),
+                "missing_fields": list(result.missing_fields),
+                "warnings": list(result.warnings),
+                "error": result.error.model_dump(mode="json") if result.error else None,
+            }
+        )
+        return result
+
+    def _ingest_tool_data(
+        self,
+        state: ExecutionState,
+        tool_name: ToolName,
+        data: dict[str, Any],
+    ) -> None:
+        if tool_name == "search_knowledge":
+            for item in data.get("items", []):
+                eid = item["entity_id"]
+                state.discovered_entities[eid] = item
+                for ev_id in item.get("evidence_ids", []):
+                    state.referenced_evidence_ids.add(ev_id)
+
+        elif tool_name == "get_entity":
+            eid = data["entity_id"]
+            state.entity_details[eid] = data
+            state.discovered_entities.setdefault(
+                eid,
+                {
+                    "entity_id": eid,
+                    "entity_type": data.get("entity_type"),
+                    "name": data.get("name"),
+                },
+            )
+            for attr in data.get("attributes", []):
+                for ev_id in attr.get("evidence_ids", []):
+                    state.referenced_evidence_ids.add(ev_id)
+                if not attr.get("evidence_ids"):
+                    state.add_warning(
+                        f"实体 '{eid}' 的属性 '{attr.get('key')}' 缺少证据 ID，不得作为已核实事实。"
+                    )
+
+        elif tool_name == "get_evidence":
+            for rec in data.get("items", []):
+                src = rec["source"]
+                citation = CitationItem(
+                    evidence_id=rec["evidence_id"],
+                    source_id=rec["source_id"],
+                    source_title=src["title"],
+                    url=src.get("url"),
+                    locator=rec["locator"],
+                    quote=rec["quote"],
+                    source_version=rec.get("source_version") or src.get("source_version"),
+                    captured_at=rec["captured_at"],
+                )
+                state.resolved_citations[citation.evidence_id] = citation
+
+        elif tool_name == "compare_entities":
+            columns = [
+                ComparisonColumn(entity_id=e["entity_id"], name=e["name"])
+                for e in data.get("entities", [])
+            ]
+            rows: list[ComparisonRow] = []
+            for row_dict in data.get("rows", []):
+                cells: list[ComparisonCell] = []
+                for cell_dict in row_dict.get("values", []):
+                    status = cell_dict["status"]
+                    value = cell_dict["value"]
+                    ev_ids = list(cell_dict.get("evidence_ids", []))
+                    for ev_id in ev_ids:
+                        state.referenced_evidence_ids.add(ev_id)
+                    if status == "missing":
+                        # Hard guard: missing values must NEVER be filled with 0
+                        value = None
+                        ev_ids = []
+                        state.add_missing(
+                            cell_dict["entity_id"],
+                            row_dict["dimension"],
+                            "当前已发布知识库中未找到该维度的可靠来源数据。",
+                        )
+                    cells.append(
+                        ComparisonCell(
+                            entity_id=cell_dict["entity_id"],
+                            value=value,
+                            display_value=cell_dict["display_value"],
+                            status=status,
+                            evidence_ids=ev_ids,
+                        )
+                    )
+                rows.append(
+                    ComparisonRow(
+                        dimension=row_dict["dimension"],
+                        display_name=row_dict["display_name"],
+                        unit=row_dict.get("unit"),
+                        values=cells,
+                    )
+                )
+            state.comparison_table = ComparisonTable(columns=columns, rows=rows)
+
+    def _detect_conflicts(self, state: ExecutionState) -> None:
+        """Surface conflicting attribute values or source versions without silently merging."""
+        for entity_id, entity in state.entity_details.items():
+            attrs_by_key: dict[str, list[dict[str, Any]]] = {}
+            for attr in entity.get("attributes", []):
+                attrs_by_key.setdefault(attr["key"], []).append(attr)
+
+            for key, attr_list in attrs_by_key.items():
+                if len(attr_list) <= 1:
+                    continue
+                distinct_vals = {
+                    (str(a.get("value")), str(a.get("unit") or "")) for a in attr_list
+                }
+                if len(distinct_vals) > 1:
+                    rendered = " vs ".join(
+                        f"{a.get('value')}{(' ' + a['unit']) if a.get('unit') else ''}"
+                        f"({a.get('notes') or '无备注'})"
+                        for a in attr_list
+                    )
+                    state.add_warning(
+                        f"实体 '{entity_id}' 的属性 '{key}' 存在多来源冲突值：{rendered}。已保留各来源差异，未作静默合并。"
+                    )
+
+    @staticmethod
+    def _finalize_plan_steps(state: ExecutionState) -> None:
+        if not state.plan_steps:
+            return
+        if state.succeeded_calls == 0 and state.failed_calls > 0:
+            for step in state.plan_steps:
+                step.status = "failed"
+            return
+        for idx, step in enumerate(state.plan_steps):
+            if state.timed_out and idx == len(state.plan_steps) - 1:
+                step.status = "skipped"
+            elif state.succeeded_calls > 0:
+                step.status = "completed"
+            else:
+                step.status = "skipped"

@@ -1,0 +1,309 @@
+"""Top-level synchronous AgentService facade for POST /api/v1/research/run (Section 7 & 11.3).
+
+Member 4's FastAPI research router only needs to instantiate AgentService with the
+registered professional tools (or call AgentService.from_env()) and invoke:
+
+    response: AgentResponse = agent_service.run(request)
+"""
+from __future__ import annotations
+
+import json
+import logging
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from pydantic import ValidationError
+
+from .config import AgentConfig
+from .executor import ExecutionState, ResearchExecutor
+from .model_client import LLMUnavailableError, ModelClient, OpenAICompatibleModelClient
+from .planner import ResearchPlanner
+from .prompts import PROMPT_VERSION
+from .registry import ToolRegistry, build_default_registry
+from .result_builder import ResultBuilder
+from .schemas import AgentRequest, AgentResponse, ComparisonTable, ErrorDetail
+
+logger = logging.getLogger("g02.agent.service")
+
+
+class AgentService:
+    """Single-Agent research orchestration service (synchronous per Section 6.6 & 21.6)."""
+
+    def __init__(
+        self,
+        *,
+        registry: ToolRegistry,
+        model_client: ModelClient | None = None,
+        config: AgentConfig | None = None,
+    ) -> None:
+        self.config = config or AgentConfig.from_env()
+        self.registry = registry
+        self.model_client: ModelClient = model_client or OpenAICompatibleModelClient(
+            self.config
+        )
+        self.planner = ResearchPlanner(self.model_client)
+        self.executor = ResearchExecutor(
+            registry=self.registry,
+            model_client=self.model_client,
+            config=self.config,
+        )
+        self.result_builder = ResultBuilder(self.model_client)
+        self._last_task_record: dict[str, Any] | None = None
+
+    @classmethod
+    def from_env(
+        cls,
+        *,
+        tool_handlers: dict[str, Callable[[Any], Any]] | None = None,
+        use_mock_tools: bool | None = None,
+        model_client: ModelClient | None = None,
+    ) -> "AgentService":
+        """Build an AgentService configured from environment variables."""
+        cfg = AgentConfig.from_env()
+        resolved_mock = cfg.use_mock_tools if use_mock_tools is None else use_mock_tools
+        registry = build_default_registry(
+            handlers=tool_handlers,
+            use_mock=resolved_mock,
+            max_calls=cfg.max_tool_calls,
+            timeout_seconds=cfg.tool_timeout_seconds,
+        )
+        return cls(registry=registry, model_client=model_client, config=cfg)
+
+    @property
+    def last_task_record(self) -> dict[str, Any] | None:
+        """Return structured audit record for the most recent run (useful for tests/logging)."""
+        return self._last_task_record
+
+    def is_llm_configured(self) -> bool:
+        """Expose LLM config presence check for GET /api/v1/health without calling LLM."""
+        return self.model_client.is_configured()
+
+    def run(self, request: AgentRequest | dict[str, Any]) -> AgentResponse:
+        """Synchronously execute one bounded research task and return a contract-valid AgentResponse."""
+        if isinstance(request, dict):
+            req = AgentRequest.model_validate(request)
+        elif isinstance(request, AgentRequest):
+            req = request
+        else:
+            # Support duck-typed Pydantic model from Member 4's backend/app/schemas/agent.py
+            req = AgentRequest.model_validate(request.model_dump())
+
+        task_id = f"task-{uuid.uuid4().hex[:12]}"
+        started_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        start_mono = time.monotonic()
+        deadline = start_mono + float(self.config.research_timeout_seconds)
+
+        # Hard check: if LLM is unconfigured, never fabricate a preset answer (Section 0.2 #12, 7.8)
+        if not self.model_client.is_configured():
+            response = self._failed_response(
+                task_id=task_id,
+                query=req.query,
+                code="LLM_UNAVAILABLE",
+                message=(
+                    "模型服务未配置或不可用，无法执行研究规划与结果综合。"
+                    "请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；"
+                    "知识管理与基础查询功能不受影响。"
+                ),
+                retryable=False,
+            )
+            self._persist_record(req, response, started_at, start_mono, tool_logs=[])
+            return response
+
+        # Ensure at least one professional tool is registered
+        if not self.registry.list_tools():
+            response = self._failed_response(
+                task_id=task_id,
+                query=req.query,
+                code="TOOL_NOT_REGISTERED",
+                message="未注册任何可用的只读专业工具，Agent 无法访问已发布知识库。",
+                retryable=False,
+            )
+            self._persist_record(req, response, started_at, start_mono, tool_logs=[])
+            return response
+
+        exec_state: ExecutionState | None = None
+        try:
+            # Stage 1: Task understanding, constraint merging, and planning
+            remaining = deadline - time.monotonic()
+            if remaining <= 1.0:
+                raise TimeoutError("Research task deadline exceeded before planning.")
+
+            plan_context = self.planner.create_plan(
+                req,
+                timeout_seconds=min(float(self.config.llm_timeout_seconds), remaining),
+            )
+
+            # Stage 2: Bounded whitelist tool execution & evidence verification
+            exec_state = self.executor.execute(
+                query=req.query,
+                plan_context=plan_context,
+                deadline_monotonic=deadline,
+            )
+
+            # Stage 3: Evidence-grounded structured synthesis
+            remaining = deadline - time.monotonic()
+            if remaining <= 1.0:
+                exec_state.timed_out = True
+                if not (
+                    exec_state.discovered_entities
+                    or exec_state.entity_details
+                    or exec_state.resolved_citations
+                ):
+                    response = self._failed_response(
+                        task_id=task_id,
+                        query=req.query,
+                        code="RESEARCH_TIMEOUT",
+                        message=(
+                            f"研究任务超出总超时限制（{self.config.research_timeout_seconds}s）。"
+                        ),
+                        retryable=True,
+                        state=exec_state,
+                    )
+                    self._persist_record(
+                        req,
+                        response,
+                        started_at,
+                        start_mono,
+                        tool_logs=[log.to_dict() for log in exec_state.tool_logs],
+                    )
+                    return response
+
+            response = self.result_builder.build(
+                task_id=task_id,
+                query=req.query,
+                plan_context=plan_context,
+                state=exec_state,
+                timeout_seconds=min(
+                    float(self.config.llm_timeout_seconds), max(2.0, remaining)
+                ),
+            )
+
+        except LLMUnavailableError as exc:
+            logger.warning("Task %s failed due to LLMUnavailableError: %s", task_id, exc)
+            response = self._failed_response(
+                task_id=task_id,
+                query=req.query,
+                code="LLM_UNAVAILABLE",
+                message=f"模型服务调用失败或不可用：{exc}",
+                retryable=exc.retryable,
+                state=exec_state,
+            )
+        except TimeoutError as exc:
+            logger.warning("Task %s timed out: %s", task_id, exc)
+            response = self._failed_response(
+                task_id=task_id,
+                query=req.query,
+                code="RESEARCH_TIMEOUT",
+                message=f"研究任务执行超时：{exc}",
+                retryable=True,
+                state=exec_state,
+            )
+        except ValidationError as exc:
+            logger.exception("Task %s encountered contract validation error", task_id)
+            response = self._failed_response(
+                task_id=task_id,
+                query=req.query,
+                code="INTERNAL_ERROR",
+                message=f"Agent 内部输出契约校验失败：{exc.error_count()} 项错误。",
+                retryable=False,
+                state=exec_state,
+            )
+        except Exception as exc:
+            logger.exception("Task %s failed with unexpected error", task_id)
+            response = self._failed_response(
+                task_id=task_id,
+                query=req.query,
+                code="INTERNAL_ERROR",
+                message=f"研究任务执行出现未预期错误：{type(exc).__name__}",
+                retryable=False,
+                state=exec_state,
+            )
+
+        self._persist_record(
+            req,
+            response,
+            started_at,
+            start_mono,
+            tool_logs=[log.to_dict() for log in (exec_state.tool_logs if exec_state else [])],
+        )
+        return response
+
+    @staticmethod
+    def _failed_response(
+        *,
+        task_id: str,
+        query: str,
+        code: str,
+        message: str,
+        retryable: bool,
+        state: ExecutionState | None = None,
+    ) -> AgentResponse:
+        plan_steps = []
+        if state is not None:
+            for step in state.plan_steps:
+                copied = step.model_copy(deep=True)
+                if copied.status in ("planned", "in_progress"):
+                    copied.status = "failed"
+                plan_steps.append(copied)
+
+        return AgentResponse(
+            task_id=task_id,
+            status="failed",
+            query=query,
+            summary=message,
+            plan=plan_steps,
+            steps=list(state.execution_steps) if state is not None else [],
+            sections=[],
+            comparison=ComparisonTable(columns=[], rows=[]),
+            citations=list(state.resolved_citations.values()) if state is not None else [],
+            missing_information=list(state.missing_information) if state is not None else [],
+            warnings=list(state.warnings) if state is not None else [],
+            error=ErrorDetail(code=code, message=message, retryable=retryable),
+        )
+
+    def _persist_record(
+        self,
+        request: AgentRequest,
+        response: AgentResponse,
+        started_at: str,
+        start_mono: float,
+        tool_logs: list[dict[str, Any]],
+    ) -> None:
+        duration_ms = int((time.monotonic() - start_mono) * 1000)
+        record = {
+            "task_id": response.task_id,
+            "prompt_version": PROMPT_VERSION,
+            "started_at": started_at,
+            "duration_ms": duration_ms,
+            "status": response.status,
+            "query": request.query,
+            "constraints": request.constraints.model_dump(mode="json"),
+            "plan": [p.model_dump(mode="json") for p in response.plan],
+            "tool_calls": tool_logs,
+            "citation_ids": [c.evidence_id for c in response.citations],
+            "missing_count": len(response.missing_information),
+            "warning_count": len(response.warnings),
+            "error": response.error.model_dump(mode="json") if response.error else None,
+        }
+        self._last_task_record = record
+        logger.info(
+            "task_id=%s status=%s duration_ms=%d tool_calls=%d citations=%d error=%s",
+            response.task_id,
+            response.status,
+            duration_ms,
+            len(tool_logs),
+            len(response.citations),
+            response.error.code if response.error else "NONE",
+        )
+
+        if self.config.execution_log_path:
+            try:
+                log_path = Path(self.config.execution_log_path)
+                log_path.parent.mkdir(parents=True, exist_ok=True)
+                with log_path.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+            except OSError:
+                logger.warning("Failed to append execution audit record to %s", self.config.execution_log_path)
