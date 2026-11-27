@@ -1,0 +1,3 @@
+-r ../scripts/requirements-contract-validation.txt
+jsonschema[format]>=4.23,<5
+pytest>=8.3,<9

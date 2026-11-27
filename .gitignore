@@ -1,3 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
 .env
 .env.*
 !.env.example
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+node_modules/
+evaluation/results/pytest-junit.xml
+.DS_Store
+Thumbs.db

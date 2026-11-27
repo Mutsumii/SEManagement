@@ -1,17 +1,34 @@
 # G02 AI 算力与大模型产业研究 Agent 系统
 
-## 运行前端
+G02 是面向 AI 算力与大模型产业的研究原型，采用 Vue 3 + Vite、FastAPI、SQLite 和受控的单 Agent 调用链路。研究工具只读取已发布知识，关键事实必须关联证据；模型不可用时返回明确失败状态。
 
-使用 Node.js 20.19 及以上的 20.x 版本。以下命令都在仓库根目录执行。
+## 运行环境
+
+- Python 3.11.x
+- Node.js 20.19 及以上的 20.x 版本
+
+后端和前端分别使用 `127.0.0.1:8000` 与 `127.0.0.1:5173`。根目录 `.env.example` 包含真实 API、模型和冻结超时配置；复制为 `.env` 后填写本地模型配置，禁止提交真实密钥。
+
+## 启动后端
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+Set-Location backend
+..\.venv\Scripts\python.exe -m app.db.init_db
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+健康检查为 `GET http://127.0.0.1:8000/api/v1/health`。未配置 LLM 时，知识治理和四个只读专业工具仍可使用，研究接口会返回 `failed / LLM_UNAVAILABLE`，不会伪造研究结果。
+
+## 运行前端
 
 ```sh
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-浏览器打开 [研究工作台](http://127.0.0.1:5173/)。前端默认调用真实 API，开发服务器将 `/api` 转发到 `http://127.0.0.1:8000`。可在仓库根目录从 [.env.example](.env.example) 复制 `.env` 并修改 `G02_API_PROXY_TARGET`。生产环境可将 `frontend/dist/` 部署到静态服务，并通过同源反向代理转发 `/api`。若使用独立 API 域名，在构建前设置 `VITE_API_BASE_URL`，并由后端允许对应的前端来源。
-
-当前仓库的 FastAPI 入口为空。需要使用实现了 [OpenAPI 契约](contracts/openapi.json) 的后端，才能验证真实模型、数据库和索引流程。前端处理后端、模型不可用及接口错误。演示数据仅在显式启动 Mock 时启用。
+浏览器打开 [研究工作台](http://127.0.0.1:5173/)。前端默认调用真实 API，开发服务器将 `/api` 转发到 `http://127.0.0.1:8000`。生产环境可将 `frontend/dist/` 部署到静态服务，并通过同源反向代理转发 `/api`。
 
 ### Mock 演示
 
@@ -35,12 +52,17 @@ Mock 页面会持续标明演示模式。研究结果使用仓库的合成响应
 
 待审核列表、待审核详情和历史版本查询需要后续接口支持。人工审核页展示当前页面会话提交的导入和修订记录。确认导入返回汇总数量时，部分导入的记录会标成候选。也可以输入已核对的实体 ID 进行人工发布。已发布知识页展示服务端返回的当前发布版本。
 
-## 检查与构建
+完整启动、重新部署和发布门禁见 [部署说明](docs/operations/deployment.md)；接口以 [OpenAPI 契约](contracts/openapi.json) 为准，模块边界见 [开发接口与任务交接规范](docs/architecture/G02_开发接口与任务交接规范_v1.3.md)。
+
+## 测试与构建
 
 ```sh
+npm --prefix frontend ci
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
+python -m pytest backend/tests tests -q
 python scripts/validate_contracts.py
+python evaluation/scripts/validate_tasks.py
 ```
 
-契约检查的 Python 依赖见 [requirements-contract-validation.txt](scripts/requirements-contract-validation.txt)。
+系统测试方案、固定任务和测试报告在 [docs/testing/test-plan.md](docs/testing/test-plan.md)。当前能否发布以 [docs/testing/test-report.md](docs/testing/test-report.md) 的当次结果为准。部署检查没有通过时，不能把系统说成已经启动。

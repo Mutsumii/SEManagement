@@ -1,0 +1,175 @@
+{
+  "live": false,
+  "structural_valid": true,
+  "llm_configured": false,
+  "tasks": [
+    {
+      "case_id": "A-01",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "A-02",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "A-03",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "A-04",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "A-05",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "A-06",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "B-01",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "B-02",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "B-03",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "B-04",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "B-05",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "B-06",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "C-01",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "C-02",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "C-03",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "C-04",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "C-05",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "C-06",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "D-01",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "D-02",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "D-03",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "D-04",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "D-05",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    },
+    {
+      "case_id": "D-06",
+      "status": "NOT_RUN",
+      "errors": [
+        "未加 --live，不把结构合法记成产品通过"
+      ]
+    }
+  ]
+}
