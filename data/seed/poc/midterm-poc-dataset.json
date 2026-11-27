@@ -1,0 +1,871 @@
+{
+  "dataset_version": "1.0",
+  "entities": [
+    {
+      "entity_id": "industry-ai-compute",
+      "entity_type": "industry",
+      "name": "AI算力产业",
+      "normalized_name": "ai算力产业",
+      "aliases": [
+        "人工智能算力产业",
+        "AI计算产业"
+      ],
+      "category": "人工智能基础设施",
+      "description": "为AI训练与推理提供专用加速器、服务器、互联和软件基础设施的产业，供应和交付依赖全球半导体制造与硬件供应链。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": []
+    },
+    {
+      "entity_id": "industry-ai-data-center",
+      "entity_type": "industry",
+      "name": "AI数据中心产业",
+      "normalized_name": "ai数据中心产业",
+      "aliases": [
+        "人工智能数据中心产业",
+        "AI集群基础设施"
+      ],
+      "category": "数据中心",
+      "description": "承载AI训练和推理的数据中心基础设施产业，关注计算芯片、能源使用、数据中心规模和硬件供应链集中度。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": []
+    },
+    {
+      "entity_id": "industry-large-language-model",
+      "entity_type": "industry",
+      "name": "大模型产业",
+      "normalized_name": "大模型产业",
+      "aliases": [
+        "大型语言模型产业",
+        "基础模型产业"
+      ],
+      "category": "基础模型",
+      "description": "研发和部署大规模语言模型的产业。前沿模型主要由产业机构研发，并已进入组织采用阶段。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": []
+    },
+    {
+      "entity_id": "technology-cuda",
+      "entity_type": "technology",
+      "name": "CUDA",
+      "normalized_name": "cuda",
+      "aliases": [
+        "CUDA Toolkit"
+      ],
+      "category": "GPU计算平台",
+      "description": "NVIDIA提供的GPU加速计算平台，用于构建、调优和部署加速应用，覆盖编译器、运行时、库和分析工具。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": []
+    },
+    {
+      "entity_id": "technology-rocm",
+      "entity_type": "technology",
+      "name": "ROCm",
+      "normalized_name": "rocm",
+      "aliases": [
+        "Radeon Open Compute"
+      ],
+      "category": "GPU计算平台",
+      "description": "AMD的开源GPU计算平台，提供面向AI、HPC和领域专用工作负载的编译器、运行时和计算库。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": []
+    },
+    {
+      "entity_id": "technology-pytorch",
+      "entity_type": "technology",
+      "name": "PyTorch",
+      "normalized_name": "pytorch",
+      "aliases": [
+        "torch"
+      ],
+      "category": "深度学习框架",
+      "description": "支持CUDA与ROCm/HIP的深度学习框架。其HIP后端有意复用torch.cuda接口，以降低已有模型的迁移成本。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": []
+    },
+    {
+      "entity_id": "technology-transformer",
+      "entity_type": "technology",
+      "name": "Transformer",
+      "normalized_name": "transformer",
+      "aliases": [
+        "Transformer架构",
+        "Transformer模型"
+      ],
+      "category": "神经网络架构",
+      "description": "仅依赖注意力机制、无需循环和卷积的神经网络架构，可并行处理序列并支持多种序列转换任务。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": []
+    },
+    {
+      "entity_id": "product-nvidia-h100-sxm",
+      "entity_type": "product",
+      "name": "NVIDIA H100 SXM",
+      "normalized_name": "nvidia h100 sxm",
+      "aliases": [
+        "H100 SXM",
+        "H100 SXM5",
+        "NVIDIA H100 SXM5"
+      ],
+      "category": "数据中心GPU",
+      "description": "NVIDIA Hopper架构数据中心GPU的SXM形态，面向数据中心规模的AI训练、推理和高性能计算。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": [
+        {
+          "attribute_id": "attribute-h100-memory-capacity",
+          "entity_id": "product-nvidia-h100-sxm",
+          "key": "memory_capacity_gb",
+          "display_name": "显存容量",
+          "value": 80,
+          "normalized_value": 80,
+          "unit": "GB",
+          "comparison_key": "memory_capacity_gb",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-h100-memory-capacity"
+          ],
+          "notes": "官方规格表H100 SXM列。"
+        },
+        {
+          "attribute_id": "attribute-h100-memory-bandwidth",
+          "entity_id": "product-nvidia-h100-sxm",
+          "key": "memory_bandwidth_tb_s",
+          "display_name": "显存带宽",
+          "value": 3.35,
+          "normalized_value": 3.35,
+          "unit": "TB/s",
+          "comparison_key": "memory_bandwidth_tb_s",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-h100-memory-bandwidth"
+          ],
+          "notes": null
+        },
+        {
+          "attribute_id": "attribute-h100-interconnect",
+          "entity_id": "product-nvidia-h100-sxm",
+          "key": "interconnect",
+          "display_name": "互联技术",
+          "value": "NVIDIA NVLink: 900 GB/s; PCIe Gen5: 128 GB/s",
+          "normalized_value": null,
+          "unit": null,
+          "comparison_key": "interconnect",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-h100-interconnect"
+          ],
+          "notes": "NVLink为GPU间互联带宽，PCIe为I/O接口带宽，二者口径不同。"
+        },
+        {
+          "attribute_id": "attribute-h100-power",
+          "entity_id": "product-nvidia-h100-sxm",
+          "key": "power_consumption_w",
+          "display_name": "功耗",
+          "value": 700,
+          "normalized_value": 700,
+          "unit": "W",
+          "comparison_key": "power_consumption_w",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-h100-power"
+          ],
+          "notes": "最大热设计功耗，可配置。"
+        },
+        {
+          "attribute_id": "attribute-h100-compute-precision",
+          "entity_id": "product-nvidia-h100-sxm",
+          "key": "compute_precision",
+          "display_name": "计算精度支持",
+          "value": "FP8 Tensor Core",
+          "normalized_value": "FP8",
+          "unit": null,
+          "comparison_key": "compute_precision",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-h100-compute-precision"
+          ],
+          "notes": "选取FP8用于推理比较；官方规格表还列出FP64、FP32、TF32、BF16、FP16和INT8，当前值不宣称穷举全部精度。"
+        },
+        {
+          "attribute_id": "attribute-h100-software",
+          "entity_id": "product-nvidia-h100-sxm",
+          "key": "software_ecosystem",
+          "display_name": "软件生态",
+          "value": "CUDA; NVIDIA AI Enterprise (add-on)",
+          "normalized_value": null,
+          "unit": null,
+          "comparison_key": "software_ecosystem",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-h100-software-cuda",
+            "evidence-h100-software-ai-enterprise"
+          ],
+          "notes": "AI Enterprise在H100 SXM规格中为附加项。"
+        }
+      ]
+    },
+    {
+      "entity_id": "product-nvidia-h200-sxm",
+      "entity_type": "product",
+      "name": "NVIDIA H200 SXM",
+      "normalized_name": "nvidia h200 sxm",
+      "aliases": [
+        "H200 SXM",
+        "NVIDIA H200 SXM"
+      ],
+      "category": "数据中心GPU",
+      "description": "NVIDIA Hopper架构数据中心GPU的SXM形态，具有141GB HBM3e显存，面向生成式AI、大模型推理和高性能计算。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": [
+        {
+          "attribute_id": "attribute-h200-memory-capacity",
+          "entity_id": "product-nvidia-h200-sxm",
+          "key": "memory_capacity_gb",
+          "display_name": "显存容量",
+          "value": 141,
+          "normalized_value": 141,
+          "unit": "GB",
+          "comparison_key": "memory_capacity_gb",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-h200-memory-capacity"
+          ],
+          "notes": "官方规格表H200 SXM列。"
+        },
+        {
+          "attribute_id": "attribute-h200-memory-bandwidth",
+          "entity_id": "product-nvidia-h200-sxm",
+          "key": "memory_bandwidth_tb_s",
+          "display_name": "显存带宽",
+          "value": 4.8,
+          "normalized_value": 4.8,
+          "unit": "TB/s",
+          "comparison_key": "memory_bandwidth_tb_s",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-h200-memory-bandwidth"
+          ],
+          "notes": null
+        },
+        {
+          "attribute_id": "attribute-h200-interconnect",
+          "entity_id": "product-nvidia-h200-sxm",
+          "key": "interconnect",
+          "display_name": "互联技术",
+          "value": "NVIDIA NVLink: 900 GB/s; PCIe Gen5: 128 GB/s",
+          "normalized_value": null,
+          "unit": null,
+          "comparison_key": "interconnect",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-h200-interconnect"
+          ],
+          "notes": "NVLink为GPU间互联带宽，PCIe为I/O接口带宽，二者口径不同。"
+        },
+        {
+          "attribute_id": "attribute-h200-power",
+          "entity_id": "product-nvidia-h200-sxm",
+          "key": "power_consumption_w",
+          "display_name": "功耗",
+          "value": 700,
+          "normalized_value": 700,
+          "unit": "W",
+          "comparison_key": "power_consumption_w",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-h200-power"
+          ],
+          "notes": "最大热设计功耗，可配置。"
+        },
+        {
+          "attribute_id": "attribute-h200-compute-precision",
+          "entity_id": "product-nvidia-h200-sxm",
+          "key": "compute_precision",
+          "display_name": "计算精度支持",
+          "value": "FP8 Tensor Core",
+          "normalized_value": "FP8",
+          "unit": null,
+          "comparison_key": "compute_precision",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-h200-compute-precision"
+          ],
+          "notes": "选取FP8用于推理比较；官方规格表还列出其他精度，当前值不宣称穷举。"
+        },
+        {
+          "attribute_id": "attribute-h200-software",
+          "entity_id": "product-nvidia-h200-sxm",
+          "key": "software_ecosystem",
+          "display_name": "软件生态",
+          "value": "CUDA; NVIDIA AI Enterprise (add-on)",
+          "normalized_value": null,
+          "unit": null,
+          "comparison_key": "software_ecosystem",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-h200-software-cuda",
+            "evidence-h200-software-ai-enterprise"
+          ],
+          "notes": "AI Enterprise在H200 SXM规格中为附加项。"
+        }
+      ]
+    },
+    {
+      "entity_id": "product-amd-instinct-mi300x",
+      "entity_type": "product",
+      "name": "AMD Instinct MI300X",
+      "normalized_name": "amd instinct mi300x",
+      "aliases": [
+        "MI300X",
+        "MI300X OAM",
+        "AMD MI300X"
+      ],
+      "category": "数据中心GPU加速器",
+      "description": "AMD CDNA3架构多芯片GPU加速器，每卡具有192GB HBM3显存，面向生成式AI与HPC工作负载。",
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-11-21T10:53:29Z",
+      "updated_at": "2026-11-21T10:53:29Z",
+      "attributes": [
+        {
+          "attribute_id": "attribute-mi300x-memory-capacity",
+          "entity_id": "product-amd-instinct-mi300x",
+          "key": "memory_capacity_gb",
+          "display_name": "显存容量",
+          "value": 192,
+          "normalized_value": 192,
+          "unit": "GB",
+          "comparison_key": "memory_capacity_gb",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-mi300x-memory-capacity"
+          ],
+          "notes": "官方产品页Dedicated Memory Size。"
+        },
+        {
+          "attribute_id": "attribute-mi300x-memory-bandwidth",
+          "entity_id": "product-amd-instinct-mi300x",
+          "key": "memory_bandwidth_tb_s",
+          "display_name": "显存带宽",
+          "value": 5.3,
+          "normalized_value": 5.3,
+          "unit": "TB/s",
+          "comparison_key": "memory_bandwidth_tb_s",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-mi300x-memory-bandwidth"
+          ],
+          "notes": "官方产品页Peak Memory Bandwidth。"
+        },
+        {
+          "attribute_id": "attribute-mi300x-interconnect",
+          "entity_id": "product-amd-instinct-mi300x",
+          "key": "interconnect",
+          "display_name": "互联技术",
+          "value": "AMD Infinity Fabric: 8 links, 128 GB/s peak per link; PCIe 5.0 x16",
+          "normalized_value": null,
+          "unit": null,
+          "comparison_key": "interconnect",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-mi300x-interconnect"
+          ],
+          "notes": "Infinity Fabric链路带宽与NVIDIA NVLink的聚合口径不得直接比较。"
+        },
+        {
+          "attribute_id": "attribute-mi300x-power",
+          "entity_id": "product-amd-instinct-mi300x",
+          "key": "power_consumption_w",
+          "display_name": "功耗",
+          "value": 750,
+          "normalized_value": 750,
+          "unit": "W",
+          "comparison_key": "power_consumption_w",
+          "value_type": "number",
+          "evidence_ids": [
+            "evidence-mi300x-power"
+          ],
+          "notes": "AMD标注为Typical Board Power 750W Peak，属于板卡典型/峰值口径；不得与NVIDIA最大可配置TDP视为完全同口径。"
+        },
+        {
+          "attribute_id": "attribute-mi300x-compute-precision",
+          "entity_id": "product-amd-instinct-mi300x",
+          "key": "compute_precision",
+          "display_name": "计算精度支持",
+          "value": "FP8",
+          "normalized_value": "FP8",
+          "unit": null,
+          "comparison_key": "compute_precision",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-mi300x-compute-precision"
+          ],
+          "notes": "选取FP8用于推理比较；官方产品页还列出FP16、BF16、TF32、FP32和FP64，当前值不宣称穷举。"
+        },
+        {
+          "attribute_id": "attribute-mi300x-software",
+          "entity_id": "product-amd-instinct-mi300x",
+          "key": "software_ecosystem",
+          "display_name": "软件生态",
+          "value": "ROCm",
+          "normalized_value": null,
+          "unit": null,
+          "comparison_key": "software_ecosystem",
+          "value_type": "string",
+          "evidence_ids": [
+            "evidence-mi300x-software"
+          ],
+          "notes": "ROCm官方文档说明其面向AMD Instinct设备。"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "source-nvidia-h100-page",
+      "title": "NVIDIA H100 GPU",
+      "publisher": "NVIDIA",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "source_type": "vendor_page",
+      "published_at": null,
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "H100 SXM与H100 NVL在产品规格表中分列，数据只取H100 SXM列。"
+    },
+    {
+      "source_id": "source-nvidia-h200-page",
+      "title": "NVIDIA H200 GPU",
+      "publisher": "NVIDIA",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "source_type": "vendor_page",
+      "published_at": null,
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "H200 SXM与H200 NVL在产品规格表中分列，数据只取H200 SXM列。"
+    },
+    {
+      "source_id": "source-amd-mi300x-page",
+      "title": "AMD Instinct MI300X Accelerators",
+      "publisher": "AMD",
+      "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "source_type": "vendor_page",
+      "published_at": null,
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "产品页列出MI300X的GPU、显存、板卡和互联规格。"
+    },
+    {
+      "source_id": "source-nvidia-cuda-docs",
+      "title": "CUDA Toolkit Documentation",
+      "publisher": "NVIDIA",
+      "url": "https://docs.nvidia.com/cuda/",
+      "source_type": "official_doc",
+      "published_at": null,
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 documentation",
+      "notes": "只保存文档首页和产品页中的短摘录，不转载完整文档。"
+    },
+    {
+      "source_id": "source-amd-rocm-docs",
+      "title": "AMD ROCm Documentation",
+      "publisher": "AMD",
+      "url": "https://rocm.docs.amd.com/en/latest/",
+      "source_type": "official_doc",
+      "published_at": null,
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "ROCm 10.1.0",
+      "notes": "访问的是latest文档入口，版本号和获取日期同时记录。"
+    },
+    {
+      "source_id": "source-pytorch-docs",
+      "title": "PyTorch CUDA and HIP semantics documentation",
+      "publisher": "PyTorch Foundation",
+      "url": "https://pytorch.org/docs/stable/notes/cuda.html",
+      "source_type": "official_doc",
+      "published_at": null,
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "main; cuda.md 2e45252a4f4f85dae1383b569032c92c1faa1b86; hip.rst e9e1db4daf293cb4bf0b18ba2b22b4f9d1c8772f",
+      "notes": "HIP文档入口为https://pytorch.org/docs/stable/notes/hip.html；证据位置记录GitHub源文件路径。"
+    },
+    {
+      "source_id": "source-arxiv-transformer",
+      "title": "Attention Is All You Need",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/1706.03762v7",
+      "source_type": "paper",
+      "published_at": "2017-06-12T17:57:34Z",
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "1706.03762v7",
+      "notes": "只保存论文摘要中的短摘录，不转载论文全文。"
+    },
+    {
+      "source_id": "source-stanford-ai-index-2026",
+      "title": "The 2026 AI Index Report",
+      "publisher": "Stanford Institute for Human-Centered Artificial Intelligence",
+      "url": "https://hai.stanford.edu/ai-index/2026-ai-index-report",
+      "source_type": "other",
+      "published_at": null,
+      "accessed_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 report",
+      "notes": "产业数据取自页面Top Takeaways；具体数字仍需在使用时注明年份和地区。"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "evidence-industry-ai-compute-supply-chain",
+      "source_id": "source-stanford-ai-index-2026",
+      "entity_id": "industry-ai-compute",
+      "attribute_id": null,
+      "locator": "Top Takeaways, item 3",
+      "quote": "A single company, TSMC, fabricates almost every leading AI chip, making the global AI hardware supply chain dependent on one foundry in Taiwan—though a TSMC-U.S. expansion began operations in 2025.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 report",
+      "notes": "该摘录支撑AI算力硬件供应链集中度的描述。"
+    },
+    {
+      "evidence_id": "evidence-industry-data-center-scale",
+      "source_id": "source-stanford-ai-index-2026",
+      "entity_id": "industry-ai-data-center",
+      "attribute_id": null,
+      "locator": "Top Takeaways, item 3",
+      "quote": "The United States hosts 5,427 data centers, more than 10 times any other country, and it consumes more energy than any other country.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 report",
+      "notes": "数字限定为美国、报告对应年份语境。"
+    },
+    {
+      "evidence_id": "evidence-industry-llm-adoption",
+      "source_id": "source-stanford-ai-index-2026",
+      "entity_id": "industry-large-language-model",
+      "attribute_id": null,
+      "locator": "Top Takeaways, item 1",
+      "quote": "Industry produced over 90% of notable frontier models in 2025, and several of those models now meet or exceed human baselines on PhD-level science questions, multimodal reasoning, and competition mathematics.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 report",
+      "notes": "“notable frontier models”是报告原始口径，不外推为全部模型。"
+    },
+    {
+      "evidence_id": "evidence-technology-cuda-description",
+      "source_id": "source-nvidia-cuda-docs",
+      "entity_id": "technology-cuda",
+      "attribute_id": null,
+      "locator": "CUDA Toolkit Documentation landing page - introduction",
+      "quote": "Build, tune, and deploy accelerated applications with CUDA",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 documentation",
+      "notes": "文档首页同时列出编程指南、编译器、API和库等组件。"
+    },
+    {
+      "evidence_id": "evidence-technology-rocm-description",
+      "source_id": "source-amd-rocm-docs",
+      "entity_id": "technology-rocm",
+      "attribute_id": null,
+      "locator": "AMD ROCm landing page - AMD ROCm",
+      "quote": "ROCm is AMD’s open-source GPU computing platform: an end-to-end ecosystem of compilers, runtimes, and libraries for AI, HPC, and domain-specific workloads.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "ROCm 10.1.0",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-technology-pytorch-description",
+      "source_id": "source-pytorch-docs",
+      "entity_id": "technology-pytorch",
+      "attribute_id": null,
+      "locator": "docs/source/notes/hip.rst - HIP Interfaces Reuse the CUDA Interfaces",
+      "quote": "PyTorch for HIP intentionally reuses the existing torch.cuda interfaces.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "main; hip.rst e9e1db4daf293cb4bf0b18ba2b22b4f9d1c8772f",
+      "notes": "CUDA语义另见docs/source/notes/cuda.md。"
+    },
+    {
+      "evidence_id": "evidence-technology-transformer-description",
+      "source_id": "source-arxiv-transformer",
+      "entity_id": "technology-transformer",
+      "attribute_id": null,
+      "locator": "Abstract",
+      "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "1706.03762v7",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h100-description",
+      "source_id": "source-nvidia-h100-page",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": null,
+      "locator": "H100 GPU page - Exascale High-Performance Computing",
+      "quote": "Deploying H100 GPUs at data center scale delivers outstanding performance and brings the next generation of exascale high-performance computing (HPC) and trillion-parameter AI within the reach of all researchers.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h100-memory-capacity",
+      "source_id": "source-nvidia-h100-page",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": "attribute-h100-memory-capacity",
+      "locator": "Product Specifications - H100 SXM - GPU Memory",
+      "quote": "80GB",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h100-memory-bandwidth",
+      "source_id": "source-nvidia-h100-page",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": "attribute-h100-memory-bandwidth",
+      "locator": "Product Specifications - H100 SXM - GPU Memory Bandwidth",
+      "quote": "3.35TB/s",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h100-interconnect",
+      "source_id": "source-nvidia-h100-page",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": "attribute-h100-interconnect",
+      "locator": "Product Specifications - H100 SXM - Interconnect",
+      "quote": "NVIDIA NVLink™: 900GB/s\nPCIe Gen5: 128GB/s",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "摘录保留原表格列文本。"
+    },
+    {
+      "evidence_id": "evidence-h100-power",
+      "source_id": "source-nvidia-h100-page",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": "attribute-h100-power",
+      "locator": "Product Specifications - H100 SXM - Max Thermal Design Power (TDP)",
+      "quote": "Up to 700W (configurable)",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h100-compute-precision",
+      "source_id": "source-nvidia-h100-page",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": "attribute-h100-compute-precision",
+      "locator": "Product Specifications - H100 SXM - FP8 Tensor Core",
+      "quote": "FP8 Tensor Core *\n3,958 teraFLOPS",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "星号表示开启稀疏性时的结果；当前属性只记录支持的精度。"
+    },
+    {
+      "evidence_id": "evidence-h100-software-cuda",
+      "source_id": "source-nvidia-cuda-docs",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": "attribute-h100-software",
+      "locator": "CUDA Toolkit Documentation landing page - introduction",
+      "quote": "Build, tune, and deploy accelerated applications with CUDA",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 documentation",
+      "notes": "支撑CUDA作为NVIDIA GPU加速软件平台。"
+    },
+    {
+      "evidence_id": "evidence-h100-software-ai-enterprise",
+      "source_id": "source-nvidia-h100-page",
+      "entity_id": "product-nvidia-h100-sxm",
+      "attribute_id": "attribute-h100-software",
+      "locator": "Product Specifications - H100 SXM - NVIDIA AI Enterprise",
+      "quote": "NVIDIA AI Enterprise\nAdd-on",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h200-description",
+      "source_id": "source-nvidia-h200-page",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": null,
+      "locator": "NVIDIA H200 GPU page - The NVIDIA H200 GPU",
+      "quote": "The H200’s larger and faster memory accelerates generative AI and LLMs, while advancing scientific computing for HPC workloads with better energy efficiency and lower total cost of ownership.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h200-memory-capacity",
+      "source_id": "source-nvidia-h200-page",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": "attribute-h200-memory-capacity",
+      "locator": "Specifications - H200 SXM - GPU Memory",
+      "quote": "141GB",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h200-memory-bandwidth",
+      "source_id": "source-nvidia-h200-page",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": "attribute-h200-memory-bandwidth",
+      "locator": "Specifications - H200 SXM - GPU Memory Bandwidth",
+      "quote": "4.8TB/s",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h200-interconnect",
+      "source_id": "source-nvidia-h200-page",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": "attribute-h200-interconnect",
+      "locator": "Specifications - H200 SXM - Interconnect",
+      "quote": "NVIDIA NVLink™: 900GB/s\nPCIe Gen5: 128GB/s",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "摘录保留原表格列文本。"
+    },
+    {
+      "evidence_id": "evidence-h200-power",
+      "source_id": "source-nvidia-h200-page",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": "attribute-h200-power",
+      "locator": "Specifications - H200 SXM - Max Thermal Design Power (TDP)",
+      "quote": "Up to 700W (configurable)",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-h200-compute-precision",
+      "source_id": "source-nvidia-h200-page",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": "attribute-h200-compute-precision",
+      "locator": "Specifications - H200 SXM - FP8 Tensor Core",
+      "quote": "FP8 Tensor Core²\n3,958 TFLOPS",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "上标2表示开启稀疏性时的结果；当前属性只记录支持的精度。"
+    },
+    {
+      "evidence_id": "evidence-h200-software-cuda",
+      "source_id": "source-nvidia-cuda-docs",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": "attribute-h200-software",
+      "locator": "CUDA Toolkit Documentation landing page - introduction",
+      "quote": "Build, tune, and deploy accelerated applications with CUDA",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "2026 documentation",
+      "notes": "支撑CUDA作为NVIDIA GPU加速软件平台。"
+    },
+    {
+      "evidence_id": "evidence-h200-software-ai-enterprise",
+      "source_id": "source-nvidia-h200-page",
+      "entity_id": "product-nvidia-h200-sxm",
+      "attribute_id": "attribute-h200-software",
+      "locator": "Specifications - H200 SXM - NVIDIA AI Enterprise",
+      "quote": "NVIDIA AI Enterprise\nAdd-on",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-mi300x-description",
+      "source_id": "source-amd-mi300x-page",
+      "entity_id": "product-amd-instinct-mi300x",
+      "attribute_id": null,
+      "locator": "AMD Instinct MI300X Accelerators - overview",
+      "quote": "AMD Instinct™ MI300X accelerators are designed to deliver leadership performance for Generative AI workloads and HPC applications.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-mi300x-memory-capacity",
+      "source_id": "source-amd-mi300x-page",
+      "entity_id": "product-amd-instinct-mi300x",
+      "attribute_id": "attribute-mi300x-memory-capacity",
+      "locator": "Product Specs - GPU Specifications - GPU Memory - Dedicated Memory Size",
+      "quote": "192 GB",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "相邻字段Dedicated Memory Type为HBM3。"
+    },
+    {
+      "evidence_id": "evidence-mi300x-memory-bandwidth",
+      "source_id": "source-amd-mi300x-page",
+      "entity_id": "product-amd-instinct-mi300x",
+      "attribute_id": "attribute-mi300x-memory-bandwidth",
+      "locator": "Product Specs - GPU Specifications - GPU Memory - Peak Memory Bandwidth",
+      "quote": "5.3 TB/s",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-mi300x-interconnect",
+      "source_id": "source-amd-mi300x-page",
+      "entity_id": "product-amd-instinct-mi300x",
+      "attribute_id": "attribute-mi300x-interconnect",
+      "locator": "Product Specs - Board Specifications - Infinity Fabric Links and PCIe",
+      "quote": "Infinity Fabric™ Links\n8\nPeak Infinity Fabric™ Link Bandwidth\n128 GB/s\nBus Type\nPCIe® 5.0 x16",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "摘录合并自同一Board Specifications表的相邻字段；128GB/s为单链路峰值。"
+    },
+    {
+      "evidence_id": "evidence-mi300x-power",
+      "source_id": "source-amd-mi300x-page",
+      "entity_id": "product-amd-instinct-mi300x",
+      "attribute_id": "attribute-mi300x-power",
+      "locator": "Product Specs - Requirements - Typical Board Power (TBP)",
+      "quote": "Typical Board Power (TBP)\n750W Peak",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": null
+    },
+    {
+      "evidence_id": "evidence-mi300x-compute-precision",
+      "source_id": "source-amd-mi300x-page",
+      "entity_id": "product-amd-instinct-mi300x",
+      "attribute_id": "attribute-mi300x-compute-precision",
+      "locator": "Product Specs - GPU Specifications - Peak Eight-bit Precision (FP8) Performance",
+      "quote": "Peak Eight-bit Precision (FP8) Performance (E5M2, E4M3)\n2.61 PFLOPs",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "page-retrieved-2026-11-21",
+      "notes": "当前属性只记录支持的精度，不把性能数值写入通用比较字段。"
+    },
+    {
+      "evidence_id": "evidence-mi300x-software",
+      "source_id": "source-amd-rocm-docs",
+      "entity_id": "product-amd-instinct-mi300x",
+      "attribute_id": "attribute-mi300x-software",
+      "locator": "AMD ROCm landing page - AMD ROCm",
+      "quote": "ROCm is AMD’s open-source GPU computing platform: an end-to-end ecosystem of compilers, runtimes, and libraries for AI, HPC, and domain-specific workloads. It is open source, cross-platform (Linux and Windows), and optimized for AMD Instinct™, AMD Radeon™, and AMD Ryzen™ AI devices.",
+      "captured_at": "2026-11-21T10:53:29Z",
+      "source_version": "ROCm 10.1.0",
+      "notes": "该摘录明确ROCm面向AMD Instinct设备优化。"
+    }
+  ]
+}
