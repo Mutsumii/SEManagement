@@ -1,10 +1,10 @@
 # G02 分支集成与联调报告
 
-- 日期：2026-11-27
+- 日期：2026-11-28
 - 集成分支：`integration`
-- 集成基线：`a67e4b3`
+- 集成基线：`2112ac1`
 - 环境：Windows，Python 3.11.18，Node.js 20.19.5
-- 结论：四个远程功能分支可合并，自动化测试全部通过，现有代码链路可启动并连通；真实知识数据与 LLM 未交付，系统不能进入最终验收。
+- 结论：四个远程功能分支已合并；真实 LLM、SQLite、专业工具、Agent 和前端构建链路已连通；24 条真实任务无 FAIL。系统仍不能进入最终验收，原因是测试数据只有 10 条、部分自然语言验收项仍需人工复核，且没有完整浏览器 DOM 自动化。
 
 ## 1. 集成范围
 
@@ -30,22 +30,28 @@
 
 ## 3. 合并后测试
 
-- Python 3.11.18：`python -m pytest backend/tests tests -q`，结果为 `85 passed`。
+- Python 3.11.18：`python -m pytest backend/tests tests -q`，实时 API 与真实模型可用时为 `94 passed`。
 - Node.js 20.19.5：`npm ci` 与 `npm run build` 通过。
 - 契约校验：12 个 JSON Schema、4 个公共样例、8 个工具输入/结果 fixture、引用闭合和 OpenAPI 路径/引用面全部通过。
 - 固定任务集：24 条，A/B/C/D 四类各 6 条。
 - 启动预检：`python scripts/run_local.py --check` 输出 `PREFLIGHT PASS`。
-- 性能门禁：健康检查 20 次 p95 24.5 ms，实体列表 10 次 p95 26.0 ms。
+- 性能门禁：健康检查 20 次 p95 27.8 ms，实体列表 10 次 p95 23.2 ms。
+- 发布门禁：15 个环境/契约检查全部 PASS。
+- 24 条真实任务：23 条 `STRUCTURAL_PASS`，1 条 `BLOCKED`，0 条 `FAIL`。D-06 在模型真实可用时按规则必须保持 BLOCKED。
 
 新增 `backend/tests/agent/test_backend_tool_integration.py`，使用真实 SQLite、真实 `published` 数据和真实四个专业工具执行 Agent 编排；一次研究按 `search_knowledge -> get_entity -> get_evidence` 完成，并返回可解析的 Evidence、Source 和 locator。
 
 ## 4. 真实进程联调
 
-同时启动 FastAPI `127.0.0.1:8000` 和 Vite `127.0.0.1:5173` 后确认：
+启动 FastAPI `127.0.0.1:8000`、Vite `127.0.0.1:5173` 和真实 DeepSeek 兼容模型后确认：
 
-- 后端健康检查返回 `ok`，数据库返回 `ok`。
+- 后端健康检查返回 `ok`，数据库返回 `ok`，`llm_configured=true`。
 - Vite 页面返回 HTTP 200，`/api` 代理可访问后端健康检查。
-- 前端代理提交研究请求能到达后端；未配置 LLM 时返回 HTTP 200、`status=failed`、`error.code=LLM_UNAVAILABLE`，没有生成假报告。
+- 10 条中期 PoC 实体已由 `data/seed/poc/midterm-poc-dataset.json` 导入并人工发布；Agent 能从 SQLite 检索这些实体及证据。
+- B-01 真实模型任务完成 H100/H200 显存、带宽和功耗比较，执行检索、实体读取、比较和证据核实，返回 16 条可解析引用。
+- B-04 返回示例产品 A=80 GB、示例产品 B=`missing/null`，没有把缺失值写为 0。
+- D-04 对不存在 entity_id 保留 `get_entity failed / ENTITY_NOT_FOUND`，没有声称查询成功。
+- 另一个未配置模型的临时 API 返回 HTTP 200、`status=failed`、`error.code=LLM_UNAVAILABLE`，无步骤和假报告。
 - 使用 `tests/fixtures/datasets/valid_pending.json` 完成预览和确认导入，创建 1 个待审核实体。
 - 发布前研究查询总数为 0，Evidence 查询返回 404，证明未发布数据被隔离。
 - 人工发布后查询总数为 1，实体为 `published`，Evidence 能返回 Source 标题和 `fixture#memory` locator。
@@ -54,9 +60,10 @@
 
 ## 5. 未完成与阻塞
 
-1. 远程没有成员 2 数据分支；仓库 `data/` 没有可导入的 JSON/CSV/JSONL 知识样本，60 条有效词条未交付。
-2. 当前环境没有 LLM 配置。24 条固定任务实跑中，D-06 的模型不可用行为通过，其余 23 条只能完成结构校验，不能证明真实研究与综合能力。
-3. 发布门禁当前为 `RELEASE NOT READY`：15 个环境/契约门禁中 14 个通过，`knowledge-seed` 失败；12 个验收阻塞项中 BKR-10、BKR-12 通过。
-4. 完整浏览器交互、真实模型调用、60 条数据上的任务评测和最终验收仍需在数据和模型交付后重新执行。
+1. 成员 2 当前交付 10 个实体、18 个属性、8 个来源和 30 条证据，尚未达到 60 条有效知识；第二批数据仍需提供。
+2. 23 条结构通过只证明响应契约、工具链、引用闭合和缺失值规则；`must_include` / `must_not_claim` 的自然语言语义仍需人工逐条复核。
+3. 发布门禁当前仍为 `RELEASE NOT READY`，因为自动门禁没有把结构通过直接等同于人工语义验收，也尚未执行 E2E-A 的真实浏览器 DOM 检查。
+4. 本轮使用 12 个本地已发布实体（10 条 PoC + 2 条合成流程样例）；合成样例不计入 60 条目标。
+5. 完整浏览器交互和 60 条真实数据上的固定任务复测仍需继续执行。
 
 以上未完成项不得通过修改测试预期、使用 Mock 结果或伪造知识数据来消除。

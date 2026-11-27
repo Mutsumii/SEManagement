@@ -1,8 +1,8 @@
 # G02 系统测试报告
 
 - 测试人：成员6 陈昊
-- 生成时间：2026-11-27T15:49:23Z
-- 被测提交：29e52f6ea377889e7122894b29b914e1172f17e6
+- 生成时间：2026-11-27T18:05:36Z
+- 被测提交：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - 结论：**不能进入最终验收**
 - `release_ready`：false
 
@@ -41,9 +41,9 @@
 | python-version-file | DEF-009 | major | PASS | Python 版本文件 | 3.11.18 |
 | nvmrc | DEF-010 | major | PASS | Node 版本文件 | 20 |
 | readme-runbook | DEF-011 | major | PASS | README 运行说明入口 | README.md 指向部署说明 |
-| knowledge-seed | DEF-012 | blocker | FAIL | 可导入知识样本 | data/ 下没有 JSON、CSV 或 JSONL 知识样本 |
-| health-endpoint | DEF-013 | blocker | PASS | 健康检查 | {"ok": true, "data": {"status": "ok", "database": "ok", "llm_configured": false}, "request_id": "req_e245b0ab784d42158812bfc3dbc16cb1"} |
-| basic-performance | DEF-014 | major | PASS | 基本性能测试 | health n=20 p95=25.6ms max=28.7ms；entities n=10 p95=16.7ms max=16.7ms |
+| knowledge-seed | DEF-012 | blocker | PASS | 可导入知识样本 | data/seed/poc/midterm-poc-dataset.json |
+| health-endpoint | DEF-013 | blocker | PASS | 健康检查 | {"ok": true, "data": {"status": "ok", "database": "ok", "llm_configured": true}, "request_id": "req_015a1f32d2374d229acb0520c1a86dc9"} |
+| basic-performance | DEF-014 | major | PASS | 基本性能测试 | health n=20 p95=27.8ms max=28.8ms；entities n=10 p95=23.2ms max=23.2ms |
 | deployment-scripts | DEF-015 | blocker | PASS | 部署脚本 | 四个部署入口都存在且 Python 脚本可编译 |
 
 ## 十二条验收阻塞项
@@ -59,7 +59,7 @@
 | BKR-07 | DEF-107 | BLOCKED | 工具失败后 Agent 仍声称调用成功 | 关联用例还没有完整通过 |
 | BKR-08 | DEF-108 | BLOCKED | Agent 可以无限调用工具 | 关联用例还没有完整通过 |
 | BKR-09 | DEF-109 | BLOCKED | Agent 自动发布、覆盖或删除正式知识 | 关联用例还没有完整通过 |
-| BKR-10 | DEF-110 | PASS | LLM 不可用时用固定文本冒充真实 Agent 结果 | 关联用例通过 |
+| BKR-10 | DEF-110 | BLOCKED | LLM 不可用时用固定文本冒充真实 Agent 结果 | 关联用例还没有完整通过 |
 | BKR-11 | DEF-111 | BLOCKED | 前端显示的结果与后端真实返回不一致 | 尚未执行：E2E-A |
 | BKR-12 | DEF-112 | PASS | 其他成员无法按照说明在自己的环境启动系统 | 启动前检查和健康检查都通过 |
 
@@ -67,8 +67,8 @@
 
 ## 自动化测试
 
-- 收集用例：85
-- PASS：85
+- 收集用例：94
+- PASS：94
 - FAIL：0
 - BLOCKED：0
 - 其他跳过：0
@@ -78,21 +78,21 @@
 ### DEF-001 机器契约校验
 
 - Test ID：contract-validator
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
-- Input：耗时 0.85s；scripts/validate_contracts.py
+- Input：耗时 0.56s；scripts/validate_contracts.py
 - Expected：python scripts/validate_contracts.py 退出码 0
 - Actual：退出码 0；Validated 12 JSON Schemas, 4 public examples, 4 tool input fixtures, 4 tool result fixtures, ToolResult variants, Dataset cross-record references, AgentResponse citation references, and the exact OpenAPI path/ref surface.
-- Evidence：耗时 0.85s；scripts/validate_contracts.py
+- Evidence：耗时 0.56s；scripts/validate_contracts.py
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-002 24 条 Agent 固定任务
 
 - Test ID：fixed-tasks
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：evaluation/tasks/agent_tasks.jsonl
 - Expected：四类各不少于 6 条，且每条都能组成合法 AgentRequest
@@ -101,12 +101,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-003 Python 运行时
 
 - Test ID：python-version
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：D:\0x00zju资料合集\SEM\SEManagement\.venv311\Scripts\python.exe
 - Expected：Python 3.11.x
@@ -115,12 +115,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-004 Node.js 运行时
 
 - Test ID：node-version
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：node --version
 - Expected：Node.js 20
@@ -129,12 +129,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-005 后端启动入口
 
 - Test ID：backend-entry
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：backend/app/main.py
 - Expected：backend/app/main.py 定义 FastAPI 应用
@@ -143,12 +143,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-006 前端启动入口
 
 - Test ID：frontend-entry
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：frontend/package.json
 - Expected：frontend/package.json 含 scripts.dev
@@ -157,12 +157,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-007 后端依赖清单
 
 - Test ID：backend-requirements
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：backend/requirements.txt
 - Expected：backend/requirements.txt 是唯一后端依赖入口且非空
@@ -171,12 +171,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-008 环境变量模板
 
 - Test ID：env-example
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：.env.example
 - Expected：.env.example 只含占位符，超时等于冻结值
@@ -185,12 +185,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-009 Python 版本文件
 
 - Test ID：python-version-file
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：.python-version
 - Expected：仓库提交经团队验证的 .python-version，内容为 3.11.x
@@ -199,12 +199,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-010 Node 版本文件
 
 - Test ID：nvmrc
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：.nvmrc
 - Expected：.nvmrc 固定主版本 20
@@ -213,12 +213,12 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-011 README 运行说明入口
 
 - Test ID：readme-runbook
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：README.md
 - Expected：README 指向 docs/operations/deployment.md
@@ -227,54 +227,54 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-012 可导入知识样本
 
 - Test ID：knowledge-seed
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：data/
 - Expected：data/ 中至少有可供导入的 JSON 或 CSV 样本；有效词条目标不少于 60
-- Actual：data/ 下没有 JSON、CSV 或 JSONL 知识样本
+- Actual：data/seed/poc/midterm-poc-dataset.json
 - Evidence：data/
-- Status：FAIL
-- Defect ID：DEF-012
+- Status：PASS
+- Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-013 健康检查
 
 - Test ID：health-endpoint
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：http://127.0.0.1:8000/api/v1/health
 - Expected：GET /api/v1/health 返回 ok/data.status/database/llm_configured/request_id
-- Actual：{"ok": true, "data": {"status": "ok", "database": "ok", "llm_configured": false}, "request_id": "req_e245b0ab784d42158812bfc3dbc16cb1"}
+- Actual：{"ok": true, "data": {"status": "ok", "database": "ok", "llm_configured": true}, "request_id": "req_015a1f32d2374d229acb0520c1a86dc9"}
 - Evidence：http://127.0.0.1:8000/api/v1/health
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-014 基本性能测试
 
 - Test ID：basic-performance
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：单用户顺序请求，不是并发压测
 - Expected：顺序 20 次 GET /api/v1/health，p95 < 1000ms，单次 < 3000ms；顺序 10 次实体列表，p95 < 2000ms
-- Actual：health n=20 p95=25.6ms max=28.7ms；entities n=10 p95=16.7ms max=16.7ms
+- Actual：health n=20 p95=27.8ms max=28.8ms；entities n=10 p95=23.2ms max=23.2ms
 - Evidence：单用户顺序请求，不是并发压测
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 ### DEF-015 部署脚本
 
 - Test ID：deployment-scripts
-- Build/Commit：29e52f6ea377889e7122894b29b914e1172f17e6
+- Build/Commit：2112ac1c3e3adff39e0290993cb5aac87a02be3f
 - Environment：Windows-10-10.0.26200-SP0；Python 3.11.18；Node v20.19.5
 - Input：scripts/
 - Expected：run_local.py/.ps1/.sh 与 redeploy_verify.py 存在
@@ -283,7 +283,7 @@
 - Status：PASS
 - Defect ID：无
 - Tester：成员6 陈昊
-- Time：2026-11-27T15:49:23Z
+- Time：2026-11-27T18:05:36Z
 
 
 ## 发布判断

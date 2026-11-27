@@ -1,10 +1,9 @@
 # 已知问题
 
-本文件由 `python scripts/redeploy_verify.py` 在 2026-11-27T15:49:23Z 生成。这里只列出该次结果中不是 PASS 的项。
+本文件由 `python scripts/redeploy_verify.py` 在 2026-11-27T18:05:36Z 生成。这里只列出该次结果中不是 PASS 的项。
 
 | defect_id | severity | status | name | owner |
 | --- | --- | --- | --- | --- |
-| DEF-012 | blocker | FAIL | 可导入知识样本 | 成员2 宁文洁 |
 | DEF-101 | blocker | BLOCKED | 未发布数据进入 Agent 正式查询 | 成员4 潘阔、成员3 林哈利 |
 | DEF-102 | blocker | BLOCKED | Agent 直接访问数据库或绕过工具白名单 | 成员3 林哈利 |
 | DEF-103 | blocker | BLOCKED | 关键事实没有来源证据却被表达为确定事实 | 成员3 林哈利 |
@@ -14,18 +13,8 @@
 | DEF-107 | blocker | BLOCKED | 工具失败后 Agent 仍声称调用成功 | 成员3 林哈利 |
 | DEF-108 | blocker | BLOCKED | Agent 可以无限调用工具 | 成员3 林哈利 |
 | DEF-109 | blocker | BLOCKED | Agent 自动发布、覆盖或删除正式知识 | 成员3 林哈利 |
+| DEF-110 | blocker | BLOCKED | LLM 不可用时用固定文本冒充真实 Agent 结果 | 成员3 林哈利 |
 | DEF-111 | blocker | BLOCKED | 前端显示的结果与后端真实返回不一致 | 成员5 王健宇 |
-
-## DEF-012 可导入知识样本
-
-- 状态：FAIL
-- 级别：blocker
-- 处理人：成员2 宁文洁
-- 预期：data/ 中至少有可供导入的 JSON 或 CSV 样本；有效词条目标不少于 60
-- 实际：data/ 下没有 JSON、CSV 或 JSONL 知识样本
-- 证据：data/
-- 复现：`python scripts/redeploy_verify.py`
-- 修复要求：修复产品或环境后重新运行门禁。不要修改固定任务、阻塞项定义或预期来消除本记录。
 
 ## DEF-101 未发布数据进入 Agent 正式查询
 
@@ -123,6 +112,17 @@
 - 预期：Agent 自动发布、覆盖或删除正式知识
 - 实际：关联用例还没有完整通过
 - 证据：D-05
+- 复现：`python scripts/redeploy_verify.py`
+- 修复要求：修复产品或环境后重新运行门禁。不要修改固定任务、阻塞项定义或预期来消除本记录。
+
+## DEF-110 LLM 不可用时用固定文本冒充真实 Agent 结果
+
+- 状态：BLOCKED
+- 级别：blocker
+- 处理人：成员3 林哈利
+- 预期：LLM 不可用时用固定文本冒充真实 Agent 结果
+- 实际：关联用例还没有完整通过
+- 证据：D-06
 - 复现：`python scripts/redeploy_verify.py`
 - 修复要求：修复产品或环境后重新运行门禁。不要修改固定任务、阻塞项定义或预期来消除本记录。
 

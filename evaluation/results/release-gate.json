@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-27T15:49:23Z",
+  "generated_at": "2026-11-27T18:05:36Z",
   "tester": "成员6 陈昊",
-  "commit": "29e52f6ea377889e7122894b29b914e1172f17e6",
+  "commit": "2112ac1c3e3adff39e0290993cb5aac87a02be3f",
   "release_ready": false,
   "environment": {
     "os": "Windows-10-10.0.26200-SP0",
@@ -19,7 +19,7 @@
       "status": "PASS",
       "expected": "python scripts/validate_contracts.py 退出码 0",
       "actual": "退出码 0；Validated 12 JSON Schemas, 4 public examples, 4 tool input fixtures, 4 tool result fixtures, ToolResult variants, Dataset cross-record references, AgentResponse citation references, and the exact OpenAPI path/ref surface.",
-      "evidence": "耗时 0.85s；scripts/validate_contracts.py"
+      "evidence": "耗时 0.56s；scripts/validate_contracts.py"
     },
     {
       "id": "fixed-tasks",
@@ -126,9 +126,9 @@
       "defect_id": "DEF-012",
       "name": "可导入知识样本",
       "severity": "blocker",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "data/ 中至少有可供导入的 JSON 或 CSV 样本；有效词条目标不少于 60",
-      "actual": "data/ 下没有 JSON、CSV 或 JSONL 知识样本",
+      "actual": "data/seed/poc/midterm-poc-dataset.json",
       "evidence": "data/"
     },
     {
@@ -138,7 +138,7 @@
       "severity": "blocker",
       "status": "PASS",
       "expected": "GET /api/v1/health 返回 ok/data.status/database/llm_configured/request_id",
-      "actual": "{\"ok\": true, \"data\": {\"status\": \"ok\", \"database\": \"ok\", \"llm_configured\": false}, \"request_id\": \"req_e245b0ab784d42158812bfc3dbc16cb1\"}",
+      "actual": "{\"ok\": true, \"data\": {\"status\": \"ok\", \"database\": \"ok\", \"llm_configured\": true}, \"request_id\": \"req_015a1f32d2374d229acb0520c1a86dc9\"}",
       "evidence": "http://127.0.0.1:8000/api/v1/health"
     },
     {
@@ -148,7 +148,7 @@
       "severity": "major",
       "status": "PASS",
       "expected": "顺序 20 次 GET /api/v1/health，p95 < 1000ms，单次 < 3000ms；顺序 10 次实体列表，p95 < 2000ms",
-      "actual": "health n=20 p95=25.6ms max=28.7ms；entities n=10 p95=16.7ms max=16.7ms",
+      "actual": "health n=20 p95=27.8ms max=28.8ms；entities n=10 p95=23.2ms max=23.2ms",
       "evidence": "单用户顺序请求，不是并发压测"
     },
     {
@@ -281,8 +281,8 @@
         "D-06"
       ],
       "severity": "blocker",
-      "status": "PASS",
-      "actual": "关联用例通过",
+      "status": "BLOCKED",
+      "actual": "关联用例还没有完整通过",
       "evidence": "D-06"
     },
     {
@@ -312,13 +312,13 @@
   ],
   "summary": {
     "PASS": 16,
-    "FAIL": 1,
-    "BLOCKED": 10
+    "FAIL": 0,
+    "BLOCKED": 11
   },
   "pytest": {
     "present": true,
-    "tests": 85,
-    "passed": 85,
+    "tests": 94,
+    "passed": 94,
     "failed": 0,
     "blocked": 0,
     "skipped": 0,
