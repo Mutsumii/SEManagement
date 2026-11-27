@@ -9,7 +9,7 @@ import pytest
 
 from tests.support.contracts import is_valid
 from tests.support.dataset_rules import import_policy_errors, semantic_errors, unverified_attribute_ids
-from tests.support.paths import FIXTURES
+from tests.support.paths import FIXTURES, ROOT
 
 pytestmark = pytest.mark.contract
 
@@ -75,3 +75,19 @@ def test_attribute_without_evidence_is_unverified() -> None:
     payload = dataset()
     payload["entities"][0]["attributes"][0]["evidence_ids"] = []
     assert unverified_attribute_ids(payload) == ["attribute-demo-001"]
+
+
+def test_midterm_poc_dataset_is_valid_and_pending_review() -> None:
+    payload = json.loads(
+        (ROOT / "data" / "seed" / "poc" / "midterm-poc-dataset.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert is_valid(payload, "knowledge.schema.json")
+    assert semantic_errors(payload) == []
+    assert import_policy_errors(payload) == []
+    assert unverified_attribute_ids(payload) == []
+    assert len(payload["entities"]) == 10
+    assert len(payload["sources"]) == 8
+    assert len(payload["evidence"]) == 30
+    assert {entity["status"] for entity in payload["entities"]} == {"pending_review"}

@@ -6,10 +6,13 @@ import sqlite3
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from .core.config import load_project_env
 from .db.database import initialize,connect
 from .db.repositories.knowledge import KnowledgeError
 from .core.errors import envelope,api_error
 from .api.v1 import knowledge,evidence,admin,research
+
+load_project_env()
 
 @asynccontextmanager
 async def lifespan(app):

@@ -18,7 +18,18 @@ copy .env.example .env
 npm --prefix frontend ci
 ```
 
-`.env` 里的 `LLM_API_KEY` 只在本地填写。超时保持 60、10 和 180 秒，自动重试保持 1 次。
+`.env` 里的 `LLM_API_KEY` 只在本地填写。后端和直接调用 Agent 模块时都会自动加载仓库根目录 `.env`，已有的进程环境变量不会被覆盖。超时保持 60、10 和 180 秒，自动重试保持 1 次。
+
+OpenAI 兼容服务的配置示例：
+
+```dotenv
+LLM_PROVIDER=openai_compatible
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=你的本地密钥
+LLM_MODEL=你的模型名称
+```
+
+`LLM_BASE_URL` 可以填写 `/v1` 这样的基础地址，也可以填写完整的 `/chat/completions` 地址。修改后重启后端。
 
 后端与测试依赖必须安装到同一个 Python 3.11 虚拟环境。前端依赖以 `frontend/package-lock.json` 为准。
 

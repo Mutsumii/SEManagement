@@ -7,7 +7,18 @@ G02 是面向 AI 算力与大模型产业的研究原型，采用 Vue 3 + Vite�
 - Python 3.11.x
 - Node.js 20.19 及以上的 20.x 版本
 
-后端和前端分别使用 `127.0.0.1:8000` 与 `127.0.0.1:5173`。根目录 `.env.example` 包含真实 API、模型和冻结超时配置；复制为 `.env` 后填写本地模型配置，禁止提交真实密钥。
+后端和前端分别使用 `127.0.0.1:8000` 与 `127.0.0.1:5173`。根目录 `.env.example` 包含真实 API、模型和冻结超时配置；复制为 `.env` 后填写本地模型配置，禁止提交真实密钥。后端启动时会自动加载根目录 `.env`，进程环境变量优先于 `.env`。
+
+API Key 只填写在仓库根目录的 `.env`：
+
+```dotenv
+LLM_PROVIDER=openai_compatible
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=你的本地密钥
+LLM_MODEL=你的模型名称
+```
+
+如果使用其他 OpenAI 兼容服务，将 `LLM_BASE_URL` 和 `LLM_MODEL` 改成对应服务提供的值。修改 `.env` 后需要重启后端；前端不得使用 Key 环境变量。
 
 ## 启动后端
 

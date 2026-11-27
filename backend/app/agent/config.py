@@ -8,6 +8,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
+from ..core.config import load_project_env
+
 # Frozen contract upper bounds (Section 7.7 & 7.8)
 MAX_TOOL_CALLS: int = 8
 MAX_SUPPLEMENT_ROUNDS: int = 2
@@ -115,6 +117,7 @@ class AgentConfig:
     @classmethod
     def from_env(cls) -> "AgentConfig":
         """Load AgentConfig from environment variables with contract ceiling enforcement."""
+        load_project_env()
         return cls(
             llm_provider=os.getenv("LLM_PROVIDER", "").strip(),
             llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),

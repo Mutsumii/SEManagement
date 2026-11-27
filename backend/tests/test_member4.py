@@ -25,6 +25,8 @@ def dataset():
 @pytest.fixture
 def client(tmp_path,monkeypatch):
     monkeypatch.setenv("G02_DB_PATH",str(tmp_path/"test.db"))
+    for key in ("LLM_PROVIDER","LLM_BASE_URL","LLM_API_KEY","LLM_MODEL"):
+        monkeypatch.delenv(key,raising=False)
     with TestClient(app) as c:
         yield c
 
@@ -176,6 +178,20 @@ def test_csv_conversion_matches_frontend(client):
     for broken in ("record_type,data\nbad,{}\n", "record_type,data\nentity,not-json\n", "wrong,data\nentity,{}\n"):
         with pytest.raises(DatasetCSVError):
             parse_dataset_csv(broken)
+
+
+def test_midterm_poc_dataset_imports_as_pending_review(client):
+    root=Path(__file__).resolve().parents[2]
+    d=json.loads(
+        (root/"data/seed/poc/midterm-poc-dataset.json").read_text(encoding="utf-8")
+    )
+    assert validate_dataset(d)==[]
+    p=data(client.post("/api/v1/admin/import/preview",json={"dataset":d}))
+    assert p["valid"],p
+    assert (p["entity_count"],p["source_count"],p["evidence_count"])==(10,8,30)
+    result=data(client.post("/api/v1/admin/import/commit",json={"preview_id":p["preview_id"],"confirmed_by":"integration-test"}))
+    assert result["created_count"]==10
+    assert data(client.get("/api/v1/knowledge/entities"))["total"]==0
 
 
 def test_published_snapshot_remains_accessible_during_revision(client):
