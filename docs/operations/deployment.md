@@ -7,19 +7,20 @@
 - 数据库文件 `data/g02.db`，运行时文件不提交
 - 模型配置只放在仓库根目录的 `.env`，由 `.env.example` 复制
 
-Python 基线是 3.11.x，Node.js 基线是 20。版本文件 `.python-version` 和 `.nvmrc` 由成员 1 写入团队已经验证的版本。文件缺失时，部署检查失败，不能用手写一个未验证的补丁号代替。
+Python 基线是 3.11.x，Node.js 基线是 20。仓库已验证的版本文件为 `.python-version`（3.11.18）和 `.nvmrc`（20）。
 
 ## 第一次准备
 
 ```text
-python -m venv .venv
-.venv\Scripts\python -m pip install -r tests\requirements.txt
+py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install -r backend\requirements.txt -r tests\requirements.txt
 copy .env.example .env
+npm --prefix frontend ci
 ```
 
 `.env` 里的 `LLM_API_KEY` 只在本地填写。超时保持 60、10 和 180 秒，自动重试保持 1 次。
 
-后端依赖清单 `backend/requirements.txt` 由成员 4 提供。文件交付后，在同一个虚拟环境里安装它。前端依赖在 `frontend/` 里执行 `npm ci`。
+后端与测试依赖必须安装到同一个 Python 3.11 虚拟环境。前端依赖以 `frontend/package-lock.json` 为准。
 
 ## 启动前检查
 

@@ -13,7 +13,7 @@ G02 是面向 AI 算力与大模型产业的研究原型，采用 Vue 3 + Vite�
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt -r tests\requirements.txt
 Set-Location backend
 ..\.venv\Scripts\python.exe -m app.db.init_db
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
