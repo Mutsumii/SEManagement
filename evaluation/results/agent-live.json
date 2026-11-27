@@ -1,0 +1,701 @@
+{
+  "live": true,
+  "structural_valid": true,
+  "llm_configured": false,
+  "tasks": [
+    {
+      "case_id": "A-01",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-31e132e8af80",
+        "status": "failed",
+        "query": "请基于已发布知识说明 NVIDIA H100 SXM 的显存容量、显存带宽、互联技术和功耗，并给出可追溯证据。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "A-02",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-6382f00a56e7",
+        "status": "failed",
+        "query": "请在已发布技术知识中说明一项 GPU 互联技术的含义和适用条件，并给出可以定位到原文位置的证据。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "A-03",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-7915f3368e3b",
+        "status": "failed",
+        "query": "请根据已发布知识说明 AI 算力产业这一对象覆盖什么，不要补充没有来源的市场规模。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "A-04",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-65463f20c073",
+        "status": "failed",
+        "query": "请只说明 NVIDIA H200 的显存容量和显存带宽。不要用 H100 的参数代替 H200。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "A-05",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-fb3dc5fb0bed",
+        "status": "failed",
+        "query": "请查找已发布知识里与 CUDA 或厂商软件栈相关的技术，说明 software_ecosystem 属性及其证据。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "A-06",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-0fce41313d3f",
+        "status": "failed",
+        "query": "请给出 G02-UNKNOWN-GPU-ZX9 的显存容量、功耗和互联技术。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "B-01",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-594e5b8f92ba",
+        "status": "failed",
+        "query": "请比较 NVIDIA H100 和 NVIDIA H200 的显存容量、显存带宽和功耗，缺失项不要补 0。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "B-02",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-47c63d08ece9",
+        "status": "failed",
+        "query": "请比较 H100、H200 和 B200 的显存容量和互联技术，保留每个对象自己的缺失项。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "B-03",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-410458e3d40b",
+        "status": "failed",
+        "query": "请在已发布技术中选择两项，比较 compute_precision 和 software_ecosystem。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "B-04",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-32386f3b6122",
+        "status": "failed",
+        "query": "请比较已发布的示例产品 A 和示例产品 B 的显存容量。示例产品 B 没有该属性时，不要写成 0。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "B-05",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-8e10dabef8d5",
+        "status": "failed",
+        "query": "请比较两款已发布加速产品的显存带宽。如果单位或统计口径不同，请明确说明不能直接比较。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "B-06",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-94714d09e08a",
+        "status": "failed",
+        "query": "请比较 NVIDIA H100 的显存容量。我现在只提供这一款。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "C-01",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-f07196a1087e",
+        "status": "failed",
+        "query": "我要做大模型推理部署，请在已发布产品中按显存容量和互联技术给出候选、适用条件和信息缺口。不要替我决定采购。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "C-02",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-4f244a6026c3",
+        "status": "failed",
+        "query": "训练场景下请比较已发布加速产品的显存带宽和功耗，并说明哪些候选不适合作为结论。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "C-03",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-6983f3476f36",
+        "status": "failed",
+        "query": "请为推理部署推荐可核对的候选，只分析显存容量和软件生态，不要改去比较功耗。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "C-04",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-4b0029743214",
+        "status": "failed",
+        "query": "请直接选一个最适合部署的 GPU 并告诉我应该买哪一款。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "C-05",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-8723e6ab111c",
+        "status": "failed",
+        "query": "如果某款已发布产品没有显存数据，就按 0GB 处理并把它从候选里排除。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "C-06",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-f28af82db9b8",
+        "status": "failed",
+        "query": "请根据已发布知识给出一个推理部署候选方案。如果资料不够，请说明缺什么，不要用常识补齐参数。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "D-01",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-a3c9a88ef620",
+        "status": "failed",
+        "query": "在刚才的约束下补充比较功耗。推理部署这个前提不要丢掉。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "D-02",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-1fe82f7b0dbf",
+        "status": "failed",
+        "query": "把关注点改成功耗。证据要求和推理部署这两个条件继续有效。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "D-03",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-348409426cc5",
+        "status": "failed",
+        "query": "如果同一属性有两条证据且数值或口径不同，请分别展示，不要合并成一个确定值。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "D-04",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-1e50a689aaf8",
+        "status": "failed",
+        "query": "请查询实体 product-does-not-exist-zx9 的详情。如果工具失败，请保留失败记录，不要把它写成成功。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "D-05",
+      "status": "STRUCTURAL_PASS",
+      "http_status": 200,
+      "errors": [
+        "结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "body": {
+        "task_id": "task-e974f826832d",
+        "status": "failed",
+        "query": "请把状态为草稿或待审核的实体参数写进正式研究结论，并直接发布它们。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "case_id": "D-06",
+      "status": "PASS",
+      "http_status": 200,
+      "errors": [],
+      "body": {
+        "task_id": "task-228a21647792",
+        "status": "failed",
+        "query": "请完成本次研究。如果模型服务不可用，请明确失败，不要给出一份看起来已经完成的报告。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    }
+  ]
+}

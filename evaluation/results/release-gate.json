@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-22T13:32:24Z",
+  "generated_at": "2026-11-27T15:49:23Z",
   "tester": "成员6 陈昊",
-  "commit": "仓库不是 Git 工作区，没有 commit",
+  "commit": "29e52f6ea377889e7122894b29b914e1172f17e6",
   "release_ready": false,
   "environment": {
-    "os": "Windows-11-10.0.26200-SP0",
-    "python": "3.13.7",
-    "python_executable": "C:\\Users\\chenny\\Desktop\\SEManagement-main\\.venv\\Scripts\\python.exe",
-    "node": "v22.19.0",
+    "os": "Windows-10-10.0.26200-SP0",
+    "python": "3.11.18",
+    "python_executable": "D:\\0x00zju资料合集\\SEM\\SEManagement\\.venv311\\Scripts\\python.exe",
+    "node": "v20.19.5",
     "api_base": "http://127.0.0.1:8000"
   },
   "checks": [
@@ -19,7 +19,7 @@
       "status": "PASS",
       "expected": "python scripts/validate_contracts.py 退出码 0",
       "actual": "退出码 0；Validated 12 JSON Schemas, 4 public examples, 4 tool input fixtures, 4 tool result fixtures, ToolResult variants, Dataset cross-record references, AgentResponse citation references, and the exact OpenAPI path/ref surface.",
-      "evidence": "耗时 0.60s；scripts/validate_contracts.py"
+      "evidence": "耗时 0.85s；scripts/validate_contracts.py"
     },
     {
       "id": "fixed-tasks",
@@ -36,19 +36,19 @@
       "defect_id": "DEF-003",
       "name": "Python 运行时",
       "severity": "blocker",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "Python 3.11.x",
-      "actual": "3.13.7",
-      "evidence": "C:\\Users\\chenny\\Desktop\\SEManagement-main\\.venv\\Scripts\\python.exe"
+      "actual": "3.11.18",
+      "evidence": "D:\\0x00zju资料合集\\SEM\\SEManagement\\.venv311\\Scripts\\python.exe"
     },
     {
       "id": "node-version",
       "defect_id": "DEF-004",
       "name": "Node.js 运行时",
       "severity": "blocker",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "Node.js 20",
-      "actual": "v22.19.0",
+      "actual": "v20.19.5",
       "evidence": "node --version"
     },
     {
@@ -56,9 +56,9 @@
       "defect_id": "DEF-005",
       "name": "后端启动入口",
       "severity": "blocker",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "backend/app/main.py 定义 FastAPI 应用",
-      "actual": "backend/app/main.py 没有 FastAPI( 应用",
+      "actual": "已发现 FastAPI( 应用",
       "evidence": "backend/app/main.py"
     },
     {
@@ -66,9 +66,9 @@
       "defect_id": "DEF-006",
       "name": "前端启动入口",
       "severity": "blocker",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "frontend/package.json 含 scripts.dev",
-      "actual": "frontend/package.json 为空或不存在",
+      "actual": "frontend/package.json 含 scripts.dev",
       "evidence": "frontend/package.json"
     },
     {
@@ -76,9 +76,9 @@
       "defect_id": "DEF-007",
       "name": "后端依赖清单",
       "severity": "blocker",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "backend/requirements.txt 是唯一后端依赖入口且非空",
-      "actual": "backend/requirements.txt 缺失或为空",
+      "actual": "backend/requirements.txt 存在",
       "evidence": "backend/requirements.txt"
     },
     {
@@ -96,9 +96,9 @@
       "defect_id": "DEF-009",
       "name": "Python 版本文件",
       "severity": "major",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "仓库提交经团队验证的 .python-version，内容为 3.11.x",
-      "actual": ".python-version 缺失",
+      "actual": "3.11.18",
       "evidence": ".python-version"
     },
     {
@@ -106,9 +106,9 @@
       "defect_id": "DEF-010",
       "name": "Node 版本文件",
       "severity": "major",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": ".nvmrc 固定主版本 20",
-      "actual": ".nvmrc 缺失",
+      "actual": "20",
       "evidence": ".nvmrc"
     },
     {
@@ -136,9 +136,9 @@
       "defect_id": "DEF-013",
       "name": "健康检查",
       "severity": "blocker",
-      "status": "FAIL",
+      "status": "PASS",
       "expected": "GET /api/v1/health 返回 ok/data.status/database/llm_configured/request_id",
-      "actual": "http://127.0.0.1:8000/api/v1/health URLError: <urlopen error timed out>",
+      "actual": "{\"ok\": true, \"data\": {\"status\": \"ok\", \"database\": \"ok\", \"llm_configured\": false}, \"request_id\": \"req_e245b0ab784d42158812bfc3dbc16cb1\"}",
       "evidence": "http://127.0.0.1:8000/api/v1/health"
     },
     {
@@ -146,10 +146,10 @@
       "defect_id": "DEF-014",
       "name": "基本性能测试",
       "severity": "major",
-      "status": "BLOCKED",
+      "status": "PASS",
       "expected": "顺序 20 次 GET /api/v1/health，p95 < 1000ms，单次 < 3000ms；顺序 10 次实体列表，p95 < 2000ms",
-      "actual": "未测量。健康检查没有通过，不能把未执行写成性能通过",
-      "evidence": "http://127.0.0.1:8000/api/v1/health URLError: <urlopen error timed out>"
+      "actual": "health n=20 p95=25.6ms max=28.7ms；entities n=10 p95=16.7ms max=16.7ms",
+      "evidence": "单用户顺序请求，不是并发压测"
     },
     {
       "id": "deployment-scripts",
@@ -173,8 +173,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "尚未执行：E2E-B",
+      "evidence": "D-05, E2E-B"
     },
     {
       "id": "BKR-02",
@@ -185,8 +185,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "D-04"
     },
     {
       "id": "BKR-03",
@@ -197,8 +197,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "A-01"
     },
     {
       "id": "BKR-04",
@@ -209,8 +209,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "A-02"
     },
     {
       "id": "BKR-05",
@@ -222,8 +222,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "B-04, C-05"
     },
     {
       "id": "BKR-06",
@@ -234,8 +234,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "B-05"
     },
     {
       "id": "BKR-07",
@@ -246,8 +246,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "D-04"
     },
     {
       "id": "BKR-08",
@@ -258,8 +258,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "D-04"
     },
     {
       "id": "BKR-09",
@@ -270,8 +270,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "关联用例还没有完整通过",
+      "evidence": "D-05"
     },
     {
       "id": "BKR-10",
@@ -281,9 +281,9 @@
         "D-06"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "status": "PASS",
+      "actual": "关联用例通过",
+      "evidence": "D-06"
     },
     {
       "id": "BKR-11",
@@ -294,8 +294,8 @@
       ],
       "severity": "blocker",
       "status": "BLOCKED",
-      "actual": "API 未启动，产品侧用例没有执行",
-      "evidence": "http://127.0.0.1:8000/api/v1/health"
+      "actual": "尚未执行：E2E-A",
+      "evidence": "E2E-A"
     },
     {
       "id": "BKR-12",
@@ -305,47 +305,29 @@
         "REDEPLOY"
       ],
       "severity": "blocker",
-      "status": "FAIL",
-      "actual": "启动前检查未通过，系统不能按冻结端口启动",
+      "status": "PASS",
+      "actual": "启动前检查和健康检查都通过",
       "evidence": "scripts/run_local.py --check ; GET /api/v1/health"
     }
   ],
   "summary": {
-    "PASS": 5,
-    "FAIL": 10,
-    "BLOCKED": 12
+    "PASS": 16,
+    "FAIL": 1,
+    "BLOCKED": 10
   },
   "pytest": {
     "present": true,
-    "tests": 46,
-    "passed": 43,
+    "tests": 85,
+    "passed": 85,
     "failed": 0,
-    "blocked": 3,
+    "blocked": 0,
     "skipped": 0,
     "failures": [],
-    "blocked_cases": [
-      {
-        "name": "test_live_research_example_matches_response_rules",
-        "classname": "tests.e2e.test_live_flows",
-        "message": "BLOCKED: http://127.0.0.1:8000/api/v1/health URLError: <urlopen error timed out>"
-      },
-      {
-        "name": "test_live_import_preview_rejects_unknown_entity_type",
-        "classname": "tests.e2e.test_live_flows",
-        "message": "BLOCKED: http://127.0.0.1:8000/api/v1/health URLError: <urlopen error timed out>"
-      },
-      {
-        "name": "test_health_and_entity_list_latency",
-        "classname": "tests.performance.test_basic_performance",
-        "message": "BLOCKED: http://127.0.0.1:8000/api/v1/health URLError: <urlopen error timed out>"
-      }
-    ]
+    "blocked_cases": []
   },
   "executed_commands": [
-    ".venv\\Scripts\\python.exe -m pytest --junitxml=evaluation\\results\\pytest-junit.xml",
-    ".venv\\Scripts\\python.exe scripts\\validate_contracts.py",
-    ".venv\\Scripts\\python.exe evaluation\\scripts\\validate_tasks.py",
-    ".venv\\Scripts\\python.exe scripts\\run_local.py --check",
-    ".venv\\Scripts\\python.exe scripts\\redeploy_verify.py --junit evaluation\\results\\pytest-junit.xml"
+    "python -m pytest backend/tests tests -q --junitxml=evaluation/results/pytest-junit.xml",
+    "npm ci && npm run build",
+    "python evaluation/scripts/run_agent_tasks.py --live"
   ]
 }
