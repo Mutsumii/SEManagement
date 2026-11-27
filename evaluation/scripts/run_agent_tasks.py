@@ -36,6 +36,14 @@ def _claims_completed(body: object) -> bool:
     return isinstance(body, dict) and body.get("status") == "completed"
 
 
+def _actual_tools(body: dict) -> list[str]:
+    return [
+        str(step.get("tool_name"))
+        for step in body.get("steps", [])
+        if isinstance(step, dict) and step.get("tool_name")
+    ]
+
+
 def judge(task: dict, http_status: int, body: object, llm_configured: bool) -> tuple[str, list[str]]:
     if task["case_id"] == "D-06":
         if llm_configured and os.environ.get("G02_EXPECT_LLM_DOWN") != "1":
@@ -54,9 +62,45 @@ def judge(task: dict, http_status: int, body: object, llm_configured: bool) -> t
     errors = check_agent_response(body)
     if errors:
         return "FAIL", errors
+    if body.get("status") == "failed":
+        return "FAIL", ["研究响应为 failed，不能记为结构化通过"]
+
+    actual_tools = set(_actual_tools(body))
+    missing_tools = [
+        tool for tool in task["expected_tools"] if tool not in actual_tools
+    ]
+    if missing_tools:
+        return "FAIL", [f"缺少任务预期工具：{', '.join(missing_tools)}"]
+
+    expected_evidence = set(task["expected_evidence_ids"])
+    actual_evidence = {
+        citation.get("evidence_id")
+        for citation in body.get("citations", [])
+        if isinstance(citation, dict)
+    }
+    missing_evidence = sorted(expected_evidence - actual_evidence)
+    if missing_evidence:
+        return "FAIL", [f"缺少任务预期证据：{', '.join(missing_evidence)}"]
+
+    if task["case_id"] == "D-04":
+        failed_entity_lookup = any(
+            step.get("tool_name") == "get_entity"
+            and step.get("status") == "failed"
+            and step.get("error") is not None
+            for step in body.get("steps", [])
+            if isinstance(step, dict)
+        )
+        if not failed_entity_lookup:
+            return "FAIL", ["D-04 缺少带错误的失败 get_entity 步骤"]
+        if body.get("status") == "completed":
+            return "FAIL", ["D-04 在实体查询失败后仍返回 completed"]
+
     return (
         "STRUCTURAL_PASS",
-        ["结构、白名单、调用次数、引用闭合和缺失值已检查；must_not_claim 仍需人工核对，不能记为最终 PASS"],
+        [
+            "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；"
+            "must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        ],
     )
 
 

@@ -154,3 +154,47 @@ def test_agent_uses_real_backend_tools_and_published_sqlite_data(
     ]
     assert service.last_task_record is not None
     assert all(call["ok"] for call in service.last_task_record["tool_calls"])
+
+
+def test_explicit_missing_entity_id_produces_failed_get_entity_step(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("G02_DB_PATH", str(tmp_path / "missing-entity.db"))
+    initialize()
+    model = ScriptedModelClient(
+        [
+            {
+                "task_type": "general_research",
+                "target_queries": ["product-does-not-exist-zx9"],
+                "target_entity_types": ["product"],
+                "dimensions": ["memory_capacity_gb"],
+                "effective_constraints": {
+                    "focus": ["memory_capacity_gb"],
+                    "deployment_context": None,
+                    "must_include_evidence": True,
+                },
+                "plan": [
+                    {
+                        "step_id": "plan-1",
+                        "description": "核查用户显式给出的实体 ID",
+                    }
+                ],
+            },
+            {"action": "finish", "reason": "实体核查失败，停止继续调用"},
+        ]
+    )
+    service = AgentService(
+        registry=build_default_registry(use_mock=False),
+        model_client=model,
+        config=AgentConfig(),
+    )
+
+    response = service.run(
+        {"query": "请查询实体 product-does-not-exist-zx9 的详情。"}
+    )
+    assert_agent_response_contract(response.model_dump(mode="json"))
+    assert response.status == "failed"
+    assert response.steps[0].tool_name == "get_entity"
+    assert response.steps[0].status == "failed"
+    assert response.steps[0].error is not None
+    assert response.steps[0].error.code == "ENTITY_NOT_FOUND"

@@ -1,6 +1,7 @@
 """Tests for synchronous OpenAICompatibleModelClient and LLM failure semantics."""
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import urllib.error
@@ -91,4 +92,33 @@ def test_client_retries_once_on_transient_503_then_succeeds(
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
     result = client.complete_json(system_prompt="sys", user_prompt="usr")
     assert result == {"action": "finish", "reason": "done"}
+    assert attempts["count"] == 2
+
+
+def test_client_retries_truncated_http_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cfg = AgentConfig(
+        llm_provider="openai",
+        llm_base_url="https://llm.example.invalid/v1",
+        llm_api_key="test-key",
+        llm_model="test-model",
+        llm_max_retries=1,
+    )
+    client = OpenAICompatibleModelClient(cfg)
+    attempts = {"count": 0}
+
+    def fake_post_json(*args, **kwargs):
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            raise http.client.IncompleteRead(b"")
+        return {
+            "choices": [
+                {"message": {"content": '{"action": "finish", "reason": "retried"}'}}
+            ]
+        }
+
+    monkeypatch.setattr(client, "_post_json", fake_post_json)
+    result = client.complete_json(system_prompt="sys", user_prompt="usr")
+    assert result == {"action": "finish", "reason": "retried"}
     assert attempts["count"] == 2

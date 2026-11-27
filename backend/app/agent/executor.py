@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -25,6 +26,17 @@ from .schemas import (
 )
 
 logger = logging.getLogger("g02.agent.executor")
+
+_EXPLICIT_ENTITY_ID_RE = re.compile(
+    r"(?<![A-Za-z0-9])"
+    r"((?:industry|product|technology)-[a-z0-9]+(?:-[a-z0-9]+)+)"
+    r"(?![A-Za-z0-9])"
+)
+
+
+def _explicit_entity_ids(query: str) -> list[str]:
+    """Return stable entity IDs explicitly supplied by the user."""
+    return list(dict.fromkeys(_EXPLICIT_ENTITY_ID_RE.findall(query)))
 
 
 @dataclass
@@ -152,6 +164,22 @@ class ResearchExecutor:
         step_index = 0
         supplement_round = 0
         initial_phase_done = False
+        duplicate_skips = 0
+
+        # A user-supplied stable entity ID is an authoritative lookup target.
+        # Verify it with get_entity before asking the model to plan further calls.
+        for entity_id in _explicit_entity_ids(query):
+            if scoped_registry.remaining_budget <= 0:
+                break
+            step_index += 1
+            self._invoke_and_record(
+                scoped_registry=scoped_registry,
+                state=state,
+                step_id=f"exec-{step_index}",
+                tool_name="get_entity",
+                arguments={"entity_id": entity_id},
+                input_summary=f"按用户显式给出的 entity_id 核查实体 {entity_id}",
+            )
 
         # Bounded tool decision loop: strictly capped at config.max_tool_calls (<= 8)
         while scoped_registry.remaining_budget > 0:
@@ -161,6 +189,36 @@ class ResearchExecutor:
                 state.add_warning(
                     f"研究任务接近总超时上限 ({self.config.research_timeout_seconds}s)，已停止后续工具调用。"
                 )
+                break
+
+            # Reserve the final two calls for comparison and evidence verification.
+            # This prevents model-side query retries from starving mandatory steps.
+            if (
+                self._comparison_required(plan_context, state)
+                and len(state.entity_details) >= 2
+                and scoped_registry.remaining_budget <= 2
+            ):
+                step_index += self._run_required_comparison(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    plan_context=plan_context,
+                    step_index_start=step_index,
+                )
+                if scoped_registry.remaining_budget > 0:
+                    pending = sorted(
+                        state.referenced_evidence_ids
+                        - set(state.resolved_citations.keys())
+                    )
+                    if pending:
+                        step_index += 1
+                        self._invoke_and_record(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            step_id=f"exec-{step_index}",
+                            tool_name="get_evidence",
+                            arguments={"evidence_ids": pending[:20]},
+                            input_summary="在预算边界前核实比较表引用的证据",
+                        )
                 break
 
             unresolved = sorted(
@@ -198,6 +256,12 @@ class ResearchExecutor:
 
             action = str(decision.get("action") or "finish").strip().lower()
             if action == "finish":
+                step_index += self._ensure_required_comparison(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    plan_context=plan_context,
+                    step_index_start=step_index,
+                )
                 break
 
             if action != "call_tool":
@@ -212,12 +276,36 @@ class ResearchExecutor:
                 decision.get("input_summary") or f"调用工具 {raw_tool_name}"
             ).strip()
 
+            if (
+                raw_tool_name == "get_entity"
+                and str(arguments.get("entity_id") or "") in state.entity_details
+            ):
+                duplicate_skips += 1
+                if duplicate_skips > 2:
+                    state.add_warning(
+                        "模型重复请求已加载的实体详情，已停止无意义的重复调用。"
+                    )
+                    step_index += self._ensure_required_comparison(
+                        scoped_registry=scoped_registry,
+                        state=state,
+                        plan_context=plan_context,
+                        step_index_start=step_index,
+                    )
+                    break
+                continue
+
             # Track supplementary rounds once initial search/entity/compare cycle has run
             if initial_phase_done and raw_tool_name in {"search_knowledge", "get_entity"}:
                 supplement_round += 1
                 if supplement_round > self.config.max_supplement_rounds:
                     state.add_warning(
                         f"已达到最大补充查询轮次上限（{self.config.max_supplement_rounds} 轮），停止继续补充查询。"
+                    )
+                    step_index += self._ensure_required_comparison(
+                        scoped_registry=scoped_registry,
+                        state=state,
+                        plan_context=plan_context,
+                        step_index_start=step_index,
                     )
                     break
 
@@ -226,6 +314,46 @@ class ResearchExecutor:
                     f"已拦截未在白名单中的工具调用请求：'{raw_tool_name}'。"
                 )
                 continue
+
+            if raw_tool_name == "get_evidence":
+                step_index += self._ensure_required_comparison(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    plan_context=plan_context,
+                    step_index_start=step_index,
+                )
+                if scoped_registry.remaining_budget == 0:
+                    state.budget_exhausted = True
+                    state.add_warning(
+                        f"已达到单任务最大专业工具调用次数上限（{self.config.max_tool_calls} 次），停止继续调用。"
+                    )
+                    break
+
+            # Always load structured entity details before comparison. This both
+            # grounds comparison dimensions and preserves explicit get_entity
+            # failures in the execution trace.
+            if raw_tool_name == "compare_entities":
+                requested_entities = arguments.get("entity_ids")
+                if isinstance(requested_entities, list):
+                    for entity_id in dict.fromkeys(
+                        str(item) for item in requested_entities if item
+                    ):
+                        if entity_id in state.entity_details:
+                            continue
+                        if scoped_registry.remaining_budget <= 1:
+                            state.add_warning(
+                                "工具预算不足以在比较前逐个读取实体详情；比较流程按剩余预算继续。"
+                            )
+                            break
+                        step_index += 1
+                        self._invoke_and_record(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            step_id=f"exec-{step_index}",
+                            tool_name="get_entity",
+                            arguments={"entity_id": entity_id},
+                            input_summary=f"比较前读取实体 {entity_id} 的结构化详情",
+                        )
 
             step_index += 1
             result = self._invoke_and_record(
@@ -238,6 +366,29 @@ class ResearchExecutor:
             )
 
             if result.ok and raw_tool_name in {"get_entity", "compare_entities"}:
+                initial_phase_done = True
+
+            # A single-entity task with one unambiguous search result should
+            # always load its details before synthesis.
+            if (
+                result.ok
+                and raw_tool_name == "search_knowledge"
+                and plan_context.task_type == "single_entity"
+                and not state.entity_details
+                and isinstance(result.data, dict)
+                and len(result.data.get("items", [])) == 1
+                and scoped_registry.remaining_budget > 0
+            ):
+                entity_id = result.data["items"][0]["entity_id"]
+                step_index += 1
+                self._invoke_and_record(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    step_id=f"exec-{step_index}",
+                    tool_name="get_entity",
+                    arguments={"entity_id": entity_id},
+                    input_summary=f"读取唯一命中实体 {entity_id} 的结构化详情",
+                )
                 initial_phase_done = True
 
             if scoped_registry.remaining_budget == 0:
@@ -289,6 +440,80 @@ class ResearchExecutor:
 
         state.tool_logs = scoped_registry.logs
         return state
+
+    def _ensure_required_comparison(
+        self,
+        *,
+        scoped_registry: ToolRegistry,
+        state: ExecutionState,
+        plan_context: ResearchPlanContext,
+        step_index_start: int,
+    ) -> int:
+        """Ensure comparison-oriented tasks execute compare_entities at least once."""
+        if (
+            not self._comparison_required(plan_context, state)
+            or scoped_registry.remaining_budget <= 0
+        ):
+            return 0
+
+        return self._run_required_comparison(
+            scoped_registry=scoped_registry,
+            state=state,
+            plan_context=plan_context,
+            step_index_start=step_index_start,
+        )
+
+    @staticmethod
+    def _comparison_required(
+        plan_context: ResearchPlanContext,
+        state: ExecutionState,
+    ) -> bool:
+        return bool(
+            not state.comparison_table.rows
+            and len(state.entity_details) >= 2
+        )
+
+    def _run_required_comparison(
+        self,
+        *,
+        scoped_registry: ToolRegistry,
+        state: ExecutionState,
+        plan_context: ResearchPlanContext,
+        step_index_start: int,
+    ) -> int:
+        entity_ids = list(state.entity_details)
+        dimensions = list(plan_context.dimensions)
+        if not dimensions:
+            focus = plan_context.effective_constraints.get("focus")
+            if isinstance(focus, list):
+                dimensions = [str(item) for item in focus if item]
+        if not dimensions:
+            common: set[str] | None = None
+            union: set[str] = set()
+            for entity in state.entity_details.values():
+                keys = {
+                    str(attr.get("comparison_key"))
+                    for attr in entity.get("attributes", [])
+                    if attr.get("comparison_key")
+                }
+                union.update(keys)
+                common = keys if common is None else common & keys
+            dimensions = sorted(common or union)
+        if not dimensions:
+            return 0
+
+        self._invoke_and_record(
+            scoped_registry=scoped_registry,
+            state=state,
+            step_id=f"exec-{step_index_start + 1}",
+            tool_name="compare_entities",
+            arguments={
+                "entity_ids": entity_ids,
+                "dimensions": dimensions,
+            },
+            input_summary="比较任务在结束前补齐结构化实体比较",
+        )
+        return 1
 
     def _invoke_and_record(
         self,

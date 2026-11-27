@@ -52,6 +52,15 @@ def _sanitize_comparison_table(
             if status == "missing":
                 value = None
                 filtered_eids = []
+            elif status == "available" and not filtered_eids:
+                status = "not_comparable"
+                display_value = f"{display_value}（缺少已核实证据）"
+                msg = (
+                    f"比较表维度 '{row.dimension}'（实体 {cell.entity_id}）"
+                    "没有已核实证据，available 状态已降级为 not_comparable。"
+                )
+                if msg not in warnings:
+                    warnings.append(msg)
             elif removed_eids and not filtered_eids:
                 status = "not_comparable"
                 display_value = f"{display_value}（证据未核实）"

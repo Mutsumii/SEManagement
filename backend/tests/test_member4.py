@@ -26,7 +26,9 @@ def dataset():
 def client(tmp_path,monkeypatch):
     monkeypatch.setenv("G02_DB_PATH",str(tmp_path/"test.db"))
     for key in ("LLM_PROVIDER","LLM_BASE_URL","LLM_API_KEY","LLM_MODEL"):
-        monkeypatch.delenv(key,raising=False)
+        # Empty process values prevent the repository .env from being loaded
+        # into unit tests that must exercise the LLM-unavailable path.
+        monkeypatch.setenv(key,"")
     with TestClient(app) as c:
         yield c
 
@@ -70,6 +72,16 @@ def test_import_publish_tools(client):
     assert [x["status"] for x in c.data["rows"][0]["values"]]==["available","missing"]
     assert c.missing_fields==["fixture-b:memory_capacity_gb"]
     assert c.evidence_ids==["ev-a"]
+
+    fallback=r.call("search_knowledge",{"query":"完全不存在的需求关键词","entity_types":["product"],"limit":10})
+    assert fallback.ok
+    assert len(fallback.data["items"])==2
+    assert all(item["matched_by"]=="keyword" for item in fallback.data["items"])
+    assert fallback.warnings
+
+    specific=r.call("search_knowledge",{"query":"product-does-not-exist-zx9","entity_types":["product"],"limit":10})
+    assert specific.ok
+    assert specific.data["items"]==[]
 
 def test_duplicate_and_invalid(client):
     d=dataset()

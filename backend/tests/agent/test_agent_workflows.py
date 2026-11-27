@@ -12,10 +12,46 @@ from pathlib import Path
 from app.agent.config import AgentConfig
 from app.agent.model_client import LLMUnavailableError
 from app.agent.registry import ToolRegistry, build_default_registry
+from app.agent.result_builder import _sanitize_comparison_table
 from app.agent.schemas import ErrorDetail, ToolResult
 from app.agent.service import AgentService
 
 from .conftest import ScriptedModelClient, assert_agent_response_contract
+
+
+def test_available_comparison_cell_without_verified_evidence_is_downgraded() -> None:
+    from app.agent.schemas import (
+        ComparisonCell,
+        ComparisonColumn,
+        ComparisonRow,
+        ComparisonTable,
+    )
+
+    warnings: list[str] = []
+    table = ComparisonTable(
+        columns=[ComparisonColumn(entity_id="p1", name="Product 1")],
+        rows=[
+            ComparisonRow(
+                dimension="memory_capacity_gb",
+                display_name="显存容量",
+                unit="GB",
+                values=[
+                    ComparisonCell(
+                        entity_id="p1",
+                        value=80,
+                        display_value="80 GB",
+                        status="available",
+                        evidence_ids=["evidence-unverified"],
+                    )
+                ],
+            )
+        ],
+    )
+    sanitized = _sanitize_comparison_table(table, set(), warnings)
+    cell = sanitized.rows[0].values[0]
+    assert cell.status == "not_comparable"
+    assert cell.evidence_ids == []
+    assert any("没有已核实证据" in warning for warning in warnings)
 
 
 def test_single_entity_research_with_auto_evidence_verification() -> None:

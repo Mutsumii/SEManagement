@@ -10,9 +10,19 @@ from typing import Any
 
 from .config import STANDARD_COMPARISON_DIMENSIONS
 
-PROMPT_VERSION = "v1.0.0"
+PROMPT_VERSION = "v1.1.0"
 
 PROMPT_CHANGELOG: list[dict[str, str]] = [
+    {
+        "version": "v1.1.0",
+        "date": "2026-11-28",
+        "author": "G02 系统集成",
+        "summary": (
+            "Require explicit entity_id verification, preload details before comparison, "
+            "reserve the final tool budget for comparison/evidence verification, and "
+            "downgrade unsupported comparison cells."
+        ),
+    },
     {
         "version": "v1.0.0",
         "date": "2026-11-22",
@@ -150,10 +160,11 @@ TOOL_STEP_SYSTEM_PROMPT = """你是 G02「AI 算力与大模型产业研究 Agen
 1. 只能从白名单中选择工具：search_knowledge、get_entity、get_evidence、compare_entities。
 2. 禁止编造 entity_id 或 evidence_id；get_entity / compare_entities 的 entity_id 必须来自此前工具返回；get_evidence 的 evidence_id 必须来自此前工具返回。
 3. 严禁调用任何写操作或未注册工具。
-4. 先检索识别实体，再读取实体详情或执行多对象 compare_entities，最后用 get_evidence 核实关键证据。
+4. 先检索识别实体；若用户明确给出稳定 entity_id，必须先调用 get_entity 核查。执行多对象 compare_entities 前也必须逐个读取实体详情，最后用 get_evidence 核实关键证据。
 5. 当已获得足够支撑结论的实体属性、比较表与证据，或剩余调用预算不足且无法继续补充时，必须返回 {"action": "finish", "reason": "..."}。
 6. 工具返回失败（ok=false）时，不得假装成功，应决定换用合法检索词补充查询或结束并如实报告缺失/部分结果。
-7. 只输出严格 JSON，不要包含 Markdown 代码块或额外文本。
+7. 不要重复语义相同的检索；已找到所需实体后，应优先读取详情、执行比较或核实证据。
+8. 只输出严格 JSON，不要包含 Markdown 代码块或额外文本。
 
 输出 JSON 格式二选一：
 调用工具：

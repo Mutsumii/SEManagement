@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
@@ -160,9 +161,16 @@ class OpenAICompatibleModelClient:
                 )
                 if not retryable or attempt >= max_attempts:
                     raise last_error from exc
-            except (urllib.error.URLError, TimeoutError, socket.timeout) as exc:
+            except (
+                urllib.error.URLError,
+                TimeoutError,
+                socket.timeout,
+                ConnectionError,
+                http.client.IncompleteRead,
+                http.client.RemoteDisconnected,
+            ) as exc:
                 last_error = LLMUnavailableError(
-                    f"LLM request failed or timed out: {type(exc).__name__}.",
+                    f"LLM request failed, disconnected, or timed out: {type(exc).__name__}.",
                     retryable=True,
                 )
                 if attempt >= max_attempts:
