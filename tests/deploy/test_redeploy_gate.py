@@ -33,11 +33,21 @@ def test_env_example_contains_frozen_assignments_without_secrets() -> None:
     text = (ROOT / ".env.example").read_text(encoding="utf-8")
     for item in REQUIRED_ENV_ASSIGNMENTS:
         assert item in text
+    frozen_values = {
+        "LLM_TIMEOUT_SECONDS": "60",
+        "LLM_MAX_RETRIES": "1",
+        "TOOL_TIMEOUT_SECONDS": "10",
+        "RESEARCH_TIMEOUT_SECONDS": "180",
+    }
+    assignments: dict[str, str] = {}
     for line in text.splitlines():
         if not line or line.startswith("#") or "=" not in line:
             continue
-        _key, value = line.split("=", 1)
-        assert value.strip() in {"", "60", "1", "10", "180"}
+        key, value = line.split("=", 1)
+        assignments[key.strip()] = value.strip()
+    for key, expected in frozen_values.items():
+        assert assignments[key] == expected
+    assert assignments["LLM_API_KEY"] == ""
 
 
 def test_run_local_check_matches_repository_state() -> None:

@@ -4,5 +4,5 @@ pydantic==2.14.3
 uvicorn==0.54.0
 jsonschema==4.26.0
 referencing==0.37.0
-pytest==9.2.0
+pytest==8.4.2
 httpx==0.28.1
