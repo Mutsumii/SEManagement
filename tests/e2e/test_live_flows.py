@@ -49,9 +49,11 @@ def test_live_import_preview_rejects_unknown_entity_type() -> None:
     payload = json.loads((FIXTURES / "datasets" / "valid_pending.json").read_text(encoding="utf-8"))
     payload["entities"][0]["entity_type"] = "company"
     status, body = post_json("/api/v1/admin/import/preview", {"dataset": payload}, timeout=30)
-    assert status == 422, body
+    # Section 5.7 defines validation failures as a preview result, not a REST error.
+    # The UI needs valid/errors so it can show the rejected record and allow correction.
+    assert status == 200, body
     assert isinstance(body, dict)
-    assert body["ok"] is False
-    assert body["error"]["code"] == "VALIDATION_ERROR"
-    assert isinstance(body["error"]["details"], list)
+    assert body["ok"] is True
+    assert body["data"]["valid"] is False
+    assert body["data"]["errors"]
     assert body["request_id"]
