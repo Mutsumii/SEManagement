@@ -125,6 +125,7 @@ class AgentService:
             return response
 
         exec_state: ExecutionState | None = None
+        plan_context = None
         try:
             # Stage 1: Task understanding, constraint merging, and planning
             remaining = deadline - time.monotonic()
@@ -168,6 +169,7 @@ class AgentService:
                         started_at,
                         start_mono,
                         tool_logs=[log.to_dict() for log in exec_state.tool_logs],
+                        effective_constraints=plan_context.effective_constraints,
                     )
                     return response
 
@@ -228,6 +230,9 @@ class AgentService:
             started_at,
             start_mono,
             tool_logs=[log.to_dict() for log in (exec_state.tool_logs if exec_state else [])],
+            effective_constraints=(
+                plan_context.effective_constraints if plan_context is not None else None
+            ),
         )
         return response
 
@@ -271,6 +276,7 @@ class AgentService:
         started_at: str,
         start_mono: float,
         tool_logs: list[dict[str, Any]],
+        effective_constraints: dict[str, Any] | None = None,
     ) -> None:
         duration_ms = int((time.monotonic() - start_mono) * 1000)
         record = {
@@ -281,6 +287,7 @@ class AgentService:
             "status": response.status,
             "query": request.query,
             "constraints": request.constraints.model_dump(mode="json"),
+            "effective_constraints": effective_constraints,
             "plan": [p.model_dump(mode="json") for p in response.plan],
             "tool_calls": tool_logs,
             "citation_ids": [c.evidence_id for c in response.citations],

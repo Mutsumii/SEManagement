@@ -312,12 +312,11 @@ def test_requirement_analysis_and_multiturn_constraint_preservation() -> None:
 
     assert_agent_response_contract(dumped)
     assert resp.status == "completed"
-    # Verify multi-turn constraints (deployment_context + memory_capacity_gb) were preserved into prompt & warnings
+    # Focus changed explicitly; only the unchanged deployment constraint is preserved.
     tool_step_prompt = json.loads(llm.calls[1]["user_prompt"])
     eff = tool_step_prompt["plan_context"]["effective_constraints"]
     assert eff["deployment_context"] == "large_model_inference"
-    assert "memory_capacity_gb" in eff["focus"]
-    assert "compute_precision" in eff["focus"]
+    assert eff["focus"] == ["compute_precision"]
     assert any("沿用前序对话" in w or "保留前序对话" in w for w in resp.warnings)
 
 
@@ -484,7 +483,7 @@ def test_partial_failure_vs_all_tools_failed() -> None:
     assert resp_fail.error.code == "DATABASE_ERROR"
 
 
-def test_tool_budget_exhaustion_stops_at_8_calls() -> None:
+def test_repeated_searches_stop_at_three_and_preserve_tool_budget() -> None:
     registry = build_default_registry(use_mock=True)
     # Script 12 search calls; executor MUST stop at 8
     scripted: list[dict] = [
@@ -517,9 +516,9 @@ def test_tool_budget_exhaustion_stops_at_8_calls() -> None:
         {"query": "深度检索 Demo 产品。"}
     )
     assert_agent_response_contract(resp.model_dump(mode="json"))
-    assert len(resp.steps) == 8
-    assert resp.status == "partial"
-    assert any("最大专业工具调用次数上限" in w for w in resp.warnings)
+    assert sum(step.tool_name == "search_knowledge" for step in resp.steps) <= 3
+    assert len(resp.steps) <= 8
+    assert any("补充检索的上限" in w for w in resp.warnings)
 
 
 def test_llm_unconfigured_and_runtime_failure_never_fabricate_success(

@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-11-28T10:09:50.781Z",
+  "cases": [
+    {
+      "case_id": "E2E-A",
+      "repeat": 4,
+      "status": "PASS",
+      "http_status": 200,
+      "agent_status": "completed",
+      "summary_prefix": "已核实 NVIDIA H100 SXM 与 NVIDIA H200 SXM 在显存容量、显存带宽和最大可配置 TDP 三项上的官方规格：H100 SXM 为 80 GB、3.35 TB/s、最高 700 W（可配置）；H200 SXM 为 ",
+      "comparison_columns": [
+        "product-nvidia-h100-sxm",
+        "product-nvidia-h200-sxm"
+      ],
+      "comparison_rows": [
+        "memory_capacity_gb",
+        "memory_bandwidth_tb_s",
+        "power_consumption_w"
+      ],
+      "checks": [
+        "response summary rendered",
+        "research status rendered",
+        "comparison columns rendered",
+        "comparison dimensions rendered"
+      ]
+    }
+  ]
+}

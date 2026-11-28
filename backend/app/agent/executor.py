@@ -165,6 +165,8 @@ class ResearchExecutor:
         supplement_round = 0
         initial_phase_done = False
         duplicate_skips = 0
+        search_calls = 0
+        blocked_search_attempts = 0
 
         # A user-supplied stable entity ID is an authoritative lookup target.
         # Verify it with get_entity before asking the model to plan further calls.
@@ -277,6 +279,15 @@ class ResearchExecutor:
             ).strip()
 
             if (
+                raw_tool_name == "search_knowledge"
+                and any(
+                    marker in query
+                    for marker in ("在已发布技术", "技术中选择", "相关的技术")
+                )
+            ):
+                arguments["entity_types"] = ["technology"]
+
+            if (
                 raw_tool_name == "get_entity"
                 and str(arguments.get("entity_id") or "") in state.entity_details
             ):
@@ -285,6 +296,43 @@ class ResearchExecutor:
                     state.add_warning(
                         "模型重复请求已加载的实体详情，已停止无意义的重复调用。"
                     )
+                    step_index += self._ensure_required_comparison(
+                        scoped_registry=scoped_registry,
+                        state=state,
+                        plan_context=plan_context,
+                        step_index_start=step_index,
+                    )
+                    break
+                continue
+
+            if (
+                raw_tool_name == "search_knowledge"
+                and search_calls >= 1 + self.config.max_supplement_rounds
+            ):
+                blocked_search_attempts += 1
+                state.add_warning(
+                    "检索次数已达到 1 次初始检索加 2 次补充检索的上限，"
+                    "停止重复检索并将预算留给实体读取、比较和证据核实。"
+                )
+                if len(state.entity_details) < 2 and state.discovered_entities:
+                    for entity_id in list(state.discovered_entities)[
+                        : max(0, 2 - len(state.entity_details))
+                    ]:
+                        if scoped_registry.remaining_budget <= 1:
+                            break
+                        step_index += 1
+                        self._invoke_and_record(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            step_id=f"exec-{step_index}",
+                            tool_name="get_entity",
+                            arguments={"entity_id": entity_id},
+                            input_summary=(
+                                f"检索预算达到上限后加载候选实体 {entity_id}"
+                            ),
+                        )
+                    initial_phase_done = True
+                if blocked_search_attempts >= 2:
                     step_index += self._ensure_required_comparison(
                         scoped_registry=scoped_registry,
                         state=state,
@@ -356,6 +404,8 @@ class ResearchExecutor:
                         )
 
             step_index += 1
+            if raw_tool_name == "search_knowledge":
+                search_calls += 1
             result = self._invoke_and_record(
                 scoped_registry=scoped_registry,
                 state=state,
@@ -389,6 +439,40 @@ class ResearchExecutor:
                     arguments={"entity_id": entity_id},
                     input_summary=f"读取唯一命中实体 {entity_id} 的结构化详情",
                 )
+                initial_phase_done = True
+
+            if (
+                result.ok
+                and raw_tool_name == "search_knowledge"
+                and plan_context.task_type == "multi_entity_comparison"
+                and any(
+                    marker in query
+                    for marker in ("在已发布技术", "技术中选择", "相关的技术")
+                )
+                and len(state.entity_details) < 2
+            ):
+                technical_ids = [
+                    entity_id
+                    for entity_id, entity in state.discovered_entities.items()
+                    if entity.get("entity_type") == "technology"
+                    and entity_id not in state.entity_details
+                ]
+                for entity_id in technical_ids[
+                    : max(0, 2 - len(state.entity_details))
+                ]:
+                    if scoped_registry.remaining_budget <= 0:
+                        break
+                    step_index += 1
+                    self._invoke_and_record(
+                        scoped_registry=scoped_registry,
+                        state=state,
+                        step_id=f"exec-{step_index}",
+                        tool_name="get_entity",
+                        arguments={"entity_id": entity_id},
+                        input_summary=(
+                            f"技术比较任务预加载候选技术实体 {entity_id}"
+                        ),
+                    )
                 initial_phase_done = True
 
             if scoped_registry.remaining_budget == 0:

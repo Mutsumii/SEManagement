@@ -2,7 +2,11 @@ import { expect, test } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-test('live research response is rendered consistently in the browser', async ({ page }) => {
+const resultDir = fileURLToPath(
+  new URL('../../../evaluation/results/', import.meta.url),
+)
+
+test('live research response is rendered consistently in the browser', async ({ page }, testInfo) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'AI 算力研究工作台' })).toBeVisible()
 
@@ -42,12 +46,14 @@ test('live research response is rendered consistently in the browser', async ({ 
     ).toBeVisible()
   }
 
+  const repeat = testInfo.repeatEachIndex + 1
   const resultPath = fileURLToPath(
-    new URL('../../../evaluation/results/e2e-browser.json', import.meta.url),
+    new URL(
+      `../../../evaluation/results/e2e-browser-${repeat}.json`,
+      import.meta.url,
+    ),
   )
-  mkdirSync(fileURLToPath(new URL('../../../evaluation/results/', import.meta.url)), {
-    recursive: true,
-  })
+  mkdirSync(resultDir, { recursive: true })
   writeFileSync(
     resultPath,
     `${JSON.stringify({
@@ -55,6 +61,7 @@ test('live research response is rendered consistently in the browser', async ({ 
       cases: [
         {
           case_id: 'E2E-A',
+          repeat,
           status: 'PASS',
           http_status: response.status(),
           agent_status: body.status,

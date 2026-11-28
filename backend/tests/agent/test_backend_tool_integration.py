@@ -154,6 +154,9 @@ def test_agent_uses_real_backend_tools_and_published_sqlite_data(
     ]
     assert service.last_task_record is not None
     assert all(call["ok"] for call in service.last_task_record["tool_calls"])
+    assert service.last_task_record["effective_constraints"]["focus"] == [
+        "memory_capacity_gb"
+    ]
 
 
 def test_explicit_missing_entity_id_produces_failed_get_entity_step(

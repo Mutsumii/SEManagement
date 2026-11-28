@@ -14,6 +14,7 @@ from tests.support.preflight import backend_defines_app, seed_status
 EXPECTED_CHECK_IDS = [
     "contract-validator",
     "fixed-tasks",
+    "statistical-acceptance",
     "python-version",
     "node-version",
     "backend-entry",

@@ -344,6 +344,43 @@ def _deployment_scripts_check() -> dict:
     )
 
 
+def _statistical_acceptance_check() -> dict:
+    path = RESULTS_DIR / "statistical-acceptance.json"
+    if not path.exists():
+        return _check(
+            "statistical-acceptance",
+            "DEF-016",
+            "固定任务统计验收",
+            "blocker",
+            False,
+            "24 条任务各重复 4 次并满足 G02-EVAL-STAT-v1.0",
+            "缺少 statistical-acceptance.json",
+            "docs/testing/statistical-acceptance-standard.md",
+            blocked=True,
+        )
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    summary = payload.get("summary") or {}
+    e2e = payload.get("e2e") or {}
+    ok = bool(payload.get("overall_statistically_accepted"))
+    actual = (
+        f"{summary.get('passed')}/{summary.get('total_runs')} PASS；"
+        f"Wilson95={summary.get('wilson_95')}；"
+        f"hard_violations={summary.get('hard_safety_violation_count')}；"
+        f"E2E-A={e2e.get('browser_e2e_a_passed')}/{e2e.get('browser_e2e_a_total')}；"
+        f"E2E-B={e2e.get('governance_e2e_b_passed')}/{e2e.get('governance_e2e_b_total')}"
+    )
+    return _check(
+        "statistical-acceptance",
+        "DEF-016",
+        "固定任务统计验收",
+        "blocker",
+        ok,
+        "通过率≥93/96、Wilson下限≥90%、各类≥22/24、核心/安全/E2E全通过",
+        actual,
+        "evaluation/results/statistical-acceptance.json",
+    )
+
+
 def _live_index() -> dict[str, dict] | None:
     path = RESULTS_DIR / "agent-live.json"
     if not path.exists():
@@ -460,6 +497,7 @@ def build_release_report(*, refresh: bool = False) -> dict:
     checks = [
         _contract_check(),
         _task_check(),
+        _statistical_acceptance_check(),
         _check(
             "python-version",
             "DEF-003",

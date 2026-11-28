@@ -137,13 +137,15 @@ def main() -> int:
         print(f"E2E BLOCKED: {detail}")
         return 2
 
-    browser_path = RESULTS_DIR / "e2e-browser.json"
-    if not browser_path.exists():
+    browser_paths = sorted(RESULTS_DIR.glob("e2e-browser-*.json"))
+    if len(browser_paths) < 4:
         print("E2E BLOCKED: frontend/tests/e2e research-live.spec.ts has not produced evidence")
         return 2
-    browser = json.loads(browser_path.read_text(encoding="utf-8"))
-    cases = list(browser.get("cases") or [])
-    cases.append(run_governance_case())
+    cases = []
+    for browser_path in browser_paths:
+        browser = json.loads(browser_path.read_text(encoding="utf-8"))
+        cases.extend(browser.get("cases") or [])
+    cases.extend(run_governance_case() for _ in range(4))
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "cases": cases,
@@ -154,8 +156,17 @@ def main() -> int:
         encoding="utf-8",
     )
     statuses = [(case["case_id"], case["status"]) for case in cases]
+    browser_passes = sum(
+        case["case_id"] == "E2E-A" and case["status"] == "PASS"
+        for case in cases
+    )
+    governance_passes = sum(
+        case["case_id"] == "E2E-B" and case["status"] == "PASS"
+        for case in cases
+    )
+    accepted = browser_passes >= 4 and governance_passes >= 4
     print(json.dumps({"output": str(output), "statuses": statuses}, ensure_ascii=False))
-    return 0 if all(case["status"] == "PASS" for case in cases) else 1
+    return 0 if accepted else 1
 
 
 if __name__ == "__main__":

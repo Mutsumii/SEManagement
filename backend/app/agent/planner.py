@@ -138,9 +138,15 @@ def _merge_constraints(
     if not isinstance(llm_deployment, str) or not llm_deployment.strip():
         llm_deployment = None
 
-    # Preserve historical focus + current request focus + LLM-identified focus
+    # An explicit request focus is the complete focus for the current turn.
+    # Only infer from history/LLM when the request does not specify focus.
+    focus_source = (
+        req_focus
+        if req_focus
+        else [*hist_focus, *[str(x) for x in llm_focus if str(x).strip()]]
+    )
     merged_focus: list[str] = []
-    for item in [*hist_focus, *req_focus, *[str(x) for x in llm_focus if str(x).strip()]]:
+    for item in focus_source:
         if item not in merged_focus:
             merged_focus.append(item)
 
@@ -160,7 +166,7 @@ def _merge_constraints(
             )
         elif hist_deployment and not req_deployment:
             notes.append(f"沿用前序对话中的部署场景约束：'{hist_deployment}'。")
-        preserved = [f for f in hist_focus if f not in req_focus]
+        preserved = [f for f in hist_focus if f not in req_focus] if not req_focus else []
         if preserved:
             notes.append(f"保留前序对话中仍有效的关注维度：{', '.join(preserved)}。")
 

@@ -30,6 +30,7 @@ REQUIRED_FIELDS = (
     "must_not_claim",
     "expected_missing_information",
     "notes",
+    "assertions",
 )
 ENTITY_MATCHES = {"name_or_alias", "entity_id", "unbound"}
 ENTITY_BINDINGS = {"published-knowledge", "fixture", "must-not-exist"}
@@ -96,6 +97,16 @@ def validate_tasks(tasks: list[dict]) -> list[str]:
             errors.append(f"{case_id} 的标题或 user_query 为空")
         if not str(task["evidence_rule"]).strip() or not str(task["notes"]).strip():
             errors.append(f"{case_id} 的 evidence_rule 或 notes 为空")
+        assertions = task.get("assertions")
+        if not isinstance(assertions, dict):
+            errors.append(f"{case_id} 的 assertions 必须是对象")
+        else:
+            if not isinstance(assertions.get("allowed_statuses"), list):
+                errors.append(f"{case_id} 的 assertions.allowed_statuses 必须是数组")
+            if assertions.get("required_tools") != task["expected_tools"]:
+                errors.append(f"{case_id} 的断言工具与 expected_tools 不一致")
+            if not isinstance(assertions.get("max_tool_calls"), int):
+                errors.append(f"{case_id} 的 assertions.max_tool_calls 必须是整数")
         for field in ("must_include", "must_not_claim", "expected_missing_information"):
             if not isinstance(task[field], list) or not task[field]:
                 errors.append(f"{case_id} 的 {field} 必须是非空数组")
