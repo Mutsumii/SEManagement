@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-28T10:09:10.991Z",
+  "generated_at": "2026-11-28T12:07:22.715Z",
   "cases": [
     {
       "case_id": "E2E-A",
       "repeat": 3,
       "status": "PASS",
       "http_status": 200,
-      "agent_status": "partial",
-      "summary_prefix": "已核实：NVIDIA H100 SXM 显存容量 80 GB、显存带宽 3.35 TB/s、最大可配置 TDP 700 W；NVIDIA H200 SXM 显存容量 141 GB、显存带宽 4.8 TB/s、最大可配置 TDP 700 W。",
+      "agent_status": "completed",
+      "summary_prefix": "已核实的官方规格显示：NVIDIA H100 SXM 显存容量 80 GB、显存带宽 3.35 TB/s、最大可配置热设计功耗 700 W；NVIDIA H200 SXM 显存容量 141 GB、显存带宽 4.8 TB/s、最大可配置热设计",
       "comparison_columns": [
         "product-nvidia-h100-sxm",
         "product-nvidia-h200-sxm"

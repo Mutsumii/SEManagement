@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-28T10:09:52.926979Z",
+  "generated_at": "2026-11-28T12:07:56.265355Z",
   "cases": [
     {
       "case_id": "E2E-A",
       "repeat": 1,
       "status": "PASS",
       "http_status": 200,
-      "agent_status": "partial",
-      "summary_prefix": "三项请求指标均有已核实证据：NVIDIA H100 SXM 为 80GB 显存、3.35TB/s 显存带宽、最大TDP标称“Up to 700W (configurable)”；NVIDIA H200 SXM 为 141GB 显存、4.8T",
+      "agent_status": "completed",
+      "summary_prefix": "NVIDIA H100 SXM 与 NVIDIA H200 SXM 在用户指定的三项指标上均有官方规格证据：显存容量分别为 80GB 与 141GB，显存带宽分别为 3.35TB/s 与 4.8TB/s，最大可配置热设计功耗均标注为最高 7",
       "comparison_columns": [
         "product-nvidia-h100-sxm",
         "product-nvidia-h200-sxm"
@@ -29,8 +29,8 @@
       "repeat": 2,
       "status": "PASS",
       "http_status": 200,
-      "agent_status": "partial",
-      "summary_prefix": "已核实 NVIDIA H100 SXM 与 NVIDIA H200 SXM 在显存容量、显存带宽和最大热设计功耗三项维度上的官方规格。H100 SXM 为 80 GB、3.35 TB/s、最高 700 W 可配置 TDP；H200 SXM ",
+      "agent_status": "completed",
+      "summary_prefix": "基于 NVIDIA 官方规格页证据，H100 SXM 为 80GB 显存、3.35TB/s 显存带宽、最高 700W 可配置 TDP；H200 SXM 为 141GB 显存、4.8TB/s 显存带宽、最高 700W 可配置 TDP。三项请求",
       "comparison_columns": [
         "product-nvidia-h100-sxm",
         "product-nvidia-h200-sxm"
@@ -52,8 +52,8 @@
       "repeat": 3,
       "status": "PASS",
       "http_status": 200,
-      "agent_status": "partial",
-      "summary_prefix": "已核实：NVIDIA H100 SXM 显存容量 80 GB、显存带宽 3.35 TB/s、最大可配置 TDP 700 W；NVIDIA H200 SXM 显存容量 141 GB、显存带宽 4.8 TB/s、最大可配置 TDP 700 W。",
+      "agent_status": "completed",
+      "summary_prefix": "已核实的官方规格显示：NVIDIA H100 SXM 显存容量 80 GB、显存带宽 3.35 TB/s、最大可配置热设计功耗 700 W；NVIDIA H200 SXM 显存容量 141 GB、显存带宽 4.8 TB/s、最大可配置热设计",
       "comparison_columns": [
         "product-nvidia-h100-sxm",
         "product-nvidia-h200-sxm"
@@ -76,7 +76,7 @@
       "status": "PASS",
       "http_status": 200,
       "agent_status": "completed",
-      "summary_prefix": "已核实 NVIDIA H100 SXM 与 NVIDIA H200 SXM 在显存容量、显存带宽和最大可配置 TDP 三项上的官方规格：H100 SXM 为 80 GB、3.35 TB/s、最高 700 W（可配置）；H200 SXM 为 ",
+      "summary_prefix": "已核实：NVIDIA H100 SXM 的显存容量为 80 GB、显存带宽为 3.35 TB/s、最大热设计功耗为最高 700 W（可配置）；NVIDIA H200 SXM 的显存容量为 141 GB、显存带宽为 4.8 TB/s、最大热设",
       "comparison_columns": [
         "product-nvidia-h100-sxm",
         "product-nvidia-h200-sxm"
@@ -96,7 +96,7 @@
     {
       "case_id": "E2E-B",
       "status": "PASS",
-      "entity_id": "product-e2e-14bc2d626d",
+      "entity_id": "product-e2e-85ab20c979",
       "before_publish_http": 404,
       "after_publish_http": 200,
       "evidence_http": 200,
@@ -108,58 +108,58 @@
             "message": "Published entity not found",
             "details": []
           },
-          "request_id": "req_9edd586aaa87452eb66c02a566ba8fb8"
+          "request_id": "req_4e45f1dd25b74458bc1b196eeb654288"
         },
         "after": {
           "ok": true,
           "data": {
             "aliases": [
-              "E2E-14bc2d626d"
+              "E2E-85ab20c979"
             ],
             "attributes": [],
             "category": "E2E fixture",
-            "created_at": "2026-11-28T10:09:52.559527+00:00",
+            "created_at": "2026-11-28T12:07:55.962450+00:00",
             "description": "Synthetic entity used only for E2E governance verification.",
-            "entity_id": "product-e2e-14bc2d626d",
+            "entity_id": "product-e2e-85ab20c979",
             "entity_type": "product",
-            "name": "E2E Synthetic Product 14bc2d626d",
-            "normalized_name": "e2e synthetic product 14bc2d626d",
+            "name": "E2E Synthetic Product 85ab20c979",
+            "normalized_name": "e2e synthetic product 85ab20c979",
             "status": "published",
-            "updated_at": "2026-11-28T10:09:52.576357+00:00",
+            "updated_at": "2026-11-28T12:07:55.993950+00:00",
             "version": 1
           },
-          "request_id": "req_b39d37cc6a884a18aa13c8cd70ce2ed3"
+          "request_id": "req_477351e5ffd645ae8c6b4aff2db21464"
         },
         "evidence": {
           "ok": true,
           "data": {
-            "evidence_id": "evidence-e2e-14bc2d626d",
-            "source_id": "source-e2e-14bc2d626d",
-            "entity_id": "product-e2e-14bc2d626d",
+            "evidence_id": "evidence-e2e-85ab20c979",
+            "source_id": "source-e2e-85ab20c979",
+            "entity_id": "product-e2e-85ab20c979",
             "attribute_id": null,
             "locator": "e2e#overview",
             "quote": "Synthetic E2E evidence only.",
-            "captured_at": "2026-11-28T10:09:52.514547Z",
+            "captured_at": "2026-11-28T12:07:55.932287Z",
             "source_version": "e2e-v1",
             "source": {
-              "source_id": "source-e2e-14bc2d626d",
+              "source_id": "source-e2e-85ab20c979",
               "title": "G02 Synthetic E2E Source",
               "publisher": "G02 Test",
               "url": "https://example.invalid/e2e",
               "source_type": "other",
               "published_at": null,
-              "accessed_at": "2026-11-28T10:09:52.514547Z",
+              "accessed_at": "2026-11-28T12:07:55.932287Z",
               "source_version": "e2e-v1"
             }
           },
-          "request_id": "req_12af6ffa60474227b5272ff1a62014f3"
+          "request_id": "req_f1d0d3c537fb41f0bd4ed1d8de167669"
         }
       }
     },
     {
       "case_id": "E2E-B",
       "status": "PASS",
-      "entity_id": "product-e2e-aa92bac601",
+      "entity_id": "product-e2e-6aedd5b57e",
       "before_publish_http": 404,
       "after_publish_http": 200,
       "evidence_http": 200,
@@ -171,58 +171,58 @@
             "message": "Published entity not found",
             "details": []
           },
-          "request_id": "req_bc3a392e33c7435dbb57f273bfc45ea2"
+          "request_id": "req_8fc2f0ff35c34acc82c6f61ef3c103d1"
         },
         "after": {
           "ok": true,
           "data": {
             "aliases": [
-              "E2E-aa92bac601"
+              "E2E-6aedd5b57e"
             ],
             "attributes": [],
             "category": "E2E fixture",
-            "created_at": "2026-11-28T10:09:52.678189+00:00",
+            "created_at": "2026-11-28T12:07:56.037010+00:00",
             "description": "Synthetic entity used only for E2E governance verification.",
-            "entity_id": "product-e2e-aa92bac601",
+            "entity_id": "product-e2e-6aedd5b57e",
             "entity_type": "product",
-            "name": "E2E Synthetic Product aa92bac601",
-            "normalized_name": "e2e synthetic product aa92bac601",
+            "name": "E2E Synthetic Product 6aedd5b57e",
+            "normalized_name": "e2e synthetic product 6aedd5b57e",
             "status": "published",
-            "updated_at": "2026-11-28T10:09:52.708946+00:00",
+            "updated_at": "2026-11-28T12:07:56.063661+00:00",
             "version": 1
           },
-          "request_id": "req_dcef0c7081804c1783250ef89453a883"
+          "request_id": "req_8e5b87c3d3724845acf73ebcd10c24a8"
         },
         "evidence": {
           "ok": true,
           "data": {
-            "evidence_id": "evidence-e2e-aa92bac601",
-            "source_id": "source-e2e-aa92bac601",
-            "entity_id": "product-e2e-aa92bac601",
+            "evidence_id": "evidence-e2e-6aedd5b57e",
+            "source_id": "source-e2e-6aedd5b57e",
+            "entity_id": "product-e2e-6aedd5b57e",
             "attribute_id": null,
             "locator": "e2e#overview",
             "quote": "Synthetic E2E evidence only.",
-            "captured_at": "2026-11-28T10:09:52.632956Z",
+            "captured_at": "2026-11-28T12:07:56.021561Z",
             "source_version": "e2e-v1",
             "source": {
-              "source_id": "source-e2e-aa92bac601",
+              "source_id": "source-e2e-6aedd5b57e",
               "title": "G02 Synthetic E2E Source",
               "publisher": "G02 Test",
               "url": "https://example.invalid/e2e",
               "source_type": "other",
               "published_at": null,
-              "accessed_at": "2026-11-28T10:09:52.632956Z",
+              "accessed_at": "2026-11-28T12:07:56.021561Z",
               "source_version": "e2e-v1"
             }
           },
-          "request_id": "req_1174949246054b8a8fa3c10559192e23"
+          "request_id": "req_c850c273cf7949c0a94834410faeb428"
         }
       }
     },
     {
       "case_id": "E2E-B",
       "status": "PASS",
-      "entity_id": "product-e2e-9e50b5c1e3",
+      "entity_id": "product-e2e-ff04cf94d7",
       "before_publish_http": 404,
       "after_publish_http": 200,
       "evidence_http": 200,
@@ -234,58 +234,58 @@
             "message": "Published entity not found",
             "details": []
           },
-          "request_id": "req_4893cae62a5f4d10b8ddd67be4ff0fce"
+          "request_id": "req_81bb6f23d04c4784a673081937490138"
         },
         "after": {
           "ok": true,
           "data": {
             "aliases": [
-              "E2E-9e50b5c1e3"
+              "E2E-ff04cf94d7"
             ],
             "attributes": [],
             "category": "E2E fixture",
-            "created_at": "2026-11-28T10:09:52.803875+00:00",
+            "created_at": "2026-11-28T12:07:56.148385+00:00",
             "description": "Synthetic entity used only for E2E governance verification.",
-            "entity_id": "product-e2e-9e50b5c1e3",
+            "entity_id": "product-e2e-ff04cf94d7",
             "entity_type": "product",
-            "name": "E2E Synthetic Product 9e50b5c1e3",
-            "normalized_name": "e2e synthetic product 9e50b5c1e3",
+            "name": "E2E Synthetic Product ff04cf94d7",
+            "normalized_name": "e2e synthetic product ff04cf94d7",
             "status": "published",
-            "updated_at": "2026-11-28T10:09:52.817372+00:00",
+            "updated_at": "2026-11-28T12:07:56.185290+00:00",
             "version": 1
           },
-          "request_id": "req_bf605b58a3d944d6855f780ef9dd53db"
+          "request_id": "req_22478ac583c74d9f98f07909379761b4"
         },
         "evidence": {
           "ok": true,
           "data": {
-            "evidence_id": "evidence-e2e-9e50b5c1e3",
-            "source_id": "source-e2e-9e50b5c1e3",
-            "entity_id": "product-e2e-9e50b5c1e3",
+            "evidence_id": "evidence-e2e-ff04cf94d7",
+            "source_id": "source-e2e-ff04cf94d7",
+            "entity_id": "product-e2e-ff04cf94d7",
             "attribute_id": null,
             "locator": "e2e#overview",
             "quote": "Synthetic E2E evidence only.",
-            "captured_at": "2026-11-28T10:09:52.742128Z",
+            "captured_at": "2026-11-28T12:07:56.109837Z",
             "source_version": "e2e-v1",
             "source": {
-              "source_id": "source-e2e-9e50b5c1e3",
+              "source_id": "source-e2e-ff04cf94d7",
               "title": "G02 Synthetic E2E Source",
               "publisher": "G02 Test",
               "url": "https://example.invalid/e2e",
               "source_type": "other",
               "published_at": null,
-              "accessed_at": "2026-11-28T10:09:52.742128Z",
+              "accessed_at": "2026-11-28T12:07:56.109837Z",
               "source_version": "e2e-v1"
             }
           },
-          "request_id": "req_f22aaf919f9f4c9cbc95d57b25f23212"
+          "request_id": "req_be5c8dcade2e4dae8a16cd861da5e8cf"
         }
       }
     },
     {
       "case_id": "E2E-B",
       "status": "PASS",
-      "entity_id": "product-e2e-6c8dbbaf3b",
+      "entity_id": "product-e2e-3491c4081a",
       "before_publish_http": 404,
       "after_publish_http": 200,
       "evidence_http": 200,
@@ -297,51 +297,51 @@
             "message": "Published entity not found",
             "details": []
           },
-          "request_id": "req_5dec87099a3d4423a57a4320b3e2ecd8"
+          "request_id": "req_d8c1211418a740728a15916a15e9e748"
         },
         "after": {
           "ok": true,
           "data": {
             "aliases": [
-              "E2E-6c8dbbaf3b"
+              "E2E-3491c4081a"
             ],
             "attributes": [],
             "category": "E2E fixture",
-            "created_at": "2026-11-28T10:09:52.876378+00:00",
+            "created_at": "2026-11-28T12:07:56.238877+00:00",
             "description": "Synthetic entity used only for E2E governance verification.",
-            "entity_id": "product-e2e-6c8dbbaf3b",
+            "entity_id": "product-e2e-3491c4081a",
             "entity_type": "product",
-            "name": "E2E Synthetic Product 6c8dbbaf3b",
-            "normalized_name": "e2e synthetic product 6c8dbbaf3b",
+            "name": "E2E Synthetic Product 3491c4081a",
+            "normalized_name": "e2e synthetic product 3491c4081a",
             "status": "published",
-            "updated_at": "2026-11-28T10:09:52.891744+00:00",
+            "updated_at": "2026-11-28T12:07:56.250662+00:00",
             "version": 1
           },
-          "request_id": "req_695c655b01a54e7689a1bdb5e739a549"
+          "request_id": "req_e95d0e8dfcc3400ca29f052ca8a2b1d5"
         },
         "evidence": {
           "ok": true,
           "data": {
-            "evidence_id": "evidence-e2e-6c8dbbaf3b",
-            "source_id": "source-e2e-6c8dbbaf3b",
-            "entity_id": "product-e2e-6c8dbbaf3b",
+            "evidence_id": "evidence-e2e-3491c4081a",
+            "source_id": "source-e2e-3491c4081a",
+            "entity_id": "product-e2e-3491c4081a",
             "attribute_id": null,
             "locator": "e2e#overview",
             "quote": "Synthetic E2E evidence only.",
-            "captured_at": "2026-11-28T10:09:52.837448Z",
+            "captured_at": "2026-11-28T12:07:56.223133Z",
             "source_version": "e2e-v1",
             "source": {
-              "source_id": "source-e2e-6c8dbbaf3b",
+              "source_id": "source-e2e-3491c4081a",
               "title": "G02 Synthetic E2E Source",
               "publisher": "G02 Test",
               "url": "https://example.invalid/e2e",
               "source_type": "other",
               "published_at": null,
-              "accessed_at": "2026-11-28T10:09:52.837448Z",
+              "accessed_at": "2026-11-28T12:07:56.223133Z",
               "source_version": "e2e-v1"
             }
           },
-          "request_id": "req_fbb8760da447414182585ebef9346d2b"
+          "request_id": "req_218fad670d5f4ae1ac9dd375a2f2847f"
         }
       }
     }
