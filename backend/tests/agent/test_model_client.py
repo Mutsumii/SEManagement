@@ -49,6 +49,11 @@ def test_extract_json_object_handles_raw_and_fenced_json() -> None:
         "action": "finish"
     }
     assert extract_json_object('Prefix text {"ok": true} trailing') == {"ok": True}
+    assert extract_json_object('{"action": "finish",}') == {"action": "finish"}
+    assert extract_json_object('{"text": "line\nbreak", "ok": true}') == {
+        "text": "line\nbreak",
+        "ok": True,
+    }
     with pytest.raises(ValueError):
         extract_json_object("plain non-json text")
 
@@ -122,3 +127,32 @@ def test_client_retries_truncated_http_response(
     result = client.complete_json(system_prompt="sys", user_prompt="usr")
     assert result == {"action": "finish", "reason": "retried"}
     assert attempts["count"] == 2
+
+
+def test_client_retries_malformed_json_with_repair_instruction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cfg = AgentConfig(
+        llm_provider="openai",
+        llm_base_url="https://llm.example.invalid/v1",
+        llm_api_key="test-key",
+        llm_model="test-model",
+        llm_max_retries=1,
+    )
+    client = OpenAICompatibleModelClient(cfg)
+    payloads: list[dict] = []
+
+    def fake_post_json(url, headers, body, timeout):
+        payloads.append(body)
+        if len(payloads) == 1:
+            return {"choices": [{"message": {"content": "not valid json"}}]}
+        return {
+            "choices": [
+                {"message": {"content": '{"action": "finish", "reason": "repaired"}'}}
+            ]
+        }
+
+    monkeypatch.setattr(client, "_post_json", fake_post_json)
+    result = client.complete_json(system_prompt="sys", user_prompt="usr")
+    assert result == {"action": "finish", "reason": "repaired"}
+    assert "上一次响应不是可解析的 JSON" in payloads[1]["messages"][1]["content"]

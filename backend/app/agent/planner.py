@@ -202,7 +202,7 @@ class ResearchPlanner:
         raw = self.model_client.complete_json(
             system_prompt=PLANNER_SYSTEM_PROMPT,
             user_prompt=user_prompt,
-            temperature=0.1,
+            temperature=0.0,
             timeout_seconds=timeout_seconds,
         )
 

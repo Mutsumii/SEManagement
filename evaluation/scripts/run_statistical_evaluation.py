@@ -200,6 +200,11 @@ def main(argv: list[str] | None = None) -> int:
         "--output",
         default=str(RESULTS_DIR / "statistical-acceptance.json"),
     )
+    parser.add_argument(
+        "--rejudge-only",
+        action="store_true",
+        help="只使用已有响应应用当前断言，不调用模型",
+    )
     args = parser.parse_args(argv)
 
     tasks = load_tasks()
@@ -211,6 +216,39 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
+
+    if args.rejudge_only:
+        output_path = Path(args.output)
+        payload = json.loads(output_path.read_text(encoding="utf-8"))
+        entity_types = _read_entities()
+        tasks_by_id = {task["case_id"]: task for task in tasks}
+        for run in payload.get("runs", []):
+            task = tasks_by_id[run["case_id"]]
+            body = run.get("body")
+            if not isinstance(body, dict):
+                run["status"] = "FAIL"
+                run["errors"] = ["响应不是 JSON 对象"]
+                run["hard_errors"] = []
+                continue
+            errors, hard_errors = assertion_errors(
+                task,
+                body,
+                audit=run.get("audit"),
+                entity_types=entity_types,
+            )
+            if run.get("http_status") != 200:
+                errors.append(f"HTTP {run.get('http_status')}")
+            run["status"] = "PASS" if not errors else "FAIL"
+            run["errors"] = errors
+            run["hard_errors"] = hard_errors
+        payload["summary"] = _summarize(tasks, payload["runs"], args.repeats)
+        payload["rejudged_at"] = _now()
+        output_path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(json.dumps(payload["summary"], ensure_ascii=False, indent=2))
+        return 0 if payload["summary"]["statistically_accepted"] else 1
 
     reachable, detail, health = probe_health(timeout=3)
     if not reachable:

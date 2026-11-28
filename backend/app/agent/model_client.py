@@ -60,31 +60,44 @@ def extract_json_object(raw_text: str) -> dict[str, Any]:
     if not text:
         raise ValueError("LLM returned empty response content.")
 
-    try:
-        parsed = json.loads(text)
-        if isinstance(parsed, dict):
-            return parsed
-    except json.JSONDecodeError:
-        pass
+    def parse_candidate(candidate: str) -> dict[str, Any] | None:
+        candidate = candidate.strip()
+        variants = (
+            candidate,
+            re.sub(r",\s*([}\]])", r"\1", candidate),
+        )
+        decoder = json.JSONDecoder(strict=False)
+        for variant in variants:
+            try:
+                parsed = json.loads(variant, strict=False)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                pass
+            for start, char in enumerate(variant):
+                if char != "{":
+                    continue
+                try:
+                    parsed, _end = decoder.raw_decode(variant[start:])
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(parsed, dict):
+                    return parsed
+        return None
+
+    parsed = parse_candidate(text)
+    if parsed is not None:
+        return parsed
 
     fence_match = _JSON_FENCE_RE.search(text)
     if fence_match:
-        try:
-            parsed = json.loads(fence_match.group(1))
-            if isinstance(parsed, dict):
-                return parsed
-        except json.JSONDecodeError:
-            pass
+        parsed = parse_candidate(fence_match.group(1))
+        if parsed is not None:
+            return parsed
 
-    start = text.find("{")
-    end = text.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        try:
-            parsed = json.loads(text[start : end + 1])
-            if isinstance(parsed, dict):
-                return parsed
-        except json.JSONDecodeError:
-            pass
+    parsed = parse_candidate(text)
+    if parsed is not None:
+        return parsed
 
     raise ValueError("LLM output did not contain a valid JSON object.")
 
@@ -143,6 +156,7 @@ class OpenAICompatibleModelClient:
         max_attempts = 1 + self.config.llm_max_retries
         last_error: LLMUnavailableError | None = None
 
+        current_user_prompt = user_prompt
         for attempt in range(1, max_attempts + 1):
             try:
                 raw_response = self._post_json(url, headers, body, effective_timeout)
@@ -182,6 +196,17 @@ class OpenAICompatibleModelClient:
                 )
                 if attempt >= max_attempts:
                     raise last_error from exc
+                current_user_prompt += (
+                    "\n\n上一次响应不是可解析的 JSON。"
+                    "请重新输出一个完整 JSON 对象，禁止 Markdown、注释、尾随逗号和额外文字。"
+                )
+                body = {
+                    **body,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": current_user_prompt},
+                    ],
+                }
 
             time.sleep(0.3)
 

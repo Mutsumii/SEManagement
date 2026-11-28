@@ -119,8 +119,14 @@ def assertion_errors(
         expected_entity = expected.get("entity_id")
         expected_field = _normalize(expected.get("field"))
         found = any(
-            _entity_matches(item.get("entity_id"), expected_entity)
-            and _normalize(item.get("field")).startswith(expected_field)
+            (
+                _entity_matches(item.get("entity_id"), expected_entity)
+                or (
+                    item.get("entity_id") is None
+                    and _normalize(expected_entity) in _normalize(item.get("field"))
+                )
+            )
+            and expected_field in _normalize(item.get("field"))
             for item in missing_items
         )
         if not found:

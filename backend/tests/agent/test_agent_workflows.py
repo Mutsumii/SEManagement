@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from app.agent.config import AgentConfig
+from app.agent.executor import ExecutionState, _named_discovered_entity_ids
 from app.agent.model_client import LLMUnavailableError
 from app.agent.registry import ToolRegistry, build_default_registry
 from app.agent.result_builder import _sanitize_comparison_table
@@ -17,6 +18,40 @@ from app.agent.schemas import ErrorDetail, ToolResult
 from app.agent.service import AgentService
 
 from .conftest import ScriptedModelClient, assert_agent_response_contract
+
+
+def test_named_model_tokens_bind_discovered_entities_in_query_order() -> None:
+    state = ExecutionState(
+        discovered_entities={
+            "product-azure-nd-h100-v5": {
+                "entity_id": "product-azure-nd-h100-v5",
+                "name": "Azure ND H100 v5",
+                "aliases": [],
+            },
+            "product-nvidia-h200-sxm": {
+                "entity_id": "product-nvidia-h200-sxm",
+                "name": "NVIDIA H200 SXM",
+                "aliases": ["H200"],
+            },
+            "product-nvidia-dgx-b200": {
+                "entity_id": "product-nvidia-dgx-b200",
+                "name": "NVIDIA DGX B200",
+                "aliases": [],
+            },
+            "product-nvidia-h100-sxm": {
+                "entity_id": "product-nvidia-h100-sxm",
+                "name": "NVIDIA H100 SXM",
+                "aliases": ["H100"],
+            },
+        }
+    )
+    assert _named_discovered_entity_ids(
+        "比较 H100、H200 和 B200 的显存",
+        state,
+    ) == [
+        "product-nvidia-h100-sxm",
+        "product-nvidia-h200-sxm",
+    ]
 
 
 def test_available_comparison_cell_without_verified_evidence_is_downgraded() -> None:

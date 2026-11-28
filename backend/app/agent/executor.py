@@ -32,11 +32,61 @@ _EXPLICIT_ENTITY_ID_RE = re.compile(
     r"((?:industry|product|technology)-[a-z0-9]+(?:-[a-z0-9]+)+)"
     r"(?![A-Za-z0-9])"
 )
+_MODEL_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9])"
+    r"((?:[A-Za-z]+[- ]?\d{2,5}[A-Za-z0-9-]*|MI\d{3}[A-Za-z0-9]*))"
+    r"(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
 
 
 def _explicit_entity_ids(query: str) -> list[str]:
     """Return stable entity IDs explicitly supplied by the user."""
     return list(dict.fromkeys(_EXPLICIT_ENTITY_ID_RE.findall(query)))
+
+
+def _explicit_model_tokens(query: str) -> list[str]:
+    return list(dict.fromkeys(_MODEL_TOKEN_RE.findall(query)))
+
+
+def _named_discovered_entity_ids(
+    query: str, state: ExecutionState
+) -> list[str]:
+    matched: list[str] = []
+    for token in _explicit_model_tokens(query):
+        normalized_token = token.casefold().replace(" ", "-")
+        candidates: list[tuple[int, int, str]] = []
+        for entity_id, entity in state.discovered_entities.items():
+            aliases = [
+                str(alias).casefold().replace(" ", "-")
+                for alias in entity.get("aliases") or []
+            ]
+            names = [
+                str(entity.get("name") or ""),
+                *[str(alias) for alias in entity.get("aliases") or []],
+            ]
+            normalized_names = [
+                name.casefold().replace(" ", "-") for name in names
+            ]
+            if not any(normalized_token in name for name in normalized_names):
+                continue
+            if entity_id in matched:
+                continue
+            if any(alias == normalized_token for alias in aliases):
+                score = 0
+            elif any(alias.startswith(normalized_token + "-") for alias in aliases):
+                score = 1
+            elif any(name.startswith(normalized_token + "-") for name in normalized_names):
+                score = 2
+            else:
+                continue
+            candidates.append(
+                (score, len(matched), entity_id)
+            )
+        if candidates:
+            candidates.sort()
+            matched.append(candidates[0][2])
+    return matched
 
 
 @dataclass
@@ -183,6 +233,45 @@ class ResearchExecutor:
                 input_summary=f"按用户显式给出的 entity_id 核查实体 {entity_id}",
             )
 
+        model_tokens = _explicit_model_tokens(query)
+        if (
+            len(model_tokens) >= 2
+            and any(marker in query for marker in ("比较", "对比"))
+        ):
+            for token in model_tokens[:3]:
+                if scoped_registry.remaining_budget <= 2:
+                    break
+                step_index += 1
+                search_calls += 1
+                self._invoke_and_record(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    step_id=f"exec-{step_index}",
+                    tool_name="search_knowledge",
+                    arguments={
+                        "query": token,
+                        "entity_types": ["product"],
+                        "limit": 5,
+                    },
+                    input_summary=f"按任务中显式型号 {token} 检索候选实体",
+                )
+            named_ids = _named_discovered_entity_ids(query, state)
+            for entity_id in named_ids:
+                if entity_id in state.entity_details:
+                    continue
+                if scoped_registry.remaining_budget <= 2:
+                    break
+                step_index += 1
+                self._invoke_and_record(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    step_id=f"exec-{step_index}",
+                    tool_name="get_entity",
+                    arguments={"entity_id": entity_id},
+                    input_summary=f"预加载显式型号实体 {entity_id}",
+                )
+            initial_phase_done = True
+
         # Bounded tool decision loop: strictly capped at config.max_tool_calls (<= 8)
         while scoped_registry.remaining_budget > 0:
             remaining_time = deadline_monotonic - time.monotonic()
@@ -205,6 +294,7 @@ class ResearchExecutor:
                     state=state,
                     plan_context=plan_context,
                     step_index_start=step_index,
+                    query=query,
                 )
                 if scoped_registry.remaining_budget > 0:
                     pending = sorted(
@@ -263,6 +353,7 @@ class ResearchExecutor:
                     state=state,
                     plan_context=plan_context,
                     step_index_start=step_index,
+                    query=query,
                 )
                 break
 
@@ -301,6 +392,7 @@ class ResearchExecutor:
                         state=state,
                         plan_context=plan_context,
                         step_index_start=step_index,
+                        query=query,
                     )
                     break
                 continue
@@ -338,6 +430,7 @@ class ResearchExecutor:
                         state=state,
                         plan_context=plan_context,
                         step_index_start=step_index,
+                        query=query,
                     )
                     break
                 continue
@@ -354,6 +447,7 @@ class ResearchExecutor:
                         state=state,
                         plan_context=plan_context,
                         step_index_start=step_index,
+                        query=query,
                     )
                     break
 
@@ -369,6 +463,7 @@ class ResearchExecutor:
                     state=state,
                     plan_context=plan_context,
                     step_index_start=step_index,
+                    query=query,
                 )
                 if scoped_registry.remaining_budget == 0:
                     state.budget_exhausted = True
@@ -381,6 +476,9 @@ class ResearchExecutor:
             # grounds comparison dimensions and preserves explicit get_entity
             # failures in the execution trace.
             if raw_tool_name == "compare_entities":
+                named_ids = _named_discovered_entity_ids(query, state)
+                if len(named_ids) >= 2:
+                    arguments["entity_ids"] = named_ids[:8]
                 requested_entities = arguments.get("entity_ids")
                 if isinstance(requested_entities, list):
                     for entity_id in dict.fromkeys(
@@ -475,6 +573,30 @@ class ResearchExecutor:
                     )
                 initial_phase_done = True
 
+            if (
+                result.ok
+                and raw_tool_name == "search_knowledge"
+            ):
+                named_ids = _named_discovered_entity_ids(query, state)
+                if len(named_ids) >= 2:
+                    for entity_id in named_ids:
+                        if entity_id in state.entity_details:
+                            continue
+                        if scoped_registry.remaining_budget <= 2:
+                            break
+                        step_index += 1
+                        self._invoke_and_record(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            step_id=f"exec-{step_index}",
+                            tool_name="get_entity",
+                            arguments={"entity_id": entity_id},
+                            input_summary=(
+                                f"按查询中的显式型号预加载实体 {entity_id}"
+                            ),
+                        )
+                    initial_phase_done = True
+
             if scoped_registry.remaining_budget == 0:
                 state.budget_exhausted = True
                 state.add_warning(
@@ -532,6 +654,7 @@ class ResearchExecutor:
         state: ExecutionState,
         plan_context: ResearchPlanContext,
         step_index_start: int,
+        query: str,
     ) -> int:
         """Ensure comparison-oriented tasks execute compare_entities at least once."""
         if (
@@ -545,6 +668,7 @@ class ResearchExecutor:
             state=state,
             plan_context=plan_context,
             step_index_start=step_index_start,
+            query=query,
         )
 
     @staticmethod
@@ -564,8 +688,14 @@ class ResearchExecutor:
         state: ExecutionState,
         plan_context: ResearchPlanContext,
         step_index_start: int,
+        query: str,
     ) -> int:
-        entity_ids = list(state.entity_details)
+        named_ids = [
+            entity_id
+            for entity_id in _named_discovered_entity_ids(query, state)
+            if entity_id in state.entity_details
+        ]
+        entity_ids = named_ids if len(named_ids) >= 2 else list(state.entity_details)
         dimensions = list(plan_context.dimensions)
         if not dimensions:
             focus = plan_context.effective_constraints.get("focus")
