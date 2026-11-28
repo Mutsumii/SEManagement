@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-28T05:50:14Z",
+  "generated_at": "2026-11-28T10:16:17Z",
   "tester": "成员6 陈昊",
-  "commit": "5b5aa1c54117b65ba6c67e27a53d3269ff698f5d",
+  "commit": "a9cf4f4895b17c3fd8aa5b8cc7f7bc2228614eb8",
   "release_ready": true,
   "environment": {
     "os": "Windows-10-10.0.26200-SP0",
@@ -19,7 +19,7 @@
       "status": "PASS",
       "expected": "python scripts/validate_contracts.py 退出码 0",
       "actual": "退出码 0；Validated 12 JSON Schemas, 4 public examples, 4 tool input fixtures, 4 tool result fixtures, ToolResult variants, Dataset cross-record references, AgentResponse citation references, and the exact OpenAPI path/ref surface.",
-      "evidence": "耗时 0.57s；scripts/validate_contracts.py"
+      "evidence": "耗时 0.55s；scripts/validate_contracts.py"
     },
     {
       "id": "fixed-tasks",
@@ -30,6 +30,16 @@
       "expected": "四类各不少于 6 条，且每条都能组成合法 AgentRequest",
       "actual": "24 条，分布 {'A': 6, 'B': 6, 'C': 6, 'D': 6}",
       "evidence": "evaluation/tasks/agent_tasks.jsonl"
+    },
+    {
+      "id": "statistical-acceptance",
+      "defect_id": "DEF-016",
+      "name": "固定任务统计验收",
+      "severity": "blocker",
+      "status": "PASS",
+      "expected": "通过率≥93/96、Wilson下限≥90%、各类≥22/24、核心/安全/E2E全通过",
+      "actual": "93/96 PASS；Wilson95=[0.9121132067546303, 0.989315929628799]；hard_violations=0；E2E-A=4/4；E2E-B=4/4",
+      "evidence": "evaluation/results/statistical-acceptance.json"
     },
     {
       "id": "python-version",
@@ -138,7 +148,7 @@
       "severity": "blocker",
       "status": "PASS",
       "expected": "GET /api/v1/health 返回 ok/data.status/database/llm_configured/request_id",
-      "actual": "{\"ok\": true, \"data\": {\"status\": \"ok\", \"database\": \"ok\", \"llm_configured\": true}, \"request_id\": \"req_895b88d780e34fe5864e321e4639e278\"}",
+      "actual": "{\"ok\": true, \"data\": {\"status\": \"ok\", \"database\": \"ok\", \"llm_configured\": true}, \"request_id\": \"req_1fa32824cc5b48f8a21813dae1fc8e83\"}",
       "evidence": "http://127.0.0.1:8000/api/v1/health"
     },
     {
@@ -148,7 +158,7 @@
       "severity": "major",
       "status": "PASS",
       "expected": "顺序 20 次 GET /api/v1/health，p95 < 1000ms，单次 < 3000ms；顺序 10 次实体列表，p95 < 2000ms",
-      "actual": "health n=20 p95=18.6ms max=27.1ms；entities n=10 p95=21.5ms max=21.5ms",
+      "actual": "health n=20 p95=23.0ms max=27.7ms；entities n=10 p95=17.5ms max=17.5ms",
       "evidence": "单用户顺序请求，不是并发压测"
     },
     {
@@ -311,14 +321,14 @@
     }
   ],
   "summary": {
-    "PASS": 27,
+    "PASS": 28,
     "FAIL": 0,
     "BLOCKED": 0
   },
   "pytest": {
     "present": true,
-    "tests": 95,
-    "passed": 95,
+    "tests": 96,
+    "passed": 96,
     "failed": 0,
     "blocked": 0,
     "skipped": 0,
@@ -327,10 +337,9 @@
   },
   "executed_commands": [
     "python -m pytest backend/tests tests -q --junitxml=evaluation/results/pytest-junit.xml",
-    "npm ci && npm run build",
-    "npm run test:e2e",
-    "python evaluation/scripts/run_agent_tasks.py --live",
-    "python evaluation/scripts/probe_llm_unavailable.py",
-    "python evaluation/scripts/run_e2e_checks.py"
+    "python evaluation/scripts/run_statistical_evaluation.py --repeats 4 --seed 20261128",
+    "npm run test:e2e -- --repeat-each=4",
+    "python evaluation/scripts/run_e2e_checks.py",
+    "python evaluation/scripts/export_statistical_report.py"
   ]
 }
