@@ -1,0 +1,86 @@
+# 数据来源登记表
+
+本文件由 `scripts/export_dataset_docs.py` 从正式 Dataset 生成。每条记录都指向可追溯的 Source 与 Evidence；官方页面访问时间为 2026-11-28。
+
+| 实体 ID | 类型 | 名称 | 来源 | 来源类型 | Evidence | Locator |
+| --- | --- | --- | --- | --- | --- | --- |
+| `industry-ai-compute` | industry | AI算力产业 | [The 2026 AI Index Report](https://hai.stanford.edu/ai-index/2026-ai-index-report) | other | `evidence-industry-ai-compute-supply-chain` | Top Takeaways, item 3 |
+| `industry-ai-data-center` | industry | AI数据中心产业 | [The 2026 AI Index Report](https://hai.stanford.edu/ai-index/2026-ai-index-report) | other | `evidence-industry-data-center-scale` | Top Takeaways, item 3 |
+| `industry-large-language-model` | industry | 大模型产业 | [The 2026 AI Index Report](https://hai.stanford.edu/ai-index/2026-ai-index-report) | other | `evidence-industry-llm-adoption` | Top Takeaways, item 1 |
+| `technology-cuda` | technology | CUDA | [CUDA Toolkit Documentation](https://docs.nvidia.com/cuda/) | official_doc | `evidence-technology-cuda-description` | CUDA Toolkit Documentation landing page - introduction |
+| `technology-rocm` | technology | ROCm | [AMD ROCm Documentation](https://rocm.docs.amd.com/en/latest/) | official_doc | `evidence-technology-rocm-description` | AMD ROCm landing page - AMD ROCm |
+| `technology-pytorch` | technology | PyTorch | [PyTorch CUDA and HIP semantics documentation](https://pytorch.org/docs/stable/notes/cuda.html) | official_doc | `evidence-technology-pytorch-description` | docs/source/notes/hip.rst - HIP Interfaces Reuse the CUDA Interfaces |
+| `technology-transformer` | technology | Transformer | [Attention Is All You Need](https://arxiv.org/abs/1706.03762v7) | paper | `evidence-technology-transformer-description` | Abstract |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [NVIDIA H100 GPU](https://www.nvidia.com/en-us/data-center/h100/) | vendor_page | `evidence-h100-description` | H100 GPU page - Exascale High-Performance Computing |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [NVIDIA H100 GPU](https://www.nvidia.com/en-us/data-center/h100/) | vendor_page | `evidence-h100-memory-capacity` | Product Specifications - H100 SXM - GPU Memory |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [NVIDIA H100 GPU](https://www.nvidia.com/en-us/data-center/h100/) | vendor_page | `evidence-h100-memory-bandwidth` | Product Specifications - H100 SXM - GPU Memory Bandwidth |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [NVIDIA H100 GPU](https://www.nvidia.com/en-us/data-center/h100/) | vendor_page | `evidence-h100-interconnect` | Product Specifications - H100 SXM - Interconnect |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [NVIDIA H100 GPU](https://www.nvidia.com/en-us/data-center/h100/) | vendor_page | `evidence-h100-power` | Product Specifications - H100 SXM - Max Thermal Design Power (TDP) |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [NVIDIA H100 GPU](https://www.nvidia.com/en-us/data-center/h100/) | vendor_page | `evidence-h100-compute-precision` | Product Specifications - H100 SXM - FP8 Tensor Core |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [CUDA Toolkit Documentation](https://docs.nvidia.com/cuda/) | official_doc | `evidence-h100-software-cuda` | CUDA Toolkit Documentation landing page - introduction |
+| `product-nvidia-h100-sxm` | product | NVIDIA H100 SXM | [NVIDIA H100 GPU](https://www.nvidia.com/en-us/data-center/h100/) | vendor_page | `evidence-h100-software-ai-enterprise` | Product Specifications - H100 SXM - NVIDIA AI Enterprise |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [NVIDIA H200 GPU](https://www.nvidia.com/en-us/data-center/h200/) | vendor_page | `evidence-h200-description` | NVIDIA H200 GPU page - The NVIDIA H200 GPU |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [NVIDIA H200 GPU](https://www.nvidia.com/en-us/data-center/h200/) | vendor_page | `evidence-h200-memory-capacity` | Specifications - H200 SXM - GPU Memory |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [NVIDIA H200 GPU](https://www.nvidia.com/en-us/data-center/h200/) | vendor_page | `evidence-h200-memory-bandwidth` | Specifications - H200 SXM - GPU Memory Bandwidth |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [NVIDIA H200 GPU](https://www.nvidia.com/en-us/data-center/h200/) | vendor_page | `evidence-h200-interconnect` | Specifications - H200 SXM - Interconnect |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [NVIDIA H200 GPU](https://www.nvidia.com/en-us/data-center/h200/) | vendor_page | `evidence-h200-power` | Specifications - H200 SXM - Max Thermal Design Power (TDP) |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [NVIDIA H200 GPU](https://www.nvidia.com/en-us/data-center/h200/) | vendor_page | `evidence-h200-compute-precision` | Specifications - H200 SXM - FP8 Tensor Core |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [CUDA Toolkit Documentation](https://docs.nvidia.com/cuda/) | official_doc | `evidence-h200-software-cuda` | CUDA Toolkit Documentation landing page - introduction |
+| `product-nvidia-h200-sxm` | product | NVIDIA H200 SXM | [NVIDIA H200 GPU](https://www.nvidia.com/en-us/data-center/h200/) | vendor_page | `evidence-h200-software-ai-enterprise` | Specifications - H200 SXM - NVIDIA AI Enterprise |
+| `product-amd-instinct-mi300x` | product | AMD Instinct MI300X | [AMD Instinct MI300X Accelerators](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) | vendor_page | `evidence-mi300x-description` | AMD Instinct MI300X Accelerators - overview |
+| `product-amd-instinct-mi300x` | product | AMD Instinct MI300X | [AMD Instinct MI300X Accelerators](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) | vendor_page | `evidence-mi300x-memory-capacity` | Product Specs - GPU Specifications - GPU Memory - Dedicated Memory Size |
+| `product-amd-instinct-mi300x` | product | AMD Instinct MI300X | [AMD Instinct MI300X Accelerators](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) | vendor_page | `evidence-mi300x-memory-bandwidth` | Product Specs - GPU Specifications - GPU Memory - Peak Memory Bandwidth |
+| `product-amd-instinct-mi300x` | product | AMD Instinct MI300X | [AMD Instinct MI300X Accelerators](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) | vendor_page | `evidence-mi300x-interconnect` | Product Specs - Board Specifications - Infinity Fabric Links and PCIe |
+| `product-amd-instinct-mi300x` | product | AMD Instinct MI300X | [AMD Instinct MI300X Accelerators](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) | vendor_page | `evidence-mi300x-power` | Product Specs - Requirements - Typical Board Power (TBP) |
+| `product-amd-instinct-mi300x` | product | AMD Instinct MI300X | [AMD Instinct MI300X Accelerators](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) | vendor_page | `evidence-mi300x-compute-precision` | Product Specs - GPU Specifications - Peak Eight-bit Precision (FP8) Performance |
+| `product-amd-instinct-mi300x` | product | AMD Instinct MI300X | [AMD ROCm Documentation](https://rocm.docs.amd.com/en/latest/) | official_doc | `evidence-mi300x-software` | AMD ROCm landing page - AMD ROCm |
+| `product-nvidia-a100` | product | NVIDIA A100 | [NVIDIA A100 | NVIDIA](https://www.nvidia.com/en-us/data-center/a100/) | vendor_page | `evidence-product-nvidia-a100` | 页面简介 |
+| `product-nvidia-l40s` | product | NVIDIA L40S | [L40S GPU for AI and Graphics Performance | NVIDIA](https://www.nvidia.com/en-us/data-center/l40s/) | vendor_page | `evidence-product-nvidia-l40s` | 页面简介 |
+| `product-nvidia-l4` | product | NVIDIA L4 | [L4 Tensor Core GPU for AI & Graphics | NVIDIA](https://www.nvidia.com/en-us/data-center/l4/) | vendor_page | `evidence-product-nvidia-l4` | 页面简介 |
+| `product-nvidia-hgx` | product | NVIDIA HGX Platform | [NVIDIA HGX Platform | NVIDIA](https://www.nvidia.com/en-us/data-center/hgx/) | vendor_page | `evidence-product-nvidia-hgx` | 页面简介 |
+| `product-nvidia-gb200-nvl72` | product | NVIDIA GB200 NVL72 | [GB200 NVL72 | NVIDIA](https://www.nvidia.com/en-us/data-center/gb200-nvl72/) | vendor_page | `evidence-product-nvidia-gb200-nvl72` | 页面简介 |
+| `product-nvidia-jetson-agx-orin` | product | NVIDIA Jetson AGX Orin | [Jetson AGX Orin for Next-Gen Robotics | NVIDIA](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/) | vendor_page | `evidence-product-nvidia-jetson-agx-orin` | 页面简介 |
+| `product-nvidia-rtx-6000-ada` | product | NVIDIA RTX 6000 Ada | [RTX 6000 Ada Generation Graphics Card | NVIDIA](https://www.nvidia.com/en-us/products/workstations/rtx-6000/) | vendor_page | `evidence-product-nvidia-rtx-6000-ada` | 页面简介 |
+| `product-nvidia-dgx-b200` | product | NVIDIA DGX B200 | [DGX B200: The Foundation for Your AI Factory | NVIDIA](https://www.nvidia.com/en-us/data-center/dgx-b200/) | vendor_page | `evidence-product-nvidia-dgx-b200` | 页面简介 |
+| `product-amd-instinct-mi325x` | product | AMD Instinct MI325X | [AMD Instinct™ MI325X Accelerators | AMD](https://www.amd.com/en/products/accelerators/instinct/mi300/mi325x.html) | vendor_page | `evidence-product-amd-instinct-mi325x` | 页面简介 |
+| `product-amd-instinct-mi350x` | product | AMD Instinct MI350X | [AMD Instinct™ MI350X GPUs | AMD](https://www.amd.com/en/products/accelerators/instinct/mi350/mi350x.html) | vendor_page | `evidence-product-amd-instinct-mi350x` | 页面简介 |
+| `product-amd-radeon-pro-w7900` | product | AMD Radeon PRO W7900 | [AMD Radeon™ PRO W7900 Professional Graphics | AMD](https://www.amd.com/en/products/graphics/workstations/radeon-pro/w7900.html) | vendor_page | `evidence-product-amd-radeon-pro-w7900` | 页面简介 |
+| `product-aws-trainium` | product | AWS Trainium | [AI Accelerator - AWS Trainium - AWS](https://aws.amazon.com/ai/machine-learning/trainium/) | vendor_page | `evidence-product-aws-trainium` | 页面简介 |
+| `product-aws-inferentia` | product | AWS Inferentia | [AI Chip - Amazon Inferentia - AWS](https://aws.amazon.com/ai/machine-learning/inferentia/) | vendor_page | `evidence-product-aws-inferentia` | 页面简介 |
+| `product-groq-ai-platform` | product | Groq AI Inference Platform | [Groq is the premier neocloud for fast inference](https://groq.com/) | vendor_page | `evidence-product-groq-ai-platform` | 页面简介 |
+| `product-cerebras-wse3` | product | Cerebras WSE-3 | [Cerebras WSE-3 Turbo | Wafer-Scale AI Chip](https://www.cerebras.ai/chip) | vendor_page | `evidence-product-cerebras-wse3` | 页面简介 |
+| `product-nvidia-grace-hopper` | product | NVIDIA Grace Hopper Superchip | [NVIDIA Grace Hopper Superchip | NVIDIA](https://www.nvidia.com/en-us/data-center/grace-hopper-superchip/) | vendor_page | `evidence-product-nvidia-grace-hopper` | 页面简介 |
+| `product-nvidia-grace-cpu` | product | NVIDIA Grace CPU | [NVIDIA Grace CPU and Arm Architecture | NVIDIA](https://www.nvidia.com/en-us/data-center/grace-cpu/) | vendor_page | `evidence-product-nvidia-grace-cpu` | 页面简介 |
+| `product-aws-ec2-trn2` | product | Amazon EC2 Trn2 | [Gen AI Compute Instance - Amazon EC2 Trn2 Instances - AWS](https://aws.amazon.com/ec2/instance-types/trn2/) | vendor_page | `evidence-product-aws-ec2-trn2` | 页面简介 |
+| `product-azure-nd-h100-v5` | product | Azure ND H100 v5 | [ND-H100-v5 size series - Azure Virtual Machines](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ndh100v5-series) | vendor_page | `evidence-product-azure-nd-h100-v5` | 页面标题 |
+| `product-hailo-8` | product | Hailo-8 | [AI Accelerator Hailo-8 For Edge Devices | Fully Integrated Memory](https://hailo.ai/products/ai-accelerators/hailo-8-ai-accelerator/) | vendor_page | `evidence-product-hailo-8` | 页面简介 |
+| `technology-tensorrt` | technology | NVIDIA TensorRT | [NVIDIA TensorRT Documentation](https://docs.nvidia.com/deeplearning/tensorrt/latest/index.html) | official_doc | `evidence-technology-tensorrt` | 页面标题 |
+| `technology-tensorrt-llm` | technology | TensorRT-LLM | [NVIDIA TensorRT-LLM - NVIDIA Docs](https://docs.nvidia.com/tensorrt-llm/index.html) | official_doc | `evidence-technology-tensorrt-llm` | 页面简介 |
+| `technology-triton-inference-server` | technology | NVIDIA Triton Inference Server | [NVIDIA Triton Inference Server](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/index.html) | official_doc | `evidence-technology-triton-inference-server` | 页面标题 |
+| `technology-nccl` | technology | NCCL | [NVIDIA Collective Communication Library Documentation](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html) | official_doc | `evidence-technology-nccl` | 页面标题 |
+| `technology-cudnn` | technology | cuDNN | [NVIDIA cuDNN](https://docs.nvidia.com/cudnn/overview) | official_doc | `evidence-technology-cudnn` | 页面简介 |
+| `technology-nvidia-nim` | technology | NVIDIA NIM | [NVIDIA NIM - NVIDIA Docs](https://docs.nvidia.com/nim/index.html) | official_doc | `evidence-technology-nvidia-nim` | 页面简介 |
+| `technology-nvidia-nemo` | technology | NVIDIA NeMo Framework | [NVIDIA NeMo Framework User Guide](https://docs.nvidia.com/nemo-framework/user-guide/latest/overview.html) | official_doc | `evidence-technology-nvidia-nemo` | 页面标题 |
+| `technology-nvidia-dali` | technology | NVIDIA DALI | [NVIDIA DALI Documentation](https://docs.nvidia.com/deeplearning/dali/user-guide/docs/index.html) | official_doc | `evidence-technology-nvidia-dali` | 页面标题 |
+| `technology-rapids-cudf` | technology | RAPIDS cuDF | [NVIDIA cuDF Documentation](https://docs.nvidia.com/cudf/latest/) | official_doc | `evidence-technology-rapids-cudf` | 页面标题 |
+| `technology-nvlink` | technology | NVLink | [NVLink & NVLink Switch: Fastest HPC Data Center Platform](https://www.nvidia.com/en-us/data-center/nvlink/) | official_doc | `evidence-technology-nvlink` | 页面简介 |
+| `technology-infiniband` | technology | InfiniBand | [InfiniBand Trade Association](https://infinibandta.org/) | official_doc | `evidence-technology-infiniband` | 页面简介 |
+| `technology-roce` | technology | RoCE | [InfiniBand Trade Association](https://infinibandta.org/) | official_doc | `evidence-technology-roce` | 规格范围说明 |
+| `technology-hbm3e` | technology | HBM3E | [HBM3E | Micron Technology Inc.](https://www.micron.com/products/memory/hbm/hbm3e) | official_doc | `evidence-technology-hbm3e` | 页面简介 |
+| `technology-ualink` | technology | UALink | [UALink Consortium](https://ualinkconsortium.org/) | official_doc | `evidence-technology-ualink` | 页面标题 |
+| `technology-ultra-ethernet` | technology | Ultra Ethernet | [Ultra Ethernet Consortium](https://ultraethernet.org/) | official_doc | `evidence-technology-ultra-ethernet` | 页面简介 |
+| `technology-cxl` | technology | Compute Express Link | [Homepage - Compute Express Link](https://computeexpresslink.org/) | official_doc | `evidence-technology-cxl` | 页面简介 |
+| `technology-jax` | technology | JAX | [JAX: High performance array computing](https://docs.jax.dev/en/latest/) | official_doc | `evidence-technology-jax` | 页面标题 |
+| `technology-tensorflow` | technology | TensorFlow | [tensorflow · PyPI](https://pypi.org/project/tensorflow/) | official_doc | `evidence-technology-tensorflow` | 项目简介 |
+| `technology-vllm` | technology | vLLM | [vLLM](https://docs.vllm.ai/en/latest/) | official_doc | `evidence-technology-vllm` | 项目简介 |
+| `technology-sglang` | technology | SGLang | [Welcome to SGLang](https://docs.sglang.io/) | official_doc | `evidence-technology-sglang` | 页面简介 |
+| `technology-deepspeed` | technology | DeepSpeed | [Latest News - DeepSpeed](https://www.deepspeed.ai/) | official_doc | `evidence-technology-deepspeed` | 页面简介 |
+| `technology-megatron-core` | technology | Megatron Core | [Megatron Core User Guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) | official_doc | `evidence-technology-megatron-core` | 页面标题 |
+| `technology-ray` | technology | Ray | [Welcome to Ray!](https://docs.ray.io/en/latest/) | official_doc | `evidence-technology-ray` | 页面标题 |
+| `technology-kubernetes` | technology | Kubernetes | [Kubernetes Documentation | Kubernetes](https://kubernetes.io/docs/home/) | official_doc | `evidence-technology-kubernetes` | 页面简介 |
+| `technology-huggingface-transformers` | technology | Hugging Face Transformers | [transformers · PyPI](https://pypi.org/project/transformers/) | official_doc | `evidence-technology-huggingface-transformers` | 项目简介 |
+| `technology-peft` | technology | PEFT | [peft · PyPI](https://pypi.org/project/peft/) | official_doc | `evidence-technology-peft` | 项目简介 |
+| `technology-openvino` | technology | OpenVINO | [OpenVINO documentation](https://docs.openvino.ai/2025/index.html) | official_doc | `evidence-technology-openvino` | 页面标题 |
+| `technology-hip` | technology | HIP | [HIP documentation](https://rocm.docs.amd.com/projects/HIP/en/latest/) | official_doc | `evidence-technology-hip` | 页面简介 |
+| `technology-miopen` | technology | MIOpen | [MIOpen documentation](https://rocm.docs.amd.com/projects/MIOpen/en/latest/) | official_doc | `evidence-technology-miopen` | 页面标题 |
+| `technology-pytorch-fsdp` | technology | PyTorch FSDP | [PyTorch FullyShardedDataParallel](https://docs.pytorch.org/docs/stable/fsdp.html) | official_doc | `evidence-technology-pytorch-fsdp` | 页面标题 |

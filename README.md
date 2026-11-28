@@ -2,6 +2,8 @@
 
 G02 是面向 AI 算力与大模型产业的研究原型，采用 Vue 3 + Vite、FastAPI、SQLite 和受控的单 Agent 调用链路。研究工具只读取已发布知识，关键事实必须关联证据；模型不可用时返回明确失败状态。
 
+当前正式中期 Dataset 含 60 个实体、58 个来源和 80 条证据，详见 [数据汇总](docs/data/dataset-summary.md) 与 [来源登记](docs/data/source-register.md)。
+
 ## 运行环境
 
 - Python 3.11.x
