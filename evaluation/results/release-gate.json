@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-27T18:05:36Z",
+  "generated_at": "2026-11-28T05:50:14Z",
   "tester": "成员6 陈昊",
-  "commit": "2112ac1c3e3adff39e0290993cb5aac87a02be3f",
-  "release_ready": false,
+  "commit": "5b5aa1c54117b65ba6c67e27a53d3269ff698f5d",
+  "release_ready": true,
   "environment": {
     "os": "Windows-10-10.0.26200-SP0",
     "python": "3.11.18",
@@ -19,7 +19,7 @@
       "status": "PASS",
       "expected": "python scripts/validate_contracts.py 退出码 0",
       "actual": "退出码 0；Validated 12 JSON Schemas, 4 public examples, 4 tool input fixtures, 4 tool result fixtures, ToolResult variants, Dataset cross-record references, AgentResponse citation references, and the exact OpenAPI path/ref surface.",
-      "evidence": "耗时 0.56s；scripts/validate_contracts.py"
+      "evidence": "耗时 0.57s；scripts/validate_contracts.py"
     },
     {
       "id": "fixed-tasks",
@@ -128,7 +128,7 @@
       "severity": "blocker",
       "status": "PASS",
       "expected": "data/ 中至少有可供导入的 JSON 或 CSV 样本；有效词条目标不少于 60",
-      "actual": "data/seed/poc/midterm-poc-dataset.json",
+      "actual": "data/seed/poc/midterm-poc-dataset.json 含 60 个实体；另发现 0 个数据文件",
       "evidence": "data/"
     },
     {
@@ -138,7 +138,7 @@
       "severity": "blocker",
       "status": "PASS",
       "expected": "GET /api/v1/health 返回 ok/data.status/database/llm_configured/request_id",
-      "actual": "{\"ok\": true, \"data\": {\"status\": \"ok\", \"database\": \"ok\", \"llm_configured\": true}, \"request_id\": \"req_015a1f32d2374d229acb0520c1a86dc9\"}",
+      "actual": "{\"ok\": true, \"data\": {\"status\": \"ok\", \"database\": \"ok\", \"llm_configured\": true}, \"request_id\": \"req_895b88d780e34fe5864e321e4639e278\"}",
       "evidence": "http://127.0.0.1:8000/api/v1/health"
     },
     {
@@ -148,7 +148,7 @@
       "severity": "major",
       "status": "PASS",
       "expected": "顺序 20 次 GET /api/v1/health，p95 < 1000ms，单次 < 3000ms；顺序 10 次实体列表，p95 < 2000ms",
-      "actual": "health n=20 p95=27.8ms max=28.8ms；entities n=10 p95=23.2ms max=23.2ms",
+      "actual": "health n=20 p95=18.6ms max=27.1ms；entities n=10 p95=21.5ms max=21.5ms",
       "evidence": "单用户顺序请求，不是并发压测"
     },
     {
@@ -172,8 +172,8 @@
         "E2E-B"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "尚未执行：E2E-B",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "D-05, E2E-B"
     },
     {
@@ -184,8 +184,8 @@
         "D-04"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "D-04"
     },
     {
@@ -196,8 +196,8 @@
         "A-01"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "A-01"
     },
     {
@@ -208,8 +208,8 @@
         "A-02"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "A-02"
     },
     {
@@ -221,8 +221,8 @@
         "C-05"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "B-04, C-05"
     },
     {
@@ -233,8 +233,8 @@
         "B-05"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "B-05"
     },
     {
@@ -245,8 +245,8 @@
         "D-04"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "D-04"
     },
     {
@@ -257,8 +257,8 @@
         "D-04"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "D-04"
     },
     {
@@ -269,8 +269,8 @@
         "D-05"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "D-05"
     },
     {
@@ -281,8 +281,8 @@
         "D-06"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "关联用例还没有完整通过",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "D-06"
     },
     {
@@ -293,8 +293,8 @@
         "E2E-A"
       ],
       "severity": "blocker",
-      "status": "BLOCKED",
-      "actual": "尚未执行：E2E-A",
+      "status": "PASS",
+      "actual": "关联用例通过",
       "evidence": "E2E-A"
     },
     {
@@ -311,14 +311,14 @@
     }
   ],
   "summary": {
-    "PASS": 16,
+    "PASS": 27,
     "FAIL": 0,
-    "BLOCKED": 11
+    "BLOCKED": 0
   },
   "pytest": {
     "present": true,
-    "tests": 94,
-    "passed": 94,
+    "tests": 95,
+    "passed": 95,
     "failed": 0,
     "blocked": 0,
     "skipped": 0,
@@ -328,6 +328,9 @@
   "executed_commands": [
     "python -m pytest backend/tests tests -q --junitxml=evaluation/results/pytest-junit.xml",
     "npm ci && npm run build",
-    "python evaluation/scripts/run_agent_tasks.py --live"
+    "npm run test:e2e",
+    "python evaluation/scripts/run_agent_tasks.py --live",
+    "python evaluation/scripts/probe_llm_unavailable.py",
+    "python evaluation/scripts/run_e2e_checks.py"
   ]
 }
