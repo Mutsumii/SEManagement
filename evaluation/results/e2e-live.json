@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-11-28T05:49:39.996612Z",
+  "cases": [
+    {
+      "case_id": "E2E-A",
+      "status": "PASS",
+      "http_status": 200,
+      "agent_status": "completed",
+      "summary_prefix": "基于 NVIDIA 官方 H100/H200 产品页面（抓取于 2026-11-21）的已核实证据，H100 SXM 显存容量为 80 GB、显存带宽为 3.35 TB/s、最大可配置 TDP 为 700 W；H200 SXM 显存容量为 ",
+      "comparison_columns": [
+        "product-nvidia-h100-sxm",
+        "product-nvidia-h200-sxm"
+      ],
+      "comparison_rows": [
+        "memory_capacity_gb",
+        "memory_bandwidth_tb_s",
+        "power_consumption_w"
+      ],
+      "checks": [
+        "response summary rendered",
+        "research status rendered",
+        "comparison columns rendered",
+        "comparison dimensions rendered"
+      ]
+    },
+    {
+      "case_id": "E2E-B",
+      "status": "PASS",
+      "entity_id": "product-e2e-8b1e174830",
+      "before_publish_http": 404,
+      "after_publish_http": 200,
+      "evidence_http": 200,
+      "detail": {
+        "before": {
+          "ok": false,
+          "error": {
+            "code": "ENTITY_NOT_FOUND",
+            "message": "Published entity not found",
+            "details": []
+          },
+          "request_id": "req_179a5cef36bb4bbc86c3bc43699fa400"
+        },
+        "after": {
+          "ok": true,
+          "data": {
+            "aliases": [
+              "E2E-8b1e174830"
+            ],
+            "attributes": [],
+            "category": "E2E fixture",
+            "created_at": "2026-11-28T05:49:39.930873+00:00",
+            "description": "Synthetic entity used only for E2E governance verification.",
+            "entity_id": "product-e2e-8b1e174830",
+            "entity_type": "product",
+            "name": "E2E Synthetic Product 8b1e174830",
+            "normalized_name": "e2e synthetic product 8b1e174830",
+            "status": "published",
+            "updated_at": "2026-11-28T05:49:39.957986+00:00",
+            "version": 1
+          },
+          "request_id": "req_c97cdecd9f444df695ac167e96b73107"
+        },
+        "evidence": {
+          "ok": true,
+          "data": {
+            "evidence_id": "evidence-e2e-8b1e174830",
+            "source_id": "source-e2e-8b1e174830",
+            "entity_id": "product-e2e-8b1e174830",
+            "attribute_id": null,
+            "locator": "e2e#overview",
+            "quote": "Synthetic E2E evidence only.",
+            "captured_at": "2026-11-28T05:49:39.892625Z",
+            "source_version": "e2e-v1",
+            "source": {
+              "source_id": "source-e2e-8b1e174830",
+              "title": "G02 Synthetic E2E Source",
+              "publisher": "G02 Test",
+              "url": "https://example.invalid/e2e",
+              "source_type": "other",
+              "published_at": null,
+              "accessed_at": "2026-11-28T05:49:39.892625Z",
+              "source_version": "e2e-v1"
+            }
+          },
+          "request_id": "req_b43d55728bfd476e8fba60cd21127c44"
+        }
+      }
+    }
+  ]
+}

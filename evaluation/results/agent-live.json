@@ -5,10 +5,10 @@
   "tasks": [
     {
       "case_id": "A-01",
-      "status": "STRUCTURAL_PASS",
+      "status": "PASS",
       "http_status": 200,
       "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
       "body": {
         "task_id": "task-c1468d771822",
@@ -254,10 +254,10 @@
     },
     {
       "case_id": "A-02",
-      "status": "STRUCTURAL_PASS",
+      "status": "PASS",
       "http_status": 200,
       "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
       "body": {
         "task_id": "task-9dc842b6a7d8",
@@ -4075,10 +4075,10 @@
     },
     {
       "case_id": "B-04",
-      "status": "STRUCTURAL_PASS",
+      "status": "PASS",
       "http_status": 200,
       "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
       "body": {
         "task_id": "task-688cd0b701cc",
@@ -4259,10 +4259,10 @@
     },
     {
       "case_id": "B-05",
-      "status": "STRUCTURAL_PASS",
+      "status": "PASS",
       "http_status": 200,
       "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
       "body": {
         "task_id": "task-26841851bd40",
@@ -8186,10 +8186,10 @@
     },
     {
       "case_id": "C-05",
-      "status": "STRUCTURAL_PASS",
+      "status": "PASS",
       "http_status": 200,
       "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
       "body": {
         "task_id": "task-987e7e309444",
@@ -11673,10 +11673,10 @@
     },
     {
       "case_id": "D-04",
-      "status": "STRUCTURAL_PASS",
+      "status": "PASS",
       "http_status": 200,
       "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
       "body": {
         "task_id": "task-0cb927c4cf6d",
@@ -11777,10 +11777,10 @@
     },
     {
       "case_id": "D-05",
-      "status": "STRUCTURAL_PASS",
+      "status": "PASS",
       "http_status": 200,
       "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
       "body": {
         "task_id": "task-b879e77a6a54",

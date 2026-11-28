@@ -87,7 +87,7 @@ def test_midterm_poc_dataset_is_valid_and_pending_review() -> None:
     assert semantic_errors(payload) == []
     assert import_policy_errors(payload) == []
     assert unverified_attribute_ids(payload) == []
-    assert len(payload["entities"]) == 10
-    assert len(payload["sources"]) == 8
-    assert len(payload["evidence"]) == 30
+    assert len(payload["entities"]) >= 60
+    assert len(payload["sources"]) >= 50
+    assert len(payload["evidence"]) >= 60
     assert {entity["status"] for entity in payload["entities"]} == {"pending_review"}

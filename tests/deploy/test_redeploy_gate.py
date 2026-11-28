@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 
 from tests.support.paths import REQUIRED_ENV_ASSIGNMENTS, ROOT
-from tests.support.preflight import backend_defines_app
+from tests.support.preflight import backend_defines_app, seed_status
 
 
 EXPECTED_CHECK_IDS = [
@@ -48,6 +49,14 @@ def test_env_example_contains_frozen_assignments_without_secrets() -> None:
     for key, expected in frozen_values.items():
         assert assignments[key] == expected
     assert assignments["LLM_API_KEY"] == ""
+
+
+def test_seed_status_counts_at_least_60_entities() -> None:
+    ok, detail = seed_status()
+    assert ok is True, detail
+    match = re.search(r"含 (\d+) 个实体", detail)
+    assert match is not None, detail
+    assert int(match.group(1)) >= 60
 
 
 def test_run_local_check_matches_repository_state() -> None:

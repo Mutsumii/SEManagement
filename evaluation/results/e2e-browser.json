@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-11-28T05:49:38.536Z",
+  "cases": [
+    {
+      "case_id": "E2E-A",
+      "status": "PASS",
+      "http_status": 200,
+      "agent_status": "completed",
+      "summary_prefix": "基于 NVIDIA 官方 H100/H200 产品页面（抓取于 2026-11-21）的已核实证据，H100 SXM 显存容量为 80 GB、显存带宽为 3.35 TB/s、最大可配置 TDP 为 700 W；H200 SXM 显存容量为 ",
+      "comparison_columns": [
+        "product-nvidia-h100-sxm",
+        "product-nvidia-h200-sxm"
+      ],
+      "comparison_rows": [
+        "memory_capacity_gb",
+        "memory_bandwidth_tb_s",
+        "power_consumption_w"
+      ],
+      "checks": [
+        "response summary rendered",
+        "research status rendered",
+        "comparison columns rendered",
+        "comparison dimensions rendered"
+      ]
+    }
+  ]
+}

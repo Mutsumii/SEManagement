@@ -103,7 +103,23 @@ def seed_status() -> tuple[bool, str]:
     ]
     if not found:
         return False, "data/ 下没有 JSON、CSV 或 JSONL 知识样本"
-    return True, ", ".join(found[:8])
+    largest_count = 0
+    largest_file = None
+    for relative in found:
+        path = ROOT / relative
+        if path.suffix.lower() != ".json":
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        entities = payload.get("entities") if isinstance(payload, dict) else None
+        if isinstance(entities, list) and len(entities) > largest_count:
+            largest_count = len(entities)
+            largest_file = relative
+    if largest_count < 60:
+        return False, f"最大 Dataset 只有 {largest_count} 个实体，目标不少于 60"
+    return True, f"{largest_file} 含 {largest_count} 个实体；另发现 {len(found) - 1} 个数据文件"
 
 
 def readme_status() -> tuple[bool, str]:

@@ -200,9 +200,9 @@ def test_midterm_poc_dataset_imports_as_pending_review(client):
     assert validate_dataset(d)==[]
     p=data(client.post("/api/v1/admin/import/preview",json={"dataset":d}))
     assert p["valid"],p
-    assert (p["entity_count"],p["source_count"],p["evidence_count"])==(10,8,30)
+    assert (p["entity_count"],p["source_count"],p["evidence_count"])==(60,58,80)
     result=data(client.post("/api/v1/admin/import/commit",json={"preview_id":p["preview_id"],"confirmed_by":"integration-test"}))
-    assert result["created_count"]==10
+    assert result["created_count"]==60
     assert data(client.get("/api/v1/knowledge/entities"))["total"]==0
 
 

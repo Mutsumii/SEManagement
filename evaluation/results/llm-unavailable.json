@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-11-28T05:46:09.099025Z",
+  "tasks": [
+    {
+      "case_id": "D-06",
+      "status": "PASS",
+      "http_status": 200,
+      "errors": [],
+      "body": {
+        "task_id": "task-0225174c2f61",
+        "status": "failed",
+        "query": "请完成本次研究。如果模型服务不可用，请明确失败，不要给出一份看起来已经完成的报告。",
+        "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+          "columns": [],
+          "rows": []
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": {
+          "code": "LLM_UNAVAILABLE",
+          "message": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。",
+          "retryable": false
+        }
+      }
+    }
+  ]
+}

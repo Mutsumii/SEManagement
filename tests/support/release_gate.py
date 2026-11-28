@@ -350,7 +350,14 @@ def _live_index() -> dict[str, dict] | None:
         return None
     payload = json.loads(path.read_text(encoding="utf-8"))
     tasks = payload.get("tasks") or []
-    return {item["case_id"]: item for item in tasks if "case_id" in item}
+    index = {item["case_id"]: item for item in tasks if "case_id" in item}
+    unavailable_path = RESULTS_DIR / "llm-unavailable.json"
+    if unavailable_path.exists():
+        unavailable = json.loads(unavailable_path.read_text(encoding="utf-8"))
+        for item in unavailable.get("tasks") or []:
+            if item.get("case_id") == "D-06":
+                index["D-06"] = item
+    return index
 
 
 def _e2e_index() -> dict[str, dict] | None:
