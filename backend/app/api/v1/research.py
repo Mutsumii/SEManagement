@@ -46,6 +46,20 @@ def run_research(body: dict, request: Request):
     if errors:
         raise KnowledgeError("VALIDATION_ERROR", errors[0].message)
 
+    if body.get("recommendation_context") is not None:
+        from ...services.recommendation import RecommendationService
+
+        result = RecommendationService().recommend(
+            body["query"], body.get("recommendation_context")
+        )
+        if not RESPONSE.is_valid(result):
+            raise KnowledgeError(
+                "INTERNAL_ERROR",
+                "Recommendation response violates frozen contract",
+                500,
+            )
+        return result
+
     injected = getattr(request.app.state, "research_service", None)
     if injected is not None:
         if hasattr(injected, "run"):

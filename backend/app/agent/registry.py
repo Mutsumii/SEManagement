@@ -459,6 +459,7 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "get_entity": "按 entity_id 获取单个已发布实体的结构化属性详情。",
     "get_evidence": "按 evidence_ids 获取证据摘录、定位信息与来源元数据。",
     "compare_entities": "按统一比较维度对多个已发布实体进行结构化比较。",
+    "recommend_entities": "按硬约束和软偏好对已发布实体执行确定性筛选、排序并返回证据。",
 }
 
 
@@ -490,6 +491,8 @@ def build_default_registry(
 
         mock_handlers = create_mock_tool_handlers()
         for name in ALLOWED_TOOL_NAMES:
+            if name not in mock_handlers:
+                continue
             registry.register(
                 name=name,
                 description=TOOL_DESCRIPTIONS[name],
@@ -511,7 +514,7 @@ def build_default_registry(
 
 
 def _discover_backend_tools() -> dict[str, Callable[[Any], Any]]:
-    """Try importing Member 4's 4 synchronous tool functions from app.tools.*."""
+    """Try importing the read-only synchronous tool functions from app.tools.*."""
     discovered: dict[str, Callable[[Any], Any]] = {}
     for tool_name in ALLOWED_TOOL_NAMES:
         try:

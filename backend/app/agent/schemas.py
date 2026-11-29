@@ -8,6 +8,7 @@ Strictly aligned with the frozen v1.3 JSON Schemas under `contracts/`:
 - contracts/tools/get-entity.schema.json & .result.schema.json
 - contracts/tools/get-evidence.schema.json & .result.schema.json
 - contracts/tools/compare-entities.schema.json & .result.schema.json
+- contracts/tools/recommend-entities.schema.json & .result.schema.json
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ ToolName = Literal[
     "get_entity",
     "get_evidence",
     "compare_entities",
+    "recommend_entities",
 ]
 EntityType = Literal["industry", "product", "technology"]
 SourceType = Literal["official_doc", "vendor_page", "paper", "dataset", "other"]
@@ -103,6 +105,7 @@ class AgentRequest(StrictModel):
         default_factory=list, max_length=20
     )
     constraints: ResearchConstraints = Field(default_factory=ResearchConstraints)
+    recommendation_context: dict[str, Any] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -151,6 +154,34 @@ class CompareEntitiesInput(StrictModel):
     @classmethod
     def _validate_unique_dimensions(cls, v: list[str]) -> list[str]:
         return _check_unique(v, "dimensions")
+
+
+class RecommendationHardConstraint(StrictModel):
+    attribute_key: AttributeKey
+    operator: Literal["eq", "ne", "gt", "gte", "lt", "lte", "in", "contains"]
+    value: int | float | bool | str | list[int | float | bool | str]
+    unit: str | None = None
+
+
+class RecommendationSoftPreference(StrictModel):
+    attribute_key: AttributeKey
+    direction: Literal["minimize", "maximize"]
+    importance: int | None = Field(default=None, ge=1, le=5)
+    unit: str | None = None
+
+
+class RecommendEntitiesInput(StrictModel):
+    query: str = Field(min_length=1, max_length=5000)
+    target_entity_type: EntityType = "product"
+    hard_constraints: list[RecommendationHardConstraint] = Field(
+        default_factory=list, max_length=20
+    )
+    soft_preferences: list[RecommendationSoftPreference] = Field(
+        default_factory=list, max_length=20
+    )
+    ask_if_underspecified: bool = True
+    candidate_limit: int = Field(default=10, ge=1, le=50)
+    session_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 # ---------------------------------------------------------------------------
@@ -312,11 +343,48 @@ class CompareEntitiesResultData(StrictModel):
     rows: list[ComparisonRow]
 
 
+class RecommendationNormalizedRequirements(StrictModel):
+    goal: str
+    hard_constraints: list[dict[str, Any]]
+    soft_preferences: list[dict[str, Any]]
+    unknowns: list[str]
+
+
+class RecommendationInteraction(StrictModel):
+    state: Literal["ready", "awaiting_clarification"]
+    questions: list[dict[str, Any]]
+
+
+class RecommendEntitiesResultData(StrictModel):
+    status: Literal[
+        "ranked",
+        "needs_clarification",
+        "no_match",
+        "insufficient_data",
+    ]
+    target_entity_type: EntityType
+    normalized_requirements: RecommendationNormalizedRequirements
+    ranking_method: Literal["rule_based", "none"]
+    candidate_count: int = Field(ge=0)
+    candidates: list[dict[str, Any]]
+    excluded_candidates: list[dict[str, Any]]
+    missing_information: list[dict[str, Any]]
+    interaction: RecommendationInteraction
+    explanation: str
+    evidence_ids: list[StableId]
+
+    @field_validator("evidence_ids")
+    @classmethod
+    def _validate_unique_evidence_ids(cls, v: list[str]) -> list[str]:
+        return _check_unique(v, "evidence_ids")
+
+
 TOOL_INPUT_MODELS: dict[str, type[BaseModel]] = {
     "search_knowledge": SearchKnowledgeInput,
     "get_entity": GetEntityInput,
     "get_evidence": GetEvidenceInput,
     "compare_entities": CompareEntitiesInput,
+    "recommend_entities": RecommendEntitiesInput,
 }
 
 TOOL_RESULT_DATA_MODELS: dict[str, type[BaseModel]] = {
@@ -324,6 +392,7 @@ TOOL_RESULT_DATA_MODELS: dict[str, type[BaseModel]] = {
     "get_entity": GetEntityResultData,
     "get_evidence": GetEvidenceResultData,
     "compare_entities": CompareEntitiesResultData,
+    "recommend_entities": RecommendEntitiesResultData,
 }
 
 
@@ -451,6 +520,8 @@ class AgentResponse(StrictModel):
     missing_information: list[MissingInfoItem] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     error: ErrorDetail | None = None
+    interaction: dict[str, Any] | None = None
+    recommendation: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def _validate_response_invariants(self) -> "AgentResponse":

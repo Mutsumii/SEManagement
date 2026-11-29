@@ -9,6 +9,14 @@ export const deploymentContext = ref('')
 export const showConstraints = ref(false)
 export const researchBusy = ref(false)
 export const researchError = ref<unknown>(null)
+export const recommendationMode = ref(false)
+const storedSessionId = sessionStorage.getItem('g02-recommendation-session')
+export const recommendationSessionId = ref(
+  storedSessionId || `session-${crypto.randomUUID()}`,
+)
+if (!storedSessionId) {
+  sessionStorage.setItem('g02-recommendation-session', recommendationSessionId.value)
+}
 
 export function recentConversation(): HistoryMessage[] {
   return researchTurns.value
@@ -32,5 +40,6 @@ export function resetResearch() {
   researchFocus.value = ''
   deploymentContext.value = ''
   showConstraints.value = false
+  recommendationMode.value = false
   researchError.value = null
 }

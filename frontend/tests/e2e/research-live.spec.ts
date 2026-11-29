@@ -84,3 +84,46 @@ test('live research response is rendered consistently in the browser', async ({ 
     'utf8',
   )
 })
+
+test('recommendation mode renders structured requirement results', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '智能推荐', exact: true }).click()
+  await page.locator('#research-query').fill(
+    '为70B大模型推理选择显存至少80GB、功耗不超过750W、优先低功耗的方案。',
+  )
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/v1/research/run')
+      && response.request().method() === 'POST',
+    { timeout: 120_000 },
+  )
+  await page.getByRole('button', { name: /开始研究/ }).click()
+  const response = await responsePromise
+  expect(response.status()).toBe(200)
+  const body = await response.json()
+  expect(body.recommendation.status).toBe('ranked')
+  expect(body.recommendation.candidates.length).toBeGreaterThan(0)
+  await expect(page.getByRole('heading', { name: '智能推荐' })).toBeVisible()
+  await expect(page.getByText(body.recommendation.candidates[0].name, { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: '更重视显存' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '更重视低功耗' })).toBeVisible()
+  const feedbackPromise = page.waitForResponse(
+    (feedback) =>
+      feedback.url().includes('/api/v1/research/feedback')
+      && feedback.request().method() === 'POST',
+    { timeout: 30_000 },
+  )
+  await page.getByRole('button', { name: '更重视低功耗' }).click()
+  expect((await feedbackPromise).status()).toBe(200)
+  await expect(page.getByText('会话偏好已更新，下一轮推荐会应用该偏好。')).toBeVisible()
+  const memoryRow = page.getByRole('row', { name: /memory_capacity_gb/ })
+  await expect(memoryRow).toContainText('80')
+  await expect(memoryRow).not.toContainText('未找到可靠数据')
+})
+
+test('knowledge page exposes controlled data source update tab', async ({ page }) => {
+  await page.goto('/#/knowledge')
+  await page.getByRole('button', { name: '数据源更新' }).click()
+  await expect(page.getByRole('heading', { name: '受控数据源更新' })).toBeVisible()
+  await expect(page.getByText('NVIDIA Dynamo Documentation', { exact: false }).first()).toBeVisible()
+})

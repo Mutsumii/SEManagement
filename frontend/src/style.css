@@ -311,6 +311,78 @@ tbody th { font-weight: 640; }
 .review-evidence { border-top: 1px solid var(--line); padding: 7px 0; overflow-wrap: anywhere; }
 .review-evidence summary { cursor: pointer; color: #355745; }
 
+.recommendation-requirements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.recommendation-requirements > div,
+.recommendation-card,
+.data-source-card,
+.candidate-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafcf9;
+  padding: 13px;
+}
+
+.recommendation-requirements strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.recommendation-requirements ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.recommendation-list,
+.source-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.recommendation-card > header,
+.data-source-card,
+.candidate-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.recommendation-card > header > div,
+.data-source-card > div,
+.candidate-card > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.recommendation-card small,
+.data-source-card small,
+.candidate-card small {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.rank-badge {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #1f6a46;
+  color: white;
+  font-weight: 800;
+}
+
+.candidate-card { margin-top: 10px; }
+.candidate-card p { margin: 6px 0; }
+
 @media (min-width: 1450px) {
   .hero { min-height: 290px; }
   .hero-copy { padding-left: 45px; }

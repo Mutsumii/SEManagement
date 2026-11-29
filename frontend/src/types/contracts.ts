@@ -4,6 +4,30 @@ export interface ResearchRequest {
   query: string
   conversation_history?: HistoryMessage[]
   constraints?: { focus?: string[]; deployment_context?: string | null; must_include_evidence?: boolean }
+  recommendation_context?: RecommendationContext
+}
+
+export interface RecommendationConstraint {
+  attribute_key: string
+  operator: 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'contains'
+  value: string | number | boolean | Array<string | number | boolean>
+  unit?: string | null
+}
+export interface RecommendationPreference {
+  attribute_key: string
+  direction: 'minimize' | 'maximize' | 'target' | 'prefer'
+  importance?: number | null
+  target_value?: string | number | null
+  unit?: string | null
+}
+export interface RecommendationContext {
+  session_id?: string | null
+  target_entity_type?: EntityType
+  goal?: string
+  hard_constraints?: RecommendationConstraint[]
+  soft_preferences?: RecommendationPreference[]
+  ask_if_underspecified?: boolean
+  candidate_limit?: number
 }
 
 export interface AgentError { code: string; message: string; retryable: boolean }
@@ -53,9 +77,46 @@ interface ResearchResult {
   missing_information: Array<{ entity_id: string | null; field: string; reason: string }>
   warnings: string[]
 }
+export interface RecommendationCandidate {
+  rank: number | null
+  entity_id: string
+  name: string
+  eligibility: 'eligible' | 'uncertain' | 'excluded'
+  matched_constraints: string[]
+  violated_constraints: string[]
+  unknown_constraints: string[]
+  preference_summary: Array<{
+    attribute_key: string
+    direction: string
+    value: Value | null
+    status: 'available' | 'missing'
+  }>
+  score: number | null
+  evidence_ids: string[]
+  reason: string
+}
+export interface RecommendationResult {
+  status: 'needs_clarification' | 'ranked' | 'no_match' | 'insufficient_data' | 'partial'
+  target_entity_type: EntityType
+  normalized_requirements: {
+    goal: string
+    hard_constraints: RecommendationConstraint[]
+    soft_preferences: RecommendationPreference[]
+    unknowns: string[]
+  }
+  ranking_method: 'none' | 'rule_based'
+  candidates: RecommendationCandidate[]
+  excluded_candidates: Array<Record<string, unknown>>
+  explanation: string
+  evidence_ids: string[]
+}
+export interface InteractionState {
+  state: 'ready' | 'awaiting_clarification'
+  questions: Array<{ question_id: string; question: string; reason: string }>
+}
 export type ResearchResponse = ResearchResult & (
   { status: 'completed' | 'partial'; error: null } | { status: 'failed'; error: AgentError }
-)
+) & { interaction?: InteractionState; recommendation?: RecommendationResult }
 export type EntityType = 'industry' | 'product' | 'technology'
 export type EntityStatus = 'draft' | 'pending_review' | 'published' | 'archived'
 export interface Attribute {
@@ -130,4 +191,56 @@ export interface ErrorEnvelope {
   ok: false
   error: { code: string; message: string; details: Record<string, unknown>[] }
   request_id: string
+}
+
+export interface DataSourceWatch {
+  watch_id: string
+  name: string
+  source_type: 'official_web_page' | 'official_document' | 'release_feed' | 'api' | 'manual_upload'
+  url: string | null
+  access_mode: 'rss' | 'api' | 'html' | 'manual'
+  enabled: boolean
+  trust_level: string
+  last_checked_at?: string | null
+  last_success_at?: string | null
+  last_content_hash?: string | null
+  candidate_entity_type?: EntityType
+  candidate_category?: string | null
+  entity_name_override?: string | null
+}
+
+export interface IngestionRun {
+  run_id: string
+  watch_id: string
+  status: 'queued' | 'running' | 'completed' | 'partial' | 'failed'
+  discovered_count: number
+  fetched_count: number
+  changed_count: number
+  parsed_count: number
+  candidate_count: number
+  error_count: number
+  started_at: string
+  finished_at: string | null
+  summary: string | null
+  errors: string[]
+}
+
+export interface KnowledgeCandidate {
+  candidate_id: string
+  document_id: string
+  candidate_type: string
+  target_entity_id: string | null
+  payload: {
+    entity: Entity
+    source: Source
+    evidence: Evidence
+    document: Record<string, unknown>
+  }
+  evidence_ids: string[]
+  confidence: number | null
+  review_status: 'pending' | 'accepted' | 'rejected'
+  warnings: string[]
+  created_at: string
+  reviewed_at: string | null
+  reviewed_by: string | null
 }

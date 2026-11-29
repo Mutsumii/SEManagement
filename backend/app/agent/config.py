@@ -18,12 +18,13 @@ MAX_LLM_TIMEOUT_SECONDS: int = 60
 MAX_RESEARCH_TIMEOUT_SECONDS: int = 180
 MAX_LLM_RETRIES: int = 1
 
-# Frozen whitelist of read-only professional tools (Section 6.7)
+# Legacy read-only tools remain frozen; recommend_entities is the explicit upgrade extension.
 ALLOWED_TOOL_NAMES: tuple[str, ...] = (
     "search_knowledge",
     "get_entity",
     "get_evidence",
     "compare_entities",
+    "recommend_entities",
 )
 
 # Frozen MVP standard comparison attribute keys (Section 21.3)

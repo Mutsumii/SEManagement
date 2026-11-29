@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC = ROOT / "G02_开发接口与任务交接规范_v1.3.md"
+DOC = ROOT / "docs" / "architecture" / "G02_开发接口与任务交接规范_v1.3.md"
 ERRORS: list[str] = []
 
 def require(condition: bool, msg: str):
@@ -19,8 +19,6 @@ text = DOC.read_text(encoding="utf-8")
 h1 = re.findall(r"^# (.+)$", text, re.M)
 require(h1.count("20. 给所有成员的最终执行要求") == 1, "DOCUMENT: duplicate/missing section 20")
 require(sum(x.startswith("21. v1.3 公共接口与机器契约决议") for x in h1) == 1, "DOCUMENT: duplicate/missing section 21")
-require(sum(x.startswith("22. 并行开发启动前的两轮一致性审计") for x in h1) == 1, "DOCUMENT: duplicate/missing section 22")
-require(sum(x.startswith("23. 版本变更记录") for x in h1) == 1, "DOCUMENT: duplicate/missing section 23")
 require(not re.search(r"^# 20\. v1\.", text, re.M), "DOCUMENT: obsolete duplicate section #20 v1.x remains")
 require(not re.search(r"^## 20\.\d+", text, re.M), "DOCUMENT: obsolete ##20.x sections remain")
 

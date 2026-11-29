@@ -16,7 +16,13 @@ class Input(BaseModel):
     @model_validator(mode="after")
     def contract(self):
         name = type(self).__name__
-        key = {"SearchKnowledgeInput":"search-knowledge","GetEntityInput":"get-entity","GetEvidenceInput":"get-evidence","CompareEntitiesInput":"compare-entities"}[name]
+        key = {
+            "SearchKnowledgeInput":"search-knowledge",
+            "GetEntityInput":"get-entity",
+            "GetEvidenceInput":"get-evidence",
+            "CompareEntitiesInput":"compare-entities",
+            "RecommendEntitiesInput":"recommend-entities",
+        }[name]
         data=self.model_dump(exclude_none=True)
         errors=list(Draft202012Validator(SCHEMAS[key+".schema"]).iter_errors(data))
         if errors:
@@ -41,7 +47,35 @@ class CompareEntitiesInput(Input):
     entity_ids:list[str]
     dimensions:list[str]
 
-ToolName=Literal["search_knowledge","get_entity","get_evidence","compare_entities"]
+class RecommendHardConstraint(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    attribute_key:str
+    operator:Literal["eq","ne","gt","gte","lt","lte","in","contains"]
+    value:int|float|bool|str|list[int|float|bool|str]
+    unit:str|None=None
+
+class RecommendSoftPreference(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    attribute_key:str
+    direction:Literal["minimize","maximize"]
+    importance:int|None=None
+    unit:str|None=None
+
+class RecommendEntitiesInput(Input):
+    query:str
+    target_entity_type:Literal["industry","product","technology"]="product"
+    hard_constraints:list[RecommendHardConstraint]=Field(default_factory=list)
+    soft_preferences:list[RecommendSoftPreference]=Field(default_factory=list)
+    ask_if_underspecified:bool=True
+    candidate_limit:int=10
+    session_id:str|None=None
+    @model_validator(mode="after")
+    def nonblank(self):
+        if not self.query.strip():
+            raise ValueError("query must not be blank")
+        return self
+
+ToolName=Literal["search_knowledge","get_entity","get_evidence","compare_entities","recommend_entities"]
 
 class ToolError(BaseModel):
     model_config=ConfigDict(extra="forbid")

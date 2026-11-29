@@ -102,7 +102,8 @@
               "search_knowledge",
               "get_entity",
               "get_evidence",
-              "compare_entities"
+              "compare_entities",
+              "recommend_entities"
             ]
           },
           "status": {
@@ -404,6 +405,227 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "interaction": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "questions"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "awaiting_clarification"
+          ]
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question_id",
+              "question",
+              "reason"
+            ],
+            "properties": {
+              "question_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "recommendation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "target_entity_type",
+        "normalized_requirements",
+        "ranking_method",
+        "candidates",
+        "excluded_candidates",
+        "explanation",
+        "evidence_ids"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "needs_clarification",
+            "ranked",
+            "no_match",
+            "insufficient_data",
+            "partial"
+          ]
+        },
+        "target_entity_type": {
+          "type": "string",
+          "enum": [
+            "industry",
+            "product",
+            "technology"
+          ]
+        },
+        "normalized_requirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "goal",
+            "hard_constraints",
+            "soft_preferences",
+            "unknowns"
+          ],
+          "properties": {
+            "goal": {
+              "type": "string"
+            },
+            "hard_constraints": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "soft_preferences": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "unknowns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ranking_method": {
+          "type": "string",
+          "enum": [
+            "none",
+            "rule_based"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rank",
+              "entity_id",
+              "name",
+              "eligibility",
+              "matched_constraints",
+              "violated_constraints",
+              "unknown_constraints",
+              "preference_summary",
+              "score",
+              "evidence_ids",
+              "reason"
+            ],
+            "properties": {
+              "rank": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "entity_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "eligibility": {
+                "type": "string",
+                "enum": [
+                  "eligible",
+                  "uncertain",
+                  "excluded"
+                ]
+              },
+              "matched_constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "violated_constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unknown_constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "preference_summary": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "score": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "excluded_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "error": {

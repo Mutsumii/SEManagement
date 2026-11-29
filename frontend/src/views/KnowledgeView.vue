@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, shallowRef } from 'vue'
-import { ChevronLeft, ChevronRight, ClipboardCheck, Database, FileUp, LoaderCircle, Pencil, Search, X } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, ClipboardCheck, Database, DatabaseZap, FileUp, LoaderCircle, Pencil, Search, X } from '@lucide/vue'
 import { reviseEntity } from '../api/admin'
 import { getEntity, listEntities } from '../api/knowledge'
 import { entityStatuses, entityTypes, formatDate } from '../format'
@@ -11,11 +11,13 @@ import ApiNotice from '../components/ApiNotice.vue'
 import EntityDetails from '../components/EntityDetails.vue'
 import KnowledgeImport from '../components/KnowledgeImport.vue'
 import KnowledgeReview from '../components/KnowledgeReview.vue'
+import DataSourcePanel from '../components/DataSourcePanel.vue'
 
 const tabs = [
   { id: 'published', label: '已发布知识', icon: Database },
   { id: 'import', label: '数据导入', icon: FileUp },
   { id: 'review', label: '人工审核', icon: ClipboardCheck },
+  { id: 'sources', label: '数据源更新', icon: DatabaseZap },
 ] as const
 const tab = ref<(typeof tabs)[number]['id']>('published')
 const query = ref('')
@@ -214,5 +216,6 @@ onMounted(() => loadList())
   </template>
 
   <KnowledgeImport v-else-if="tab === 'import'" @review="tab = 'review'" />
+  <DataSourcePanel v-else-if="tab === 'sources'" @published="refreshPublished" />
   <KnowledgeReview v-else @published="refreshPublished" />
 </template>

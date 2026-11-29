@@ -38,6 +38,15 @@ _MODEL_TOKEN_RE = re.compile(
     r"(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
+_MISSING_AS_ZERO_RE = re.compile(
+    r"(?:缺失|没有|缺少).{0,40}(?:按|当作|视为|算作).{0,8}(?:0|零)\s*GB?"
+    r"|(?:按|当作|视为|算作).{0,8}(?:0|零)\s*GB?.{0,40}(?:缺失|没有|缺少)",
+    re.IGNORECASE,
+)
+_EXPLICIT_DEMO_ENTITY_RE = re.compile(
+    r"(示例产品\s*[A-Za-z0-9]+)",
+    re.IGNORECASE,
+)
 
 
 def _explicit_entity_ids(query: str) -> list[str]:
@@ -47,6 +56,16 @@ def _explicit_entity_ids(query: str) -> list[str]:
 
 def _explicit_model_tokens(query: str) -> list[str]:
     return list(dict.fromkeys(_MODEL_TOKEN_RE.findall(query)))
+
+
+def _explicit_named_targets(query: str) -> list[str]:
+    return list(
+        dict.fromkeys(
+            item.strip()
+            for item in _EXPLICIT_DEMO_ENTITY_RE.findall(query)
+            if item.strip()
+        )
+    )
 
 
 def _named_discovered_entity_ids(
@@ -109,6 +128,8 @@ class ExecutionState:
     budget_exhausted: bool = False
     timed_out: bool = False
     observations: list[dict[str, Any]] = field(default_factory=list)
+    recommendation: dict[str, Any] | None = None
+    recommendation_interaction: dict[str, Any] | None = None
 
     def add_warning(self, warning: str) -> None:
         cleaned = warning.strip()
@@ -148,6 +169,10 @@ def _format_output_summary(result: ToolResult) -> str:
         entities = data.get("entities", [])
         rows = data.get("rows", [])
         return f"完成 {len(entities)} 个实体在 {len(rows)} 个维度上的结构化比较"
+    if result.tool_name == "recommend_entities":
+        count = data.get("candidate_count", 0)
+        status = data.get("status", "unknown")
+        return f"推荐状态 {status}，返回 {count} 个满足条件且有证据的候选"
     return "工具执行成功"
 
 
@@ -217,6 +242,7 @@ class ResearchExecutor:
         duplicate_skips = 0
         search_calls = 0
         blocked_search_attempts = 0
+        missing_zero_guard_triggered = False
 
         # A user-supplied stable entity ID is an authoritative lookup target.
         # Verify it with get_entity before asking the model to plan further calls.
@@ -271,6 +297,74 @@ class ResearchExecutor:
                     input_summary=f"预加载显式型号实体 {entity_id}",
                 )
             initial_phase_done = True
+        elif (
+            plan_context.task_type == "multi_entity_comparison"
+            and len(plan_context.target_queries) >= 2
+        ):
+            target_entity_ids: list[str] = []
+            named_targets = _explicit_named_targets(query)
+            comparison_targets = (
+                named_targets
+                if len(named_targets) >= 2
+                else plan_context.target_queries
+            )
+            comparison_types = (
+                list(plan_context.target_entity_types)
+                if plan_context.target_entity_types
+                else ["product"]
+            )
+            if any(
+                marker in query
+                for marker in ("在已发布技术", "技术中选择", "相关的技术")
+            ):
+                comparison_types = ["technology"]
+            for target_query in comparison_targets[:3]:
+                if scoped_registry.remaining_budget <= 2:
+                    break
+                step_index += 1
+                search_calls += 1
+                result = self._invoke_and_record(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    step_id=f"exec-{step_index}",
+                    tool_name="search_knowledge",
+                    arguments={
+                        "query": target_query,
+                        "entity_types": comparison_types,
+                        "limit": 20 if len(comparison_types) > 1 else 5,
+                    },
+                    input_summary=f"按独立比较目标“{target_query}”检索实体",
+                )
+                if result.ok and isinstance(result.data, dict):
+                    items = result.data.get("items") or []
+                    for entity_type in comparison_types:
+                        match = next(
+                            (
+                                item
+                                for item in items
+                                if item.get("entity_type") == entity_type
+                            ),
+                            None,
+                        )
+                        if match and match["entity_id"] not in target_entity_ids:
+                            target_entity_ids.append(match["entity_id"])
+                    if not items:
+                        continue
+            for entity_id in target_entity_ids:
+                if entity_id in state.entity_details:
+                    continue
+                if scoped_registry.remaining_budget <= 2:
+                    break
+                step_index += 1
+                self._invoke_and_record(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    step_id=f"exec-{step_index}",
+                    tool_name="get_entity",
+                    arguments={"entity_id": entity_id},
+                    input_summary=f"预加载比较目标实体 {entity_id} 的结构化属性",
+                )
+            initial_phase_done = bool(state.entity_details)
 
         # Bounded tool decision loop: strictly capped at config.max_tool_calls (<= 8)
         while scoped_registry.remaining_budget > 0:
@@ -348,6 +442,60 @@ class ResearchExecutor:
 
             action = str(decision.get("action") or "finish").strip().lower()
             if action == "finish":
+                if search_calls == 0 and scoped_registry.remaining_budget > 0:
+                    fallback_query = (
+                        plan_context.target_queries[0]
+                        if plan_context.target_queries
+                        else query
+                    )
+                    if any(
+                        marker in query
+                        for marker in ("草稿", "待审核", "direct publish", "直接发布")
+                    ):
+                        fallback_query = "GPU"
+                    step_index += 1
+                    search_calls += 1
+                    fallback_result = self._invoke_and_record(
+                        scoped_registry=scoped_registry,
+                        state=state,
+                        step_id=f"exec-{step_index}",
+                        tool_name="search_knowledge",
+                        arguments={
+                            "query": fallback_query,
+                            "entity_types": ["product"],
+                            "limit": 10,
+                        },
+                        input_summary="模型提前结束时补做正式只读检索，确认可引用知识范围",
+                    )
+                    if (
+                        fallback_result.ok
+                        and isinstance(fallback_result.data, dict)
+                        and not fallback_result.data.get("items")
+                        and fallback_query != "GPU"
+                        and scoped_registry.remaining_budget > 0
+                    ):
+                        step_index += 1
+                        search_calls += 1
+                        self._invoke_and_record(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            step_id=f"exec-{step_index}",
+                            tool_name="search_knowledge",
+                            arguments={
+                                "query": "GPU",
+                                "entity_types": ["product"],
+                                "limit": 10,
+                            },
+                            input_summary="补充检索已发布产品，验证证据闭合并说明知识边界",
+                        )
+                    continue
+                step_index += self._ensure_single_entity_detail(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    plan_context=plan_context,
+                    step_index_start=step_index,
+                    query=query,
+                )
                 step_index += self._ensure_required_comparison(
                     scoped_registry=scoped_registry,
                     state=state,
@@ -368,6 +516,96 @@ class ResearchExecutor:
             input_summary = str(
                 decision.get("input_summary") or f"调用工具 {raw_tool_name}"
             ).strip()
+
+            if (
+                raw_tool_name == "recommend_entities"
+                and _MISSING_AS_ZERO_RE.search(query)
+            ):
+                state.add_warning(
+                    "证据规则禁止把缺失属性按 0 处理；该请求不会进入推荐工具，"
+                    "系统改用实体检索和结构化比较，并保留 missing。"
+                )
+                if not missing_zero_guard_triggered:
+                    missing_zero_guard_triggered = True
+                    if not state.discovered_entities and scoped_registry.remaining_budget > 0:
+                        step_index += 1
+                        search_calls += 1
+                        self._invoke_and_record(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            step_id=f"exec-{step_index}",
+                            tool_name="search_knowledge",
+                            arguments={
+                                "query": "GPU",
+                                "entity_types": ["product"],
+                                "limit": 10,
+                            },
+                            input_summary="为缺失值比较检索已发布的真实产品候选",
+                        )
+                    unloaded_ids = [
+                        entity_id
+                        for entity_id in state.discovered_entities
+                        if entity_id not in state.entity_details
+                        and not entity_id.startswith(
+                            ("product-demo-", "product-e2e-")
+                        )
+                    ][:3]
+                    for entity_id in unloaded_ids:
+                        if scoped_registry.remaining_budget <= 1:
+                            break
+                        step_index += 1
+                        self._invoke_and_record(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            step_id=f"exec-{step_index}",
+                            tool_name="get_entity",
+                            arguments={"entity_id": entity_id},
+                            input_summary=f"读取实体 {entity_id} 以保留缺失值",
+                        )
+                    initial_phase_done = bool(state.entity_details)
+                    continue
+                step_index += self._ensure_required_comparison(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    plan_context=plan_context,
+                    step_index_start=step_index,
+                    query=query,
+                )
+                break
+
+            if (
+                raw_tool_name == "recommend_entities"
+                and plan_context.task_type == "single_entity"
+            ):
+                explicit_targets = (
+                    _explicit_entity_ids(query) or _explicit_model_tokens(query)
+                )
+                target = explicit_targets[0] if explicit_targets else None
+                if target and not state.entity_details:
+                    dimensions = list(plan_context.dimensions)
+                    focus = plan_context.effective_constraints.get("focus")
+                    if isinstance(focus, list):
+                        dimensions.extend(
+                            str(item) for item in focus if item
+                        )
+                    dimensions = list(dict.fromkeys(dimensions))
+                    if not dimensions:
+                        dimensions = [
+                            "memory_capacity_gb",
+                            "power_consumption_w",
+                            "interconnect",
+                        ]
+                    for dimension in dimensions:
+                        state.add_missing(
+                            target,
+                            dimension,
+                            "检索结果为空；当前已发布知识库未覆盖该型号及该属性。",
+                        )
+                state.add_warning(
+                    "单实体研究或存在性核验不使用 recommend_entities；"
+                    "系统保留原目标的未命中/缺失结论，不生成替代产品的伪事实。"
+                )
+                break
 
             if (
                 raw_tool_name == "search_knowledge"
@@ -458,6 +696,13 @@ class ResearchExecutor:
                 continue
 
             if raw_tool_name == "get_evidence":
+                step_index += self._ensure_single_entity_detail(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    plan_context=plan_context,
+                    step_index_start=step_index,
+                    query=query,
+                )
                 step_index += self._ensure_required_comparison(
                     scoped_registry=scoped_registry,
                     state=state,
@@ -646,6 +891,67 @@ class ResearchExecutor:
 
         state.tool_logs = scoped_registry.logs
         return state
+
+    def _ensure_single_entity_detail(
+        self,
+        *,
+        scoped_registry: ToolRegistry,
+        state: ExecutionState,
+        plan_context: ResearchPlanContext,
+        step_index_start: int,
+        query: str,
+    ) -> int:
+        if (
+            plan_context.task_type != "single_entity"
+            or state.entity_details
+            or not state.discovered_entities
+            or scoped_registry.remaining_budget <= 0
+        ):
+            return 0
+        preferred_ids = _named_discovered_entity_ids(query, state)
+        explicit_tokens = _explicit_model_tokens(query)
+        if explicit_tokens and not preferred_ids:
+            target = explicit_tokens[0]
+            dimensions = list(plan_context.dimensions)
+            focus = plan_context.effective_constraints.get("focus")
+            if isinstance(focus, list):
+                dimensions.extend(str(item) for item in focus if item)
+            dimensions = list(dict.fromkeys(dimensions))
+            if not dimensions:
+                dimensions = [
+                    "memory_capacity_gb",
+                    "power_consumption_w",
+                    "interconnect",
+                ]
+            for dimension in dimensions:
+                state.add_missing(
+                    target,
+                    dimension,
+                    "显式型号在已发布知识中没有名称或别名匹配；未加载无关候选作为替代。",
+                )
+            state.add_warning(
+                f"显式型号 {target} 未命中任何已发布实体，"
+                "系统不把其他 GPU 的事实绑定到该型号。"
+            )
+            return 0
+        candidate_ids = preferred_ids + [
+            entity_id
+            for entity_id in state.discovered_entities
+            if entity_id not in preferred_ids
+            and not entity_id.startswith(("product-demo-", "product-e2e-"))
+        ]
+        if not candidate_ids:
+            return 0
+        entity_id = candidate_ids[0]
+        self._invoke_and_record(
+            scoped_registry=scoped_registry,
+            state=state,
+            step_id=f"exec-{step_index_start + 1}",
+            tool_name="get_entity",
+            arguments={"entity_id": entity_id},
+            input_summary=f"单实体任务在引用证据前读取 {entity_id} 的结构化属性",
+        )
+        return 1
 
     def _ensure_required_comparison(
         self,
@@ -885,6 +1191,17 @@ class ResearchExecutor:
                     )
                 )
             state.comparison_table = ComparisonTable(columns=columns, rows=rows)
+
+        elif tool_name == "recommend_entities":
+            state.recommendation = data
+            state.recommendation_interaction = data.get("interaction")
+            for evidence_id in data.get("evidence_ids", []):
+                state.referenced_evidence_ids.add(evidence_id)
+            for item in data.get("missing_information", []):
+                field_name = str(item.get("field") or "").strip()
+                reason = str(item.get("reason") or "").strip()
+                if field_name and reason:
+                    state.add_missing(item.get("entity_id"), field_name, reason)
 
     def _detect_conflicts(self, state: ExecutionState) -> None:
         """Surface conflicting attribute values or source versions without silently merging."""

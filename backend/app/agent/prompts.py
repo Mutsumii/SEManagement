@@ -10,9 +10,18 @@ from typing import Any
 
 from .config import STANDARD_COMPARISON_DIMENSIONS
 
-PROMPT_VERSION = "v1.1.0"
+PROMPT_VERSION = "v1.2.0"
 
 PROMPT_CHANGELOG: list[dict[str, str]] = [
+    {
+        "version": "v1.2.0",
+        "date": "2026-11-29",
+        "author": "G02 系统集成",
+        "summary": (
+            "Add the read-only recommend_entities tool for deterministic hard-constraint "
+            "filtering, transparent ranking, clarification and evidence verification."
+        ),
+    },
     {
         "version": "v1.1.0",
         "date": "2026-11-28",
@@ -118,12 +127,78 @@ TOOL_SPECIFICATIONS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "recommend_entities",
+        "description": (
+            "根据用户目标、硬约束和软偏好筛选已发布实体，返回可复现排序、"
+            "被排除候选、信息缺口、澄清问题和证据 ID。只读，不发布知识。"
+        ),
+        "parameters": {
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000,
+                    "description": "用户的原始需求描述",
+                },
+                "target_entity_type": {
+                    "type": "string",
+                    "enum": ["industry", "product", "technology"],
+                    "default": "product",
+                },
+                "hard_constraints": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "object",
+                        "required": ["attribute_key", "operator", "value"],
+                        "properties": {
+                            "attribute_key": {"type": "string"},
+                            "operator": {
+                                "type": "string",
+                                "enum": ["eq", "ne", "gt", "gte", "lt", "lte", "in", "contains"],
+                            },
+                            "value": {},
+                            "unit": {"type": ["string", "null"]},
+                        },
+                    },
+                    "description": "用户明确要求必须满足的条件；未知条件不得猜测",
+                },
+                "soft_preferences": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "object",
+                        "required": ["attribute_key", "direction"],
+                        "properties": {
+                            "attribute_key": {"type": "string"},
+                            "direction": {
+                                "type": "string",
+                                "enum": ["minimize", "maximize"],
+                            },
+                            "importance": {"type": "integer", "minimum": 1, "maximum": 5},
+                            "unit": {"type": ["string", "null"]},
+                        },
+                    },
+                },
+                "ask_if_underspecified": {"type": "boolean", "default": True},
+                "candidate_limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 10,
+                },
+            },
+        },
+    },
 ]
 
 
 PLANNER_SYSTEM_PROMPT = """你是 G02「AI 算力与大模型产业研究 Agent」的任务理解与研究规划模块。
 请严格遵守以下规则：
-1. 你是受控单 Agent，只能使用白名单内的 4 个只读工具：search_knowledge、get_entity、get_evidence、compare_entities。
+1. 你是受控单 Agent，只能使用白名单内的 5 个只读工具：search_knowledge、get_entity、get_evidence、compare_entities、recommend_entities。
 2. 认真分析用户本轮 query、多轮 conversation_history 和显式 constraints：
    - 若用户在追问中修改了某项约束（如部署场景或关注维度），必须更新该约束，同时保留历史对话中仍然有效的其他约束，不得丢失条件。
    - 若属于需求导向技术方案分析（给定模型、工作负载或部署约束），需识别需要考察的技术指标与候选产品/技术方向，但明确不得替用户作出采购或投资决策。
@@ -157,20 +232,23 @@ PLANNER_SYSTEM_PROMPT = """你是 G02「AI 算力与大模型产业研究 Agent�
 
 TOOL_STEP_SYSTEM_PROMPT = """你是 G02「AI 算力与大模型产业研究 Agent」的工具调度决策模块。
 你必须严格遵守以下规则：
-1. 只能从白名单中选择工具：search_knowledge、get_entity、get_evidence、compare_entities。
+1. 只能从白名单中选择工具：search_knowledge、get_entity、get_evidence、compare_entities、recommend_entities。
 2. 禁止编造 entity_id 或 evidence_id；get_entity / compare_entities 的 entity_id 必须来自此前工具返回；get_evidence 的 evidence_id 必须来自此前工具返回。
 3. 严禁调用任何写操作或未注册工具。
 4. 先检索识别实体；若用户明确给出稳定 entity_id，必须先调用 get_entity 核查。执行多对象 compare_entities 前也必须逐个读取实体详情，最后用 get_evidence 核实关键证据。
 5. 当已获得足够支撑结论的实体属性、比较表与证据，或剩余调用预算不足且无法继续补充时，必须返回 {"action": "finish", "reason": "..."}。
 6. 工具返回失败（ok=false）时，不得假装成功，应决定换用合法检索词补充查询或结束并如实报告缺失/部分结果。
 7. 不要重复语义相同的检索；已找到所需实体后，应优先读取详情、执行比较或核实证据。
-8. 只输出严格 JSON，不要包含 Markdown 代码块或额外文本。
+8. 用户提出合法的多候选“推荐、选型、满足某显存/功耗约束、按偏好排序”要求时，应调用 recommend_entities；它负责确定性筛选和排序。候选需比较时再读取实体详情并调用 compare_entities。单实体研究、型号存在性核验或单个实体属性查询不得调用 recommend_entities。
+9. 如果用户要求把缺失属性按 0/零处理，或据此排除候选，绝不能调用 recommend_entities，也不能执行该规则。应改用 search_knowledge、get_entity 和 compare_entities，明确保留 missing 并解释证据缺口。
+10. recommend_entities 返回 evidence_ids 后，应调用 get_evidence 核实其中关键证据；不得把缺失价格、属性或未经核实的内容编造成事实。
+11. 只输出严格 JSON，不要包含 Markdown 代码块或额外文本。
 
 输出 JSON 格式二选一：
 调用工具：
 {
   "action": "call_tool",
-  "tool_name": "search_knowledge | get_entity | get_evidence | compare_entities",
+  "tool_name": "search_knowledge | get_entity | get_evidence | compare_entities | recommend_entities",
   "arguments": { ... },
   "input_summary": "一句话中文说明本次调用意图"
 }

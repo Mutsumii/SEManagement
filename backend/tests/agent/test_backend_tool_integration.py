@@ -62,6 +62,7 @@ def test_agent_uses_real_backend_tools_and_published_sqlite_data(
         "get_entity",
         "get_evidence",
         "compare_entities",
+        "recommend_entities",
     }
     assert tools.call("search_knowledge", {"query": "Demo A"}).data["items"] == []
 

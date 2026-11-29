@@ -10,7 +10,18 @@ from .core.config import load_project_env
 from .db.database import initialize,connect
 from .db.repositories.knowledge import KnowledgeError
 from .core.errors import envelope,api_error
-from .api.v1 import knowledge,evidence,admin,research
+from .api.v1 import (
+    knowledge,
+    evidence,
+    admin,
+    research,
+    recommendation,
+    data_sources,
+    upgrade_extras,
+)
+from .services.recommendation import RecommendationError
+from .services.ingestion import IngestionError
+from .services.relations import RelationError
 
 load_project_env()
 
@@ -24,6 +35,18 @@ app.add_middleware(CORSMiddleware,allow_origins=["http://127.0.0.1:5173","http:/
 
 @app.exception_handler(KnowledgeError)
 async def handle_knowledge(request:Request,exc:KnowledgeError):
+    return api_error(exc.code,str(exc),exc.status)
+
+@app.exception_handler(RecommendationError)
+async def handle_recommendation(request:Request,exc:RecommendationError):
+    return api_error(exc.code,str(exc),exc.status)
+
+@app.exception_handler(IngestionError)
+async def handle_ingestion(request:Request,exc:IngestionError):
+    return api_error(exc.code,str(exc),exc.status)
+
+@app.exception_handler(RelationError)
+async def handle_relation(request:Request,exc:RelationError):
     return api_error(exc.code,str(exc),exc.status)
 
 @app.exception_handler(RequestValidationError)
@@ -50,5 +73,13 @@ def health():
         conn.execute("SELECT 1").fetchone()
     return envelope({"status":"ok","database":"ok","llm_configured":bool(os.getenv("LLM_MODEL") and os.getenv("LLM_BASE_URL"))})
 
-for router in (knowledge.router,evidence.router,admin.router,research.router):
+for router in (
+    knowledge.router,
+    evidence.router,
+    admin.router,
+    recommendation.router,
+    data_sources.router,
+    upgrade_extras.router,
+    research.router,
+):
     app.include_router(router,prefix="/api/v1")

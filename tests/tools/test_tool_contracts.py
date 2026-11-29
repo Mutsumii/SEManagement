@@ -20,6 +20,15 @@ VALID_INPUTS = {
         "entity_ids": ["product-demo-a", "product-demo-b"],
         "dimensions": ["memory_capacity_gb"],
     },
+    "tools/recommend-entities.schema.json": {
+        "query": "推荐显存至少 80GB 的产品",
+        "hard_constraints": [{
+            "attribute_key": "memory_capacity_gb",
+            "operator": "gte",
+            "value": 80,
+            "unit": "GB",
+        }],
+    },
 }
 
 INVALID_INPUTS = {
@@ -30,6 +39,7 @@ INVALID_INPUTS = {
         "entity_ids": ["product-demo-a"],
         "dimensions": ["memory_capacity_gb"],
     },
+    "tools/recommend-entities.schema.json": {"query": "", "candidate_limit": 0},
 }
 
 

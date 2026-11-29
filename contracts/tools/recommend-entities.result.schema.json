@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://g02.local/contracts/tools/recommend-entities.result.schema.json",
+  "title": "G02 Recommend Entities Result Data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "target_entity_type",
+    "normalized_requirements",
+    "ranking_method",
+    "candidate_count",
+    "candidates",
+    "excluded_candidates",
+    "missing_information",
+    "interaction",
+    "explanation",
+    "evidence_ids"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ranked",
+        "needs_clarification",
+        "no_match",
+        "insufficient_data"
+      ]
+    },
+    "target_entity_type": {
+      "type": "string",
+      "enum": [
+        "industry",
+        "product",
+        "technology"
+      ]
+    },
+    "normalized_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal",
+        "hard_constraints",
+        "soft_preferences",
+        "unknowns"
+      ],
+      "properties": {
+        "goal": {
+          "type": "string"
+        },
+        "hard_constraints": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "soft_preferences": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ranking_method": {
+      "type": "string",
+      "enum": [
+        "rule_based",
+        "none"
+      ]
+    },
+    "candidate_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank",
+          "entity_id",
+          "name",
+          "eligibility",
+          "matched_constraints",
+          "violated_constraints",
+          "unknown_constraints",
+          "preference_summary",
+          "score",
+          "evidence_ids",
+          "reason"
+        ],
+        "properties": {
+          "rank": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "entity_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "uncertain",
+              "excluded"
+            ]
+          },
+          "matched_constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "violated_constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unknown_constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preference_summary": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "excluded_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_id",
+          "name",
+          "eligibility",
+          "violated_constraints",
+          "unknown_constraints",
+          "reason"
+        ],
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "excluded",
+              "uncertain"
+            ]
+          },
+          "violated_constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unknown_constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_id",
+          "field",
+          "reason"
+        ],
+        "properties": {
+          "entity_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "questions"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "awaiting_clarification"
+          ]
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question_id",
+              "question",
+              "reason"
+            ],
+            "properties": {
+              "question_id": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  }
+}

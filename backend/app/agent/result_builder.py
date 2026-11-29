@@ -1,6 +1,7 @@
 """Evidence-grounded report synthesis and strict contract guardrails (Section 7.2–7.6)."""
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 from .config import STANDARD_COMPARISON_DIMENSIONS
@@ -221,6 +222,7 @@ class ResultBuilder:
             or state.entity_details
             or state.resolved_citations
             or state.comparison_table.rows
+            or state.recommendation is not None
         )
 
         if state.succeeded_calls == 0 and state.failed_calls > 0 and not has_usable_data:
@@ -269,6 +271,43 @@ class ResultBuilder:
 
         verified_citations_list = list(state.resolved_citations.values())
         verified_citation_ids = {c.evidence_id for c in verified_citations_list}
+        recommendation: dict[str, Any] | None = None
+        recommendation_interaction: dict[str, Any] | None = None
+        recommendation_evidence_incomplete = False
+        if state.recommendation is not None:
+            raw_recommendation = copy.deepcopy(state.recommendation)
+            raw_evidence_ids = set(raw_recommendation.get("evidence_ids", []))
+            recommendation_evidence_incomplete = bool(
+                raw_evidence_ids - verified_citation_ids
+            )
+            candidates = raw_recommendation.get("candidates") or []
+            for candidate in candidates:
+                candidate["evidence_ids"] = [
+                    evidence_id
+                    for evidence_id in candidate.get("evidence_ids", [])
+                    if evidence_id in verified_citation_ids
+                ]
+            recommendation = {
+                "status": raw_recommendation["status"],
+                "target_entity_type": raw_recommendation["target_entity_type"],
+                "normalized_requirements": raw_recommendation[
+                    "normalized_requirements"
+                ],
+                "ranking_method": raw_recommendation["ranking_method"],
+                "candidates": candidates,
+                "excluded_candidates": raw_recommendation.get(
+                    "excluded_candidates", []
+                ),
+                "explanation": raw_recommendation.get("explanation", ""),
+                "evidence_ids": [
+                    evidence_id
+                    for evidence_id in raw_recommendation.get("evidence_ids", [])
+                    if evidence_id in verified_citation_ids
+                ],
+            }
+            recommendation_interaction = copy.deepcopy(
+                state.recommendation_interaction
+            )
 
         raw_comparison = _build_fallback_comparison_from_entities(
             state=state,
@@ -295,14 +334,22 @@ class ResultBuilder:
             step_summaries=[s.model_dump(mode="json") for s in state.execution_steps],
         )
 
-        raw_synthesis = self.model_client.complete_json(
-            system_prompt=SYNTHESIS_SYSTEM_PROMPT,
-            user_prompt=synthesis_prompt,
-            temperature=0.1,
-            timeout_seconds=timeout_seconds,
-        )
+        if recommendation is not None:
+            raw_synthesis = {
+                "summary": recommendation["explanation"],
+                "sections": [],
+            }
+        else:
+            raw_synthesis = self.model_client.complete_json(
+                system_prompt=SYNTHESIS_SYSTEM_PROMPT,
+                user_prompt=synthesis_prompt,
+                temperature=0.1,
+                timeout_seconds=timeout_seconds,
+            )
 
         summary = str(raw_synthesis.get("summary") or "").strip()
+        if recommendation is not None:
+            summary = recommendation["explanation"] or summary
         if not summary:
             summary = "已基于当前已发布知识库和可核实证据整理研究结果，请结合引用与信息缺口查看详情。"
 
@@ -344,6 +391,14 @@ class ResultBuilder:
                     citation_ids=list(verified_citation_ids),
                 )
             )
+        if recommendation is not None:
+            sections = [
+                ReportSection(
+                    title="推荐结论与依据",
+                    content=recommendation["explanation"],
+                    citation_ids=list(recommendation["evidence_ids"]),
+                )
+            ]
 
         # Merge any additional missing_information from synthesis
         raw_extra_missing = raw_synthesis.get("additional_missing_information")
@@ -381,6 +436,14 @@ class ResultBuilder:
             or state.budget_exhausted
             or state.timed_out
             or bool(state.unresolved_evidence_ids)
+            or (
+                recommendation is not None
+                and (
+                    recommendation["status"] != "ranked"
+                    or not recommendation["evidence_ids"]
+                    or recommendation_evidence_incomplete
+                )
+            )
         )
         status = "partial" if is_partial else "completed"
 
@@ -397,4 +460,6 @@ class ResultBuilder:
             missing_information=state.missing_information,
             warnings=state.warnings,
             error=None,
+            interaction=recommendation_interaction,
+            recommendation=recommendation,
         )

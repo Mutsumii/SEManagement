@@ -10,12 +10,13 @@ TASKS_PATH = ROOT / "evaluation" / "tasks" / "agent_tasks.jsonl"
 RESULTS_DIR = ROOT / "evaluation" / "results"
 FIXTURES = ROOT / "tests" / "fixtures"
 
-TOOL_NAMES = (
+LEGACY_TOOL_NAMES = (
     "search_knowledge",
     "get_entity",
     "get_evidence",
     "compare_entities",
 )
+TOOL_NAMES = (*LEGACY_TOOL_NAMES, "recommend_entities")
 
 FROZEN_ERROR_CODES = (
     "VALIDATION_ERROR",

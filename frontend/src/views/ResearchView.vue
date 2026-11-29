@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Cpu, GitCompareArrows, LoaderCircle, Server, SlidersHorizontal, Sparkles } from '@lucide/vue'
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Cpu, GitCompareArrows, Lightbulb, LoaderCircle, Server, SlidersHorizontal, Sparkles } from '@lucide/vue'
 import { runResearch } from '../api/research'
 import ApiNotice from '../components/ApiNotice.vue'
 import ResearchReport from '../components/ResearchReport.vue'
 import {
   deploymentContext, latestResearch, recentConversation, researchBusy, researchError,
-  researchFocus, researchQuery, researchTurns, showConstraints,
+  recommendationMode, recommendationSessionId, researchFocus, researchQuery, researchTurns, showConstraints,
 } from '../researchSession'
 import { researchStatuses } from '../format'
 
@@ -21,10 +21,19 @@ const suggestions = [
     query: '对比 NVIDIA H100 与 A100 的显存容量、显存带宽及互联，按统一口径整理成表格，注明来源和缺失数据。' },
   { title: '部署方案分析', detail: '评估 70B 模型的推理部署条件', icon: Server, color: 'blue',
     query: '分析在单节点 GPU 上部署 70B 模型进行推理需要考虑的指标。比较知识库中的候选方案，说明量化、显存和互联约束，以及仍需核实的信息。' },
+  { title: '智能推荐', detail: '按硬约束和偏好筛选候选', icon: Lightbulb, color: 'green',
+    query: '为70B大模型推理选择显存至少80GB、功耗不超过750W、优先低功耗的方案。' },
 ]
 
 function useExample(query: string) {
   researchQuery.value = query
+  recommendationMode.value = query.includes('显存至少')
+  composer.value?.focus()
+}
+
+function toggleRecommendationMode() {
+  recommendationMode.value = !recommendationMode.value
+  showConstraints.value = true
   composer.value?.focus()
 }
 
@@ -39,6 +48,14 @@ async function submit() {
       query,
       conversation_history: recentConversation(),
       constraints: { focus, deployment_context: deploymentContext.value.trim() || null, must_include_evidence: true },
+      ...(recommendationMode.value ? {
+        recommendation_context: {
+          session_id: recommendationSessionId.value,
+          target_entity_type: 'product' as const,
+          ask_if_underspecified: true,
+          candidate_limit: 10,
+        },
+      } : {}),
     })
     researchTurns.value.push(result)
     if (result.status !== 'failed') researchQuery.value = ''
@@ -95,6 +112,10 @@ async function submit() {
           <button type="button" class="button button-quiet constraint-toggle" :aria-expanded="showConstraints"
             aria-controls="research-constraints" @click="showConstraints = !showConstraints">
             <SlidersHorizontal :size="16" /> 研究约束
+          </button>
+          <button type="button" class="button button-quiet" :class="{ active: recommendationMode }"
+            :aria-pressed="recommendationMode" @click="toggleRecommendationMode">
+            <Lightbulb :size="16" /> 智能推荐
           </button>
           <span v-if="researchQuery.length" class="character-count">{{ researchQuery.length }} / 5000</span>
           <button class="button button-primary submit-research" type="submit" :disabled="!canSubmit">

@@ -7,6 +7,25 @@
 - D-06 的 4 次运行全部使用未配置 LLM 的独立实例。
 - 临时网络错误允许预先规定的一次重试，最终结果仍计入统计。
 
+## 执行前置条件
+
+统计脚本与后端必须写入同一个审计文件。启动后端前，在同一个 PowerShell 中执行：
+
+```powershell
+$auditPath = (Resolve-Path .\evaluation\results).Path + '\statistical-audit.jsonl'
+$env:AGENT_EXECUTION_LOG_PATH = $auditPath
+Set-Location backend
+..\.venv311\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+然后在另一个 PowerShell 中运行：
+
+```powershell
+.venv311\Scripts\python.exe evaluation\scripts\run_statistical_evaluation.py --repeats 4
+```
+
+如果后端没有设置同一个审计路径，涉及“有效约束”或“部署场景”的断言会因缺少审计记录失败；这类结果不能解释为业务功能回归。
+
 ## 单次 PASS
 
 HTTP、AgentResponse Schema、业务状态、工具白名单、调用上限、预期工具、

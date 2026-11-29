@@ -6,7 +6,13 @@ import json
 from pathlib import Path
 
 from tests.support.contracts import validation_error
-from tests.support.paths import FIXTURE_ENTITY_IDS, FIXTURE_EVIDENCE_IDS, TASKS_PATH, TOOL_NAMES
+from tests.support.paths import (
+    FIXTURE_ENTITY_IDS,
+    FIXTURE_EVIDENCE_IDS,
+    LEGACY_TOOL_NAMES,
+    TASKS_PATH,
+    TOOL_NAMES,
+)
 
 CATEGORIES = {
     "A": "单对象研究",
@@ -123,8 +129,10 @@ def validate_tasks(tasks: list[dict]) -> list[str]:
 
         allowed = task["allowed_tools"]
         expected = task["expected_tools"]
-        if allowed != list(TOOL_NAMES):
-            errors.append(f"{case_id} 的 allowed_tools 必须等于四个冻结专业工具")
+        if allowed not in (list(LEGACY_TOOL_NAMES), list(TOOL_NAMES)):
+            errors.append(
+                f"{case_id} 的 allowed_tools 必须是旧四工具或当前扩展工具白名单"
+            )
         if not isinstance(expected, list) or any(name not in TOOL_NAMES for name in expected):
             errors.append(f"{case_id} 的 expected_tools 含白名单之外的工具")
         elif len(set(expected)) != len(expected):

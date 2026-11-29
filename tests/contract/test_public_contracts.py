@@ -22,6 +22,21 @@ REQUIRED_PATHS = {
     "/api/v1/admin/import/commit",
     "/api/v1/admin/entities/{entity_id}/publish",
     "/api/v1/admin/entities/{entity_id}/revise",
+    "/api/v1/recommendations/run",
+    "/api/v1/research/feedback",
+    "/api/v1/research/session-preferences/{session_id}",
+    "/api/v1/admin/data-sources",
+    "/api/v1/admin/data-sources/{watch_id}/sync",
+    "/api/v1/admin/ingestion-runs",
+    "/api/v1/admin/ingestion-runs/{run_id}",
+    "/api/v1/admin/knowledge-candidates",
+    "/api/v1/admin/knowledge-candidates/{candidate_id}",
+    "/api/v1/admin/knowledge-candidates/{candidate_id}/accept",
+    "/api/v1/admin/knowledge-candidates/{candidate_id}/reject",
+    "/api/v1/knowledge/entities/{entity_id}/relations",
+    "/api/v1/admin/relations",
+    "/api/v1/admin/relations/{relation_id}/publish",
+    "/api/v1/knowledge/chunks",
 }
 
 

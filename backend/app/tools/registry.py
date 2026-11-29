@@ -8,10 +8,12 @@ from .search_knowledge import search_knowledge
 from .get_entity import get_entity
 from .get_evidence import get_evidence
 from .compare_entities import compare_entities
+from .recommend_entities import recommend_entities
 
 log=logging.getLogger(__name__)
 ALLOWED={"search_knowledge":(SearchKnowledgeInput,search_knowledge),"get_entity":(GetEntityInput,get_entity),
-         "get_evidence":(GetEvidenceInput,get_evidence),"compare_entities":(CompareEntitiesInput,compare_entities)}
+         "get_evidence":(GetEvidenceInput,get_evidence),"compare_entities":(CompareEntitiesInput,compare_entities),
+         "recommend_entities":(RecommendEntitiesInput,recommend_entities)}
 
 class ToolRegistry:
     def __init__(self):

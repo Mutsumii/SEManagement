@@ -1,6 +1,6 @@
 # G02 AI 算力与大模型产业研究 Agent 系统
 
-G02 是面向 AI 算力与大模型产业的研究原型，采用 Vue 3 + Vite、FastAPI、SQLite 和受控的单 Agent 调用链路。研究工具只读取已发布知识，关键事实必须关联证据；模型不可用时返回明确失败状态。
+G02 是面向 AI 算力与大模型产业的研究原型，采用 Vue 3 + Vite、FastAPI、SQLite 和受控的单 Agent 调用链路。研究工具只读取已发布知识，关键事实必须关联证据；模型不可用时返回明确失败状态。智能升级在保留原四个研究工具的基础上，增加只读推荐工具 `recommend_entities`、结构化推荐面板和受控数据源更新页。
 
 当前正式中期 Dataset 含 60 个实体、58 个来源和 80 条证据，详见 [数据汇总](docs/data/dataset-summary.md) 与 [来源登记](docs/data/source-register.md)。固定任务统计验收结果见 [统计报告](docs/testing/statistical-acceptance-report.md)。
 
@@ -32,11 +32,11 @@ Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-健康检查为 `GET http://127.0.0.1:8000/api/v1/health`。未配置 LLM 时，知识治理和四个只读专业工具仍可使用，研究接口会返回 `failed / LLM_UNAVAILABLE`，不会伪造研究结果。
+健康检查为 `GET http://127.0.0.1:8000/api/v1/health`。未配置 LLM 时，知识治理和确定性知识/推荐服务仍可使用；需要 LLM 的研究 Agent 会返回 `failed / LLM_UNAVAILABLE`，不会伪造研究结果。
 
 ## 运行前端
 
-```sh
+```powershell
 npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
@@ -55,9 +55,9 @@ Mock 页面会持续标明演示模式。研究结果使用仓库的合成响应
 
 | 页面 | 功能 |
 | --- | --- |
-| 研究工作台 | 提交任务和可选约束、查看研究计划和工具执行记录、摘要、报告、信息缺口、警告，以及携带最近对话的连续追问 |
+| 研究工作台 | 提交研究任务或智能推荐、查看需求结构、候选排序、证据、信息缺口和连续追问，并可记录会话级接受/拒绝/偏好反馈 |
 | 对比与证据 | 按研究轮次查看对象和指标，核对缺失或不可比较的单元格，查看证据定位、摘录、来源链接和版本 |
-| 知识管理 | 搜索、筛选与分页查看发布词条和实体属性，预览 CSV/JSON，确认导入，人工发布与提交版本修订 |
+| 知识管理 | 搜索和导入发布知识；登记真实数据源、手动同步、查看快照与候选、人工接受/拒绝并复用原发布流程 |
 
 同步研究接口完成后返回执行记录。等待期间页面仅显示请求状态。正式知识查询只包含已发布版本。发布和修订均由后台 API 执行。
 
@@ -73,9 +73,14 @@ Mock 页面会持续标明演示模式。研究结果使用仓库的合成响应
 npm --prefix frontend ci
 npm --prefix frontend run typecheck
 npm --prefix frontend run build
+$env:PYTHONPATH='backend'
 python -m pytest backend/tests tests -q
 python scripts/validate_contracts.py
+python scripts/audit_parallel_contract.py
 python evaluation/scripts/validate_tasks.py
+npm --prefix frontend run test:e2e
 ```
 
 系统测试方案、固定任务和测试报告在 [docs/testing/test-plan.md](docs/testing/test-plan.md)。当前能否发布以 [docs/testing/test-report.md](docs/testing/test-report.md) 的当次结果为准。部署检查没有通过时，不能把系统说成已经启动。
+
+智能化升级的推荐/数据源接口见 [升级 API](docs/api/upgrade-api.md)，明日演示顺序见 [演示指南](docs/operations/demo-guide.md)。

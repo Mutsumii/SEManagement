@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T12:06:03.481Z",
+  "generated_at": "2026-11-29T13:31:14.447Z",
   "cases": [
     {
       "case_id": "E2E-A",
@@ -7,7 +7,7 @@
       "status": "PASS",
       "http_status": 200,
       "agent_status": "completed",
-      "summary_prefix": "NVIDIA H100 SXM 与 NVIDIA H200 SXM 在用户指定的三项指标上均有官方规格证据：显存容量分别为 80GB 与 141GB，显存带宽分别为 3.35TB/s 与 4.8TB/s，最大可配置热设计功耗均标注为最高 7",
+      "summary_prefix": "基于 NVIDIA 官方 H100 SXM 与 H200 SXM 产品规格页面抓取快照，可核实的三项差异为：H100 SXM 显存容量 80 GB、显存带宽 3.35 TB/s；H200 SXM 显存容量 141 GB、显存带宽 4.8 T",
       "comparison_columns": [
         "product-nvidia-h100-sxm",
         "product-nvidia-h200-sxm"

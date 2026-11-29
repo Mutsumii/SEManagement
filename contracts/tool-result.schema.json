@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://g02.local/contracts/tool-result.schema.json",
   "title": "G02 Tool Result",
-  "description": "四个专业工具统一返回结构。查询无结果仍是 ok=true；只有执行失败才是 ok=false。",
+  "description": "专业工具统一返回结构。查询无结果仍是 ok=true；只有执行失败才是 ok=false。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,7 +24,8 @@
         "search_knowledge",
         "get_entity",
         "get_evidence",
-        "compare_entities"
+        "compare_entities",
+        "recommend_entities"
       ]
     },
     "data": {
@@ -113,6 +114,29 @@
         "properties": {
           "data": {
             "$ref": "./tools/search-knowledge.result.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "tool_name": {
+            "const": "recommend_entities"
+          }
+        },
+        "required": [
+          "ok",
+          "tool_name"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "./tools/recommend-entities.result.schema.json"
           }
         }
       }

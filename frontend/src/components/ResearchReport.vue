@@ -5,6 +5,7 @@ import { planStatuses, researchStatuses, stepStatuses, toolNames } from '../form
 import EvidenceLinks from './EvidenceLinks.vue'
 import ResearchNotes from './ResearchNotes.vue'
 import ComparisonTable from './ComparisonTable.vue'
+import RecommendationPanel from './RecommendationPanel.vue'
 
 defineProps<{ result: ResearchResponse; turnIndex: number }>()
 </script>
@@ -55,6 +56,7 @@ defineProps<{ result: ResearchResponse; turnIndex: number }>()
     </details>
 
     <template v-if="result.status !== 'failed'">
+      <RecommendationPanel :result="result" />
       <section v-for="(section, index) in result.sections" :key="index" class="report-section">
         <h3>{{ section.title }}</h3><p>{{ section.content }}</p>
         <EvidenceLinks :ids="section.citation_ids" :citations="result.citations" show-empty />

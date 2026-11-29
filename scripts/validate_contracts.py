@@ -26,10 +26,12 @@ EXPECTED_FILES = {
     "tools/get-entity.schema.json",
     "tools/get-evidence.schema.json",
     "tools/compare-entities.schema.json",
+    "tools/recommend-entities.schema.json",
     "tools/search-knowledge.result.schema.json",
     "tools/get-entity.result.schema.json",
     "tools/get-evidence.result.schema.json",
     "tools/compare-entities.result.schema.json",
+    "tools/recommend-entities.result.schema.json",
     "examples/agent-request.json",
     "examples/agent-response.json",
     "examples/tool-success.json",
@@ -89,10 +91,12 @@ schema_files = [
     "tools/get-entity.schema.json",
     "tools/get-evidence.schema.json",
     "tools/compare-entities.schema.json",
+    "tools/recommend-entities.schema.json",
     "tools/search-knowledge.result.schema.json",
     "tools/get-entity.result.schema.json",
     "tools/get-evidence.result.schema.json",
     "tools/compare-entities.result.schema.json",
+    "tools/recommend-entities.result.schema.json",
 ]
 schemas = {p: check_schema(p) for p in schema_files}
 CONTRACT_REGISTRY = Registry()
@@ -118,6 +122,23 @@ tool_inputs = {
     "tools/compare-entities.schema.json": {
         "entity_ids": ["product-demo-a", "product-demo-b"],
         "dimensions": ["memory_capacity_gb"],
+    },
+    "tools/recommend-entities.schema.json": {
+        "query": "为70B大模型推理选择显存至少80GB的方案",
+        "target_entity_type": "product",
+        "hard_constraints": [{
+            "attribute_key": "memory_capacity_gb",
+            "operator": "gte",
+            "value": 80,
+            "unit": "GB",
+        }],
+        "soft_preferences": [{
+            "attribute_key": "power_consumption_w",
+            "direction": "minimize",
+            "importance": 5,
+            "unit": "W",
+        }],
+        "candidate_limit": 10,
     },
 }
 for rel, fixture in tool_inputs.items():
@@ -199,6 +220,51 @@ tool_result_fixtures = {
             ],
         }],
     },
+    "tools/recommend-entities.result.schema.json": {
+        "status": "ranked",
+        "target_entity_type": "product",
+        "normalized_requirements": {
+            "goal": "为70B模型推理选择显存至少80GB的方案",
+            "hard_constraints": [{
+                "attribute_key": "memory_capacity_gb",
+                "operator": "gte",
+                "value": 80,
+                "unit": "GB",
+            }],
+            "soft_preferences": [{
+                "attribute_key": "power_consumption_w",
+                "direction": "minimize",
+                "importance": 5,
+                "unit": "W",
+            }],
+            "unknowns": [],
+        },
+        "ranking_method": "rule_based",
+        "candidate_count": 1,
+        "candidates": [{
+            "rank": 1,
+            "entity_id": "product-demo-a",
+            "name": "示例产品 A",
+            "eligibility": "eligible",
+            "matched_constraints": ["memory_capacity_gb gte 80 GB"],
+            "violated_constraints": [],
+            "unknown_constraints": [],
+            "preference_summary": [{
+                "attribute_key": "power_consumption_w",
+                "direction": "minimize",
+                "value": 700,
+                "status": "available",
+            }],
+            "score": None,
+            "evidence_ids": ["evidence-demo-001"],
+            "reason": "满足已验证硬约束，按低功耗排序。",
+        }],
+        "excluded_candidates": [],
+        "missing_information": [],
+        "interaction": {"state": "ready", "questions": []},
+        "explanation": "已完成结构化需求筛选和透明排序。",
+        "evidence_ids": ["evidence-demo-001"],
+    },
 }
 for rel, fixture in tool_result_fixtures.items():
     validate_instance(fixture, schemas.get(rel), f"valid result data {rel}")
@@ -209,6 +275,7 @@ for tool_name, rel in [
     ("get_entity", "tools/get-entity.result.schema.json"),
     ("get_evidence", "tools/get-evidence.result.schema.json"),
     ("compare_entities", "tools/compare-entities.result.schema.json"),
+    ("recommend_entities", "tools/recommend-entities.result.schema.json"),
 ]:
     wrapper = {
         "ok": True,
@@ -239,6 +306,7 @@ negative_cases = {
     "tools/get-entity.schema.json": {},
     "tools/get-evidence.schema.json": {"evidence_ids": []},
     "tools/compare-entities.schema.json": {"entity_ids": ["only-one"], "dimensions": ["memory_capacity_gb"]},
+    "tools/recommend-entities.schema.json": {"query": "", "candidate_limit": 0},
 }
 for rel, invalid in negative_cases.items():
     schema = schemas.get(rel)
@@ -372,6 +440,21 @@ REQUIRED_PATHS = {
     "/api/v1/admin/import/commit",
     "/api/v1/admin/entities/{entity_id}/publish",
     "/api/v1/admin/entities/{entity_id}/revise",
+    "/api/v1/recommendations/run",
+    "/api/v1/research/feedback",
+    "/api/v1/research/session-preferences/{session_id}",
+    "/api/v1/admin/data-sources",
+    "/api/v1/admin/data-sources/{watch_id}/sync",
+    "/api/v1/admin/ingestion-runs",
+    "/api/v1/admin/ingestion-runs/{run_id}",
+    "/api/v1/admin/knowledge-candidates",
+    "/api/v1/admin/knowledge-candidates/{candidate_id}",
+    "/api/v1/admin/knowledge-candidates/{candidate_id}/accept",
+    "/api/v1/admin/knowledge-candidates/{candidate_id}/reject",
+    "/api/v1/knowledge/entities/{entity_id}/relations",
+    "/api/v1/admin/relations",
+    "/api/v1/admin/relations/{relation_id}/publish",
+    "/api/v1/knowledge/chunks",
 }
 if openapi:
     if openapi.get("openapi") != "3.1.0":
@@ -410,4 +493,4 @@ if ERRORS:
     sys.exit(1)
 
 print("G02 CONTRACT VALIDATION: PASS")
-print("Validated 12 JSON Schemas, 4 public examples, 4 tool input fixtures, 4 tool result fixtures, ToolResult variants, Dataset cross-record references, AgentResponse citation references, and the exact OpenAPI path/ref surface.")
+print("Validated 14 JSON Schemas, 4 public examples, 5 tool input fixtures, 5 tool result fixtures, ToolResult variants, Dataset cross-record references, AgentResponse citation references, and the exact OpenAPI path/ref surface.")
