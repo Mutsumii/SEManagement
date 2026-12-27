@@ -15,3 +15,6 @@ node_modules/
 evaluation/results/pytest-junit.xml
 .DS_Store
 Thumbs.db
+deliverables/
+G02_终期交付产物包_*.zip
+TASK-018/evidence/*.db

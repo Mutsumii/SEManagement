@@ -1,0 +1,568 @@
+{
+  "scenario": "T1_new_entity",
+  "run_id": "T1_new_entity-2026-12-27T15-59-08-637Z",
+  "query": "Intel Gaudi 3 的显存容量、显存带宽和网络互联规格是什么？请给出官方依据。",
+  "db_before": {
+    "totals": {
+      "published": 60
+    },
+    "matched": [],
+    "recent_auto_logs": []
+  },
+  "db_after": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "name": "Intel Gaudi 3 AI Accelerator",
+        "status": "published",
+        "version": 1,
+        "attributes": [
+          [
+            "memory_capacity_gb",
+            128,
+            "GB",
+            [
+              "ev-web-memory-capacity-gb-ac24f3b725df"
+            ]
+          ],
+          [
+            "memory_bandwidth_tb_s",
+            3.7,
+            "TB/s",
+            [
+              "ev-web-memory-bandwidth-tb--2cd4b04cf050"
+            ]
+          ],
+          [
+            "compute_precision",
+            "1.8 PFlops of FP8 and BF16 compute",
+            "PFlops",
+            [
+              "ev-web-compute-precision-e311debd9dba"
+            ]
+          ],
+          [
+            "interconnect",
+            "24x 200 Gbps RDMA NIC ports",
+            "Gbps",
+            [
+              "ev-web-interconnect-928acb772efd"
+            ]
+          ],
+          [
+            "architecture",
+            "two compute dies, 8 MME engines, 64 TPC engines",
+            null,
+            [
+              "ev-web-architecture-4d4be1ca9a19"
+            ]
+          ]
+        ]
+      }
+    ],
+    "recent_auto_logs": [
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html; facts=5; version=1; task_id=task-aaafe5bcc7c1",
+        "at": "2026-12-27T15:59:03.084536Z"
+      }
+    ]
+  },
+  "http_status": 200,
+  "elapsed_ms": 23475,
+  "task_id": "task-aaafe5bcc7c1",
+  "status": "completed",
+  "summary": "根据 Intel 官方 Gaudi 文档（Gaudi Documentation 1.24.3），Intel Gaudi 3 AI Accelerator 的显存容量为 128 GB HBM2e，显存带宽为 3.7 TB/s；网络互联方面，官方文档列明其具备 24 个 200 Gbps RDMA NIC 端口。上述数值均为官方文档中的单设备规格表述，未给出实测条件或系统级聚合口径。",
+  "sections": [
+    {
+      "title": "来源事实：显存容量与显存带宽",
+      "content": "Intel 官方 Gaudi 文档（Gaudi Documentation 1.24.3）的“Intel® Gaudi® 3 AI Accelerator”章节写明：该加速器配备 128 GB HBM2e 显存容量，HBM 带宽为 3.7 TB/s。同一文档还说明，总计 8 颗 HBM2e 芯片构成 128 GB 统一高带宽内存（unified High Bandwidth Memory）。以上为官方文档给出的单设备规格表述。",
+      "citation_ids": [
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-compute-precision-e311debd9dba"
+      ]
+    },
+    {
+      "title": "来源事实：网络互联规格",
+      "content": "同一官方文档写明，Gaudi 3 采用两个计算裸片（two compute dies），两者合计包含 8 个 MME 引擎、64 个 TPC 引擎以及 24 个 200 Gbps RDMA NIC 端口。因此，就网络互联而言，官方列明的规格是 24 个 200 Gbps RDMA NIC 端口；文档未在该处给出这些端口的聚合带宽数值或系统级组网口径。",
+      "citation_ids": [
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-architecture-4d4be1ca9a19"
+      ]
+    },
+    {
+      "title": "官方依据与口径限制",
+      "content": "上述规格均来自 Intel 官方 Gaudi 文档《Gaudi Architecture — Gaudi Documentation 1.24.3 documentation》中的“Intel® Gaudi® 3 AI Accelerator”章节（https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html）。需要说明的是：128 GB 与 3.7 TB/s 是文档中的单设备标称规格，并非实测值；24 个 200 Gbps RDMA NIC 端口是端口数量与单端口速率，不等同于系统级聚合互联带宽。文档未提供不同配置、功耗或软件版本下的实测差异，因此不宜将这些数值直接外推为整机或集群性能。",
+      "citation_ids": [
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-interconnect-928acb772efd"
+      ]
+    }
+  ],
+  "comparison": {
+    "columns": [],
+    "rows": []
+  },
+  "citations": [
+    {
+      "evidence_id": "ev-web-architecture-4d4be1ca9a19",
+      "source_id": "source-web-287a9294d07efa89-fb0a5f3b0114",
+      "source_title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+      "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+      "locator": "section:intel-gaudi-3-ai-accelerator#p9 (Intel® Gaudi® 3 AI Accelerator ¶)",
+      "quote": "Gaudi 3 features two compute dies, which together contain 8 MME engines, 64 TPC engines and 24x 200 Gbps RDMA NIC ports.",
+      "source_version": "Gaudi Documentation 1.24.3",
+      "captured_at": "2026-12-27T15:59:00.204655Z"
+    },
+    {
+      "evidence_id": "ev-web-compute-precision-e311debd9dba",
+      "source_id": "source-web-287a9294d07efa89-fb0a5f3b0114",
+      "source_title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+      "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+      "locator": "section:intel-gaudi-3-ai-accelerator#p9 (Intel® Gaudi® 3 AI Accelerator ¶)",
+      "quote": "The accelerator excels at training and inference with 1.8 PFlops of FP8 and BF16 compute, 128 GB of HBM2e memory capacity, and 3.7 TB/s of HBM bandwidth.",
+      "source_version": "Gaudi Documentation 1.24.3",
+      "captured_at": "2026-12-27T15:59:00.204655Z"
+    },
+    {
+      "evidence_id": "ev-web-interconnect-928acb772efd",
+      "source_id": "source-web-287a9294d07efa89-fb0a5f3b0114",
+      "source_title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+      "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+      "locator": "section:intel-gaudi-3-ai-accelerator#p9 (Intel® Gaudi® 3 AI Accelerator ¶)",
+      "quote": "Gaudi 3 features two compute dies, which together contain 8 MME engines, 64 TPC engines and 24x 200 Gbps RDMA NIC ports.",
+      "source_version": "Gaudi Documentation 1.24.3",
+      "captured_at": "2026-12-27T15:59:00.204655Z"
+    },
+    {
+      "evidence_id": "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+      "source_id": "source-web-287a9294d07efa89-fb0a5f3b0114",
+      "source_title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+      "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+      "locator": "section:intel-gaudi-3-ai-accelerator#p9 (Intel® Gaudi® 3 AI Accelerator ¶)",
+      "quote": "The accelerator excels at training and inference with 1.8 PFlops of FP8 and BF16 compute, 128 GB of HBM2e memory capacity, and 3.7 TB/s of HBM bandwidth.",
+      "source_version": "Gaudi Documentation 1.24.3",
+      "captured_at": "2026-12-27T15:59:00.204655Z"
+    },
+    {
+      "evidence_id": "ev-web-memory-capacity-gb-ac24f3b725df",
+      "source_id": "source-web-287a9294d07efa89-fb0a5f3b0114",
+      "source_title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+      "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+      "locator": "section:intel-gaudi-3-ai-accelerator#p9 (Intel® Gaudi® 3 AI Accelerator ¶)",
+      "quote": "In addition, the total of 8 HBM2e chips comprise a 128 GB unified High Bandwidth Memory (HBM).",
+      "source_version": "Gaudi Documentation 1.24.3",
+      "captured_at": "2026-12-27T15:59:00.204655Z"
+    },
+    {
+      "evidence_id": "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+      "source_id": "source-web-287a9294d07efa89-fb0a5f3b0114",
+      "source_title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+      "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+      "locator": "section:intel-gaudi-3-ai-accelerator#p9",
+      "quote": "Gaudi 3 features two compute dies, which together contain 8 MME engines, 64 TPC engines and 24x 200 Gbps RDMA NIC ports. In addition, the total of 8 HBM2e chips comprise a 128 GB unified High Bandwidth Memory (HBM). The accelerator excels at training and inference with 1.8 PFlops of FP8 and BF16 compute, 128 GB of HBM2e memory capacity, and 3.7 TB/s of HBM bandwidth.",
+      "source_version": "Gaudi Documentation 1.24.3",
+      "captured_at": "2026-12-27T15:59:00.204655Z"
+    }
+  ],
+  "missing_information": [],
+  "warnings": [
+    "首轮问题，无历史约束修改；需以 Intel 官方资料核实三项规格并保留原始单位与测试/配置边界。",
+    "128 GB 与 3.7 TB/s 为官方文档中的单设备标称规格，非实测值；24 个 200 Gbps RDMA NIC 端口为端口数量与单端口速率，不等同于系统级聚合互联带宽。",
+    "官方文档未在该章节给出不同配置或软件版本下的实测差异，相关数值不宜直接外推为整机或集群性能。"
+  ],
+  "steps": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-cerebras-wse3",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-product-amd-instinct-mi350x"
+      ]
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-cerebras-wse3"
+      ]
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-cerebras-wse3"
+      ]
+    },
+    {
+      "step_id": "exec-4",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-cerebras-wse3",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-hailo-8",
+        "evidence-product-amd-instinct-mi325x",
+        "evidence-product-aws-trainium",
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-product-nvidia-l4",
+        "evidence-product-aws-inferentia",
+        "evidence-product-nvidia-a100"
+      ]
+    },
+    {
+      "step_id": "exec-5",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-amd-instinct-mi325x",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-aws-inferentia",
+        "evidence-product-aws-trainium",
+        "evidence-product-azure-nd-h100-v5"
+      ]
+    },
+    {
+      "step_id": "exec-6",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-cerebras-wse3",
+        "evidence-product-hailo-8",
+        "evidence-product-nvidia-a100",
+        "evidence-product-nvidia-l4"
+      ]
+    },
+    {
+      "step_id": "exec-requery-7",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b"
+      ]
+    },
+    {
+      "step_id": "exec-requery-8",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b"
+      ]
+    }
+  ],
+  "browser_citation_buttons": 15,
+  "browser_evidence_drawer_title": "来源证据",
+  "evidence_detail_api": {
+    "url": "http://127.0.0.1:5173/api/v1/evidence/ev-web-memory-capacity-gb-ac24f3b725df",
+    "status": 200,
+    "ok": true,
+    "source_url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+    "locator": "section:intel-gaudi-3-ai-accelerator#p9 (Intel® Gaudi® 3 AI Accelerator ¶)"
+  },
+  "web_acquisition": {
+    "state": "auto_published_and_requeried",
+    "executed": true,
+    "gap_count": 1,
+    "published_entity_ids": [
+      "product-intel-gaudi-3-ai-accelerator"
+    ],
+    "published_evidence_ids": [
+      "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+      "ev-web-memory-capacity-gb-ac24f3b725df",
+      "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+      "ev-web-compute-precision-e311debd9dba",
+      "ev-web-interconnect-928acb772efd",
+      "ev-web-architecture-4d4be1ca9a19"
+    ],
+    "pending_candidate_ids": [],
+    "gaps": [
+      {
+        "target": "Intel Gaudi 3",
+        "trigger": "model_request_material",
+        "missing_fields": [
+          "memory_capacity_gb",
+          "memory_bandwidth_tb_s",
+          "interconnect"
+        ],
+        "freshness": false,
+        "queries": [
+          "Intel Gaudi 3 official specifications HBM memory GB memory bandwidth TB/s GB/s interconnect",
+          "Intel Gaudi 3 datasheet product brief"
+        ],
+        "candidates_discovered": [
+          {
+            "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+            "title": "Gaudi Architecture",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Intel_Gaudi_Software_Suite.html",
+            "title": "Intel Gaudi Software Suite",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "http://arxiv.org/pdf/2603.08274v1",
+            "title": "arXiv Paper PDF: How Much Do LLMs Hallucinate in Document Q&amp;A Scenarios? A 172-Billion-Token Study Across Temperatures, Context Lengt",
+            "discovery_method": "arxiv_api",
+            "authority_tier": "official_primary"
+          }
+        ],
+        "fetch_attempts": [
+          {
+            "url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary",
+            "ok": true,
+            "final_url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+            "status_code": 200,
+            "content_type": "text/html; charset=utf-8",
+            "title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+            "block_count": 21,
+            "fetch_method": "httpx",
+            "prompt_injection_detected": false,
+            "verified": true,
+            "auto_publish_eligible": true,
+            "verified_fact_count": 5,
+            "rejected_fact_count": 0,
+            "persist_status": "auto_published",
+            "entity_id": "product-intel-gaudi-3-ai-accelerator",
+            "published_evidence_ids": [
+              "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+              "ev-web-memory-capacity-gb-ac24f3b725df",
+              "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+              "ev-web-compute-precision-e311debd9dba",
+              "ev-web-interconnect-928acb772efd",
+              "ev-web-architecture-4d4be1ca9a19"
+            ]
+          }
+        ],
+        "status": "auto_published",
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "entity_name": "Intel Gaudi 3 AI Accelerator",
+        "entity_type": "product",
+        "version": 1,
+        "source_id": "source-web-287a9294d07efa89-fb0a5f3b0114",
+        "source_url": "https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html",
+        "source_title": "Gaudi Architecture — Gaudi Documentation 1.24.3 documentation",
+        "document_id": "doc-web-287a9294d07efa89-fb0a5f3b0114",
+        "published_attributes": [
+          "memory_capacity_gb",
+          "memory_bandwidth_tb_s",
+          "compute_precision",
+          "interconnect",
+          "architecture"
+        ],
+        "published_evidence_ids": [
+          "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+          "ev-web-memory-capacity-gb-ac24f3b725df",
+          "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+          "ev-web-compute-precision-e311debd9dba",
+          "ev-web-interconnect-928acb772efd",
+          "ev-web-architecture-4d4be1ca9a19"
+        ],
+        "pending_candidate_ids": [],
+        "conflict_count": 0,
+        "skipped_rejected_count": 0,
+        "source_reused": false,
+        "policy_version": "auto_verify_v1",
+        "verifier_actor": "system:auto_verifier"
+      }
+    ],
+    "requery": {
+      "requeried_entity_ids": [
+        "product-intel-gaudi-3-ai-accelerator"
+      ],
+      "requeried_evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b"
+      ],
+      "tool_calls_used": 2
+    }
+  },
+  "llm_calls": [
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "9af85ebe-fd5f-4186-83ab-45901f21aaaa",
+      "prompt_tokens": 1312,
+      "completion_tokens": 331,
+      "total_tokens": 1643,
+      "latency_ms": 1676,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "e642e7a1-337d-421a-b13b-590b37ebf463",
+      "prompt_tokens": 4652,
+      "completion_tokens": 69,
+      "total_tokens": 4721,
+      "latency_ms": 755,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "4ab4672e-c1a7-4569-b0e2-65a36e29c58f",
+      "prompt_tokens": 6217,
+      "completion_tokens": 61,
+      "total_tokens": 6278,
+      "latency_ms": 654,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "cba1621c-a3ef-497a-be0b-ca133f067018",
+      "prompt_tokens": 6335,
+      "completion_tokens": 72,
+      "total_tokens": 6407,
+      "latency_ms": 844,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "c30e00fe-67bf-42c0-ab01-013f98b90e07",
+      "prompt_tokens": 6841,
+      "completion_tokens": 149,
+      "total_tokens": 6990,
+      "latency_ms": 977,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "9ea2b269-4084-4cd1-a4ff-66c19c9b3df3",
+      "prompt_tokens": 8921,
+      "completion_tokens": 95,
+      "total_tokens": 9016,
+      "latency_ms": 726,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "f3613116-f32b-43dc-b806-f6c0dbf63241",
+      "prompt_tokens": 8989,
+      "completion_tokens": 49,
+      "total_tokens": 9038,
+      "latency_ms": 745,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "e5db1e48-63f8-4354-8694-acf7af1c17ef",
+      "prompt_tokens": 2867,
+      "completion_tokens": 1186,
+      "total_tokens": 4053,
+      "latency_ms": 2859,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "7cdc1d87-9f31-417e-a572-c66dd3bd9d25",
+      "prompt_tokens": 7707,
+      "completion_tokens": 830,
+      "total_tokens": 8537,
+      "latency_ms": 3571,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "screenshots": [
+    "evidence/019/t1_gaudi3_report.png",
+    "evidence/019/t1_gaudi3_citation.png"
+  ]
+}

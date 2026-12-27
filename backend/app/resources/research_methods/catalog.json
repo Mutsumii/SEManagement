@@ -5,8 +5,8 @@
     "description": "判断复用命中、实际减少的工作与用户等待路径",
     "tags": "KV Cache 前缀缓存 复用 命中率 实际节省 排队 首 Token 生成 长文档 重复输入 prefix caching",
     "origin": "local",
-    "version": "2026.12.27-2",
-    "sha256": "87db262df3da7c66f3f5bc76fc1d7adff655cb1014b064baa1f1babbede1897b"
+    "version": "2026.12.27-3",
+    "sha256": "33a94f187344dd0c517b251945b76f51c98c186260fbfac72a8561e49ba05fd0"
   },
   {
     "id": "comparison",
@@ -59,8 +59,8 @@
     "description": "核对尾部延迟与逐请求达标情况",
     "tags": "慢请求 长尾 尾部 P95 P99 延迟 分位数 排队 生成 超时 失败 缺失 分母为零 上限 TTFT latency percentile",
     "origin": "local",
-    "version": "2026.12.27-2",
-    "sha256": "4d984dacdfb355b512b958ce95676d9698cf43d1687fc45275706307f3e276fc"
+    "version": "2026.12.27-3",
+    "sha256": "777146de95215999d631bb47e7df8e83428626df7b2484cfbc1e2f184f0684e4"
   },
   {
     "id": "lineage",
@@ -193,18 +193,18 @@
     "kind": "method",
     "description": "判断部署承诺、资源边界与服务报价能否兑现",
     "tags": "部署 上下文 长输入 配置 输出 截断 并发 可行性 报价 输入输出分布 联合达标 每千次 完整费用",
-    "version": "2026.12.27-2",
+    "version": "2026.12.27-3",
     "origin": "local",
-    "sha256": "aac0b1087994db61ddce30271d3bbece3e98a4bc853d128bca5262f0b4503f2b"
+    "sha256": "742f8a5bb654f70cb4dbd1305f8a214e4d0fe7bd991f73b039751fc533b7c540"
   },
   {
     "id": "market",
     "kind": "method",
     "description": "沿采购、到货、部署和可调度链路判断市场变化",
     "tags": "行业 产业 趋势 份额 需求 出货 收入 供应链 采购 到货 部署 可调度 实际使用 转载",
-    "version": "2026.12.27-2",
+    "version": "2026.12.27-3",
     "origin": "local",
-    "sha256": "1544923bfc33c37f3fcfff8cc9090cf1ec7806617d7f98862f411c6d79da02a9"
+    "sha256": "06c5b314e60cc5251bc2009e88b35973c875027096ab794a3cbe2a392c2c90ca"
   },
   {
     "id": "impact",

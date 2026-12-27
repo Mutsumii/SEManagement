@@ -107,6 +107,7 @@ class OpenAICompatibleModelClient:
 
     def __init__(self, config: AgentConfig | None = None) -> None:
         self.config = config or AgentConfig.from_env()
+        self.call_records: list[dict[str, Any]] = []
 
     def is_configured(self) -> bool:
         return self.config.llm_configured
@@ -172,12 +173,43 @@ class OpenAICompatibleModelClient:
                         "LLM input exceeds the configured hard byte upper bound.",
                         retryable=False,
                     )
+            call_started = time.monotonic()
             try:
                 raw_response = self._post_json(url, headers, body, effective_timeout)
                 content = self._extract_message_content(raw_response)
-                return extract_json_object(content)
+                parsed_obj = extract_json_object(content)
+                usage = raw_response.get("usage") if isinstance(raw_response.get("usage"), dict) else {}
+                self.call_records.append(
+                    {
+                        "requested_model": self.config.llm_model,
+                        "returned_model": raw_response.get("model"),
+                        "response_id": raw_response.get("id"),
+                        "prompt_tokens": usage.get("prompt_tokens"),
+                        "completion_tokens": usage.get("completion_tokens"),
+                        "total_tokens": usage.get("total_tokens"),
+                        "latency_ms": int((time.monotonic() - call_started) * 1000),
+                        "attempt": attempt,
+                        "ok": True,
+                        "error": None,
+                    }
+                )
+                return parsed_obj
             except urllib.error.HTTPError as exc:
                 status = exc.code
+                self.call_records.append(
+                    {
+                        "requested_model": self.config.llm_model,
+                        "returned_model": None,
+                        "response_id": None,
+                        "prompt_tokens": None,
+                        "completion_tokens": None,
+                        "total_tokens": None,
+                        "latency_ms": int((time.monotonic() - call_started) * 1000),
+                        "attempt": attempt,
+                        "ok": False,
+                        "error": f"HTTP_{status}",
+                    }
+                )
                 # Some local/compatible providers reject response_format=json_object with 400
                 if status == 400 and "response_format" in body and attempt < max_attempts:
                     body = {k: v for k, v in body.items() if k != "response_format"}

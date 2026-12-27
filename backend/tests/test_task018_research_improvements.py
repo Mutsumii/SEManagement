@@ -524,7 +524,7 @@ def test_revised_methods_are_discovered_delivered_once_and_reused_without_reinje
     delivery_prompt = json.loads(model.calls[4]["user_prompt"])
     selected = delivery_prompt["selected_methods"]
     assert [item["id"] for item in selected] == ["reuse", "tail"]
-    assert all(item["version"] == "2026.12.27-2" for item in selected)
+    assert all(item["version"] == "2026.12.27-3" for item in selected)
     assert all(item["text"].strip() for item in selected)
 
 

@@ -1,0 +1,651 @@
+{
+  "scenario": "T2_existing_missing_field_compare",
+  "run_id": "T2_existing_missing_field_compare-2026-12-27T15-59-28-634Z",
+  "query": "请比较 NVIDIA A100 和 NVIDIA H100 SXM 的显存容量、显存带宽和功耗，并给出官方依据。",
+  "db_before": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [
+      {
+        "entity_id": "product-nvidia-a100",
+        "name": "NVIDIA A100",
+        "status": "published",
+        "version": 1,
+        "attributes": []
+      }
+    ],
+    "recent_auto_logs": [
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html; facts=5; version=1; task_id=task-aaafe5bcc7c1",
+        "at": "2026-12-27T15:59:03.084536Z"
+      }
+    ]
+  },
+  "db_after": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [
+      {
+        "entity_id": "product-nvidia-a100",
+        "name": "NVIDIA A100",
+        "status": "published",
+        "version": 2,
+        "attributes": [
+          [
+            "memory_capacity_gb",
+            80,
+            "GB",
+            [
+              "ev-web-memory-capacity-gb-1460dcde1921"
+            ]
+          ],
+          [
+            "memory_bandwidth_tb_s",
+            2,
+            "TB/s",
+            [
+              "ev-web-memory-bandwidth-tb--b40a99b7be2e"
+            ]
+          ],
+          [
+            "interconnect",
+            "Third-Generation NVLink and NVSwitch",
+            null,
+            [
+              "ev-web-interconnect-0445f119b24b"
+            ]
+          ],
+          [
+            "architecture",
+            "NVIDIA Ampere",
+            null,
+            [
+              "ev-web-architecture-247a35cef6b0"
+            ]
+          ],
+          [
+            "compute_precision",
+            "TF32, FP64, INT8, BF16",
+            null,
+            [
+              "ev-web-compute-precision-6f60750da102"
+            ]
+          ],
+          [
+            "software_ecosystem",
+            "NVIDIA AI and HPC software stack",
+            null,
+            [
+              "ev-web-software-ecosystem-f0bd1b27dc0e"
+            ]
+          ]
+        ]
+      }
+    ],
+    "recent_auto_logs": [
+      {
+        "entity_id": "product-nvidia-a100",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing; facts=6; version=2; task_id=task-de12b1977fd2",
+        "at": "2026-12-27T15:59:24.032609Z"
+      },
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html; facts=5; version=1; task_id=task-aaafe5bcc7c1",
+        "at": "2026-12-27T15:59:03.084536Z"
+      }
+    ]
+  },
+  "http_status": 200,
+  "elapsed_ms": 19984,
+  "task_id": "task-de12b1977fd2",
+  "status": "completed",
+  "summary": "按 NVIDIA 官方资料，NVIDIA H100 SXM 与 NVIDIA A100 80GB 的单卡显存容量均为 80GB；H100 SXM 的显存带宽为 3.35TB/s，A100 80GB 的官方表述为“超过 2TB/s”，因此 H100 SXM 的显存带宽更高。功耗方面，H100 SXM 官方标注最高 700W（可配置）；当前已发布知识库中未找到 NVIDIA A100 功耗的可靠官方来源，无法完成功耗数值比较。",
+  "sections": [
+    {
+      "title": "显存容量与显存带宽",
+      "content": "来源事实：NVIDIA H100 官方产品规格表在 H100 SXM 列标注显存容量 80GB、显存带宽 3.35TB/s。NVIDIA 官方新闻稿称，采用 HBM2e 的 A100 80GB 将 A100 40GB 的高带宽显存翻倍至 80GB，并提供“超过 2TB/s”的显存带宽。基于事实的分析：两者单卡显存容量相同，均为 80GB；H100 SXM 的显存带宽高于 A100 80GB。口径限制：A100 的官方原文是“超过 2TB/s”，不是精确的 2.0TB/s，因此不宜据此计算精确带宽倍数。",
+      "citation_ids": [
+        "evidence-h100-memory-capacity",
+        "evidence-h100-memory-bandwidth",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e"
+      ]
+    },
+    {
+      "title": "功耗",
+      "content": "来源事实：NVIDIA H100 官方产品规格表在 H100 SXM 列标注最高热设计功耗为“Up to 700W (configurable)”。信息缺口：当前已发布知识库中未找到 NVIDIA A100 功耗的可靠官方来源，因此不能给出 A100 的功耗数值，也不能判断两者功耗高低或计算差值。",
+      "citation_ids": [
+        "evidence-h100-power"
+      ]
+    },
+    {
+      "title": "官方依据与适用范围",
+      "content": "H100 SXM 的显存容量、显存带宽和功耗均来自 NVIDIA H100 GPU 官方产品规格表；A100 80GB 的显存容量和显存带宽来自 NVIDIA 官方新闻稿。上述数值均为单卡规格，不代表整机或集群功耗与性能。A100 的功耗仍需以 NVIDIA 官方规格表或产品简报核实。",
+      "citation_ids": [
+        "evidence-h100-memory-capacity",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-power",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e"
+      ]
+    }
+  ],
+  "comparison": {
+    "columns": [
+      {
+        "entity_id": "product-nvidia-h100-sxm",
+        "name": "NVIDIA H100 SXM"
+      },
+      {
+        "entity_id": "product-nvidia-a100",
+        "name": "NVIDIA A100"
+      }
+    ],
+    "rows": [
+      {
+        "dimension": "memory_capacity_gb",
+        "display_name": "显存容量",
+        "unit": "GB",
+        "values": [
+          {
+            "entity_id": "product-nvidia-h100-sxm",
+            "value": 80,
+            "display_value": "80 GB",
+            "status": "available",
+            "evidence_ids": [
+              "evidence-h100-memory-capacity"
+            ]
+          },
+          {
+            "entity_id": "product-nvidia-a100",
+            "value": 80,
+            "display_value": "80 GB",
+            "status": "available",
+            "evidence_ids": [
+              "ev-web-memory-capacity-gb-1460dcde1921"
+            ]
+          }
+        ]
+      },
+      {
+        "dimension": "memory_bandwidth_tb_s",
+        "display_name": "显存带宽",
+        "unit": "TB/s",
+        "values": [
+          {
+            "entity_id": "product-nvidia-h100-sxm",
+            "value": 3.35,
+            "display_value": "3.35 TB/s",
+            "status": "available",
+            "evidence_ids": [
+              "evidence-h100-memory-bandwidth"
+            ]
+          },
+          {
+            "entity_id": "product-nvidia-a100",
+            "value": 2,
+            "display_value": "2 TB/s",
+            "status": "available",
+            "evidence_ids": [
+              "ev-web-memory-bandwidth-tb--b40a99b7be2e"
+            ]
+          }
+        ]
+      },
+      {
+        "dimension": "power_consumption_w",
+        "display_name": "功耗",
+        "unit": "W",
+        "values": [
+          {
+            "entity_id": "product-nvidia-h100-sxm",
+            "value": 700,
+            "display_value": "700 W",
+            "status": "available",
+            "evidence_ids": [
+              "evidence-h100-power"
+            ]
+          },
+          {
+            "entity_id": "product-nvidia-a100",
+            "value": null,
+            "display_value": "Unknown",
+            "status": "missing",
+            "evidence_ids": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "evidence_id": "evidence-h100-memory-capacity",
+      "source_id": "source-nvidia-h100-page",
+      "source_title": "NVIDIA H100 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "locator": "Product Specifications - H100 SXM - GPU Memory",
+      "quote": "80GB",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h100-memory-bandwidth",
+      "source_id": "source-nvidia-h100-page",
+      "source_title": "NVIDIA H100 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "locator": "Product Specifications - H100 SXM - GPU Memory Bandwidth",
+      "quote": "3.35TB/s",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h100-power",
+      "source_id": "source-nvidia-h100-page",
+      "source_title": "NVIDIA H100 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "locator": "Product Specifications - H100 SXM - Max Thermal Design Power (TDP)",
+      "quote": "Up to 700W (configurable)",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+      "source_id": "source-web-c077890182177e8a-675551215d15",
+      "source_title": "NVIDIA Doubles Down: Announces A100 80GB GPU, Supercharging World’s Most Powerful GPU for AI Supercomputing | NVIDIA Newsroom",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing",
+      "locator": "section:nvidia-doubles-down-announce#p2 (NVIDIA Doubles Down: Announces A100 80GB GPU, Supercharging World’s Most Powerful GPU for AI Superco)",
+      "quote": "The new A100 with HBM2e technology doubles the A100 40GB GPU’s high-bandwidth memory to 80GB and delivers over 2 terabytes per second of memory bandwidth.",
+      "source_version": "web-675551215d",
+      "captured_at": "2026-12-27T15:59:20.771062Z"
+    },
+    {
+      "evidence_id": "ev-web-memory-capacity-gb-1460dcde1921",
+      "source_id": "source-web-c077890182177e8a-675551215d15",
+      "source_title": "NVIDIA Doubles Down: Announces A100 80GB GPU, Supercharging World’s Most Powerful GPU for AI Supercomputing | NVIDIA Newsroom",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing",
+      "locator": "section:nvidia-doubles-down-announce#p2 (NVIDIA Doubles Down: Announces A100 80GB GPU, Supercharging World’s Most Powerful GPU for AI Superco)",
+      "quote": "The new A100 with HBM2e technology doubles the A100 40GB GPU’s high-bandwidth memory to 80GB and delivers over 2 terabytes per second of memory bandwidth.",
+      "source_version": "web-675551215d",
+      "captured_at": "2026-12-27T15:59:20.771062Z"
+    }
+  ],
+  "missing_information": [
+    {
+      "entity_id": "product-nvidia-a100",
+      "field": "power_consumption_w",
+      "reason": "工具 compare_entities 报告该实体的此属性在当前已发布知识库中缺失。"
+    }
+  ],
+  "warnings": [
+    "A100 的官方显存带宽表述为“超过 2TB/s”，不是精确值；不应据此计算精确带宽倍数。",
+    "H100 SXM 的 700W 为最高热设计功耗且可配置，不等同于实际运行功耗。",
+    "A100 的显存容量和带宽对应 A100 80GB 版本，不适用于 A100 40GB 版本。"
+  ],
+  "steps": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-nvidia-a100"
+      ]
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-compute-precision",
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-power",
+        "evidence-h100-software-ai-enterprise",
+        "evidence-h100-software-cuda",
+        "evidence-product-azure-nd-h100-v5"
+      ]
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-nvidia-a100"
+      ]
+    },
+    {
+      "step_id": "exec-4",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-compute-precision",
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-power",
+        "evidence-h100-software-ai-enterprise",
+        "evidence-h100-software-cuda"
+      ]
+    },
+    {
+      "step_id": "exec-5",
+      "tool_name": "compare_entities",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-memory-capacity",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-power"
+      ]
+    },
+    {
+      "step_id": "exec-6",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-nvidia-a100",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-power"
+      ]
+    },
+    {
+      "step_id": "exec-7",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-compute-precision",
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-software-ai-enterprise",
+        "evidence-h100-software-cuda",
+        "evidence-product-azure-nd-h100-v5"
+      ]
+    },
+    {
+      "step_id": "exec-requery-8",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-compute-precision",
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-power",
+        "evidence-h100-software-ai-enterprise",
+        "evidence-h100-software-cuda"
+      ]
+    },
+    {
+      "step_id": "exec-requery-9",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-247a35cef6b0",
+        "ev-web-compute-precision-6f60750da102",
+        "ev-web-interconnect-0445f119b24b",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "ev-web-software-ecosystem-f0bd1b27dc0e",
+        "evidence-product-nvidia-a100"
+      ]
+    },
+    {
+      "step_id": "exec-requery-10",
+      "tool_name": "compare_entities",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-memory-capacity",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "evidence-h100-memory-bandwidth",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+        "evidence-h100-power"
+      ]
+    },
+    {
+      "step_id": "exec-requery-11",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-247a35cef6b0",
+        "ev-web-compute-precision-6f60750da102",
+        "ev-web-interconnect-0445f119b24b",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "ev-web-software-ecosystem-f0bd1b27dc0e"
+      ]
+    }
+  ],
+  "browser_citation_buttons": 20,
+  "browser_evidence_drawer_title": "来源证据",
+  "evidence_detail_api": {
+    "url": "http://127.0.0.1:5173/api/v1/evidence/evidence-h100-memory-capacity",
+    "status": 200,
+    "ok": true,
+    "source_url": "https://www.nvidia.com/en-us/data-center/h100/",
+    "locator": "Product Specifications - H100 SXM - GPU Memory"
+  },
+  "web_acquisition": {
+    "state": "auto_published_and_requeried",
+    "executed": true,
+    "gap_count": 1,
+    "published_entity_ids": [
+      "product-nvidia-a100"
+    ],
+    "published_evidence_ids": [
+      "ev-web-memory-capacity-gb-1460dcde1921",
+      "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+      "ev-web-interconnect-0445f119b24b",
+      "ev-web-architecture-247a35cef6b0",
+      "ev-web-compute-precision-6f60750da102",
+      "ev-web-software-ecosystem-f0bd1b27dc0e"
+    ],
+    "pending_candidate_ids": [],
+    "gaps": [
+      {
+        "target": "NVIDIA A100",
+        "trigger": "model_request_material",
+        "missing_fields": [
+          "memory_capacity_gb",
+          "memory_bandwidth_tb_s",
+          "power_consumption_w"
+        ],
+        "freshness": false,
+        "queries": [
+          "NVIDIA A100 official specifications HBM memory GB memory bandwidth TB/s GB/s TDP power W",
+          "NVIDIA A100 datasheet product brief"
+        ],
+        "candidates_discovered": [
+          {
+            "url": "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing",
+            "title": "Official ref from Wikipedia:Ampere (microarchitecture)",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://www.nvidia.com/en-us/data-center/a100/",
+            "title": "Official ref from Wikipedia:Ampere (microarchitecture)",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "http://arxiv.org/pdf/2509.00093v3",
+            "title": "arXiv Paper PDF: More than Carbon: Cradle-to-Grave environmental impacts of GenAI training on the Nvidia A100 GPU",
+            "discovery_method": "arxiv_api",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "http://arxiv.org/pdf/2611.17929v1",
+            "title": "arXiv Paper PDF: Evaluating Large Language Models for Scientific Paper Search: Retrieval Success and Inference Latency on Mac Studio and ",
+            "discovery_method": "arxiv_api",
+            "authority_tier": "official_primary"
+          }
+        ],
+        "fetch_attempts": [
+          {
+            "url": "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary",
+            "ok": true,
+            "final_url": "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing",
+            "status_code": 200,
+            "content_type": "text/html; charset=utf-8",
+            "title": "NVIDIA Doubles Down: Announces A100 80GB GPU, Supercharging World’s Most Powerful GPU for AI Supercomputing | NVIDIA Newsroom",
+            "block_count": 43,
+            "fetch_method": "httpx",
+            "prompt_injection_detected": false,
+            "verified": true,
+            "auto_publish_eligible": true,
+            "verified_fact_count": 6,
+            "rejected_fact_count": 0,
+            "persist_status": "auto_published",
+            "entity_id": "product-nvidia-a100",
+            "published_evidence_ids": [
+              "ev-web-memory-capacity-gb-1460dcde1921",
+              "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+              "ev-web-interconnect-0445f119b24b",
+              "ev-web-architecture-247a35cef6b0",
+              "ev-web-compute-precision-6f60750da102",
+              "ev-web-software-ecosystem-f0bd1b27dc0e"
+            ]
+          }
+        ],
+        "status": "auto_published",
+        "entity_id": "product-nvidia-a100",
+        "entity_name": "NVIDIA A100",
+        "entity_type": "product",
+        "version": 2,
+        "source_id": "source-web-c077890182177e8a-675551215d15",
+        "source_url": "https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing",
+        "source_title": "NVIDIA Doubles Down: Announces A100 80GB GPU, Supercharging World’s Most Powerful GPU for AI Supercomputing | NVIDIA Newsroom",
+        "document_id": "doc-web-c077890182177e8a-675551215d15",
+        "published_attributes": [
+          "memory_capacity_gb",
+          "memory_bandwidth_tb_s",
+          "interconnect",
+          "architecture",
+          "compute_precision",
+          "software_ecosystem"
+        ],
+        "published_evidence_ids": [
+          "ev-web-memory-capacity-gb-1460dcde1921",
+          "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+          "ev-web-interconnect-0445f119b24b",
+          "ev-web-architecture-247a35cef6b0",
+          "ev-web-compute-precision-6f60750da102",
+          "ev-web-software-ecosystem-f0bd1b27dc0e"
+        ],
+        "pending_candidate_ids": [],
+        "conflict_count": 0,
+        "skipped_rejected_count": 0,
+        "source_reused": false,
+        "policy_version": "auto_verify_v1",
+        "verifier_actor": "system:auto_verifier"
+      }
+    ],
+    "requery": {
+      "requeried_entity_ids": [
+        "product-nvidia-h100-sxm",
+        "product-nvidia-a100"
+      ],
+      "requeried_evidence_ids": [
+        "ev-web-architecture-247a35cef6b0",
+        "ev-web-compute-precision-6f60750da102",
+        "ev-web-interconnect-0445f119b24b",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "ev-web-software-ecosystem-f0bd1b27dc0e"
+      ],
+      "tool_calls_used": 4
+    }
+  },
+  "llm_calls": [
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "efbdb690-fd9f-461c-b567-c9127e106a7b",
+      "prompt_tokens": 1316,
+      "completion_tokens": 384,
+      "total_tokens": 1700,
+      "latency_ms": 1311,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "5944c990-05ce-4b66-8999-a6a6fb779d42",
+      "prompt_tokens": 7073,
+      "completion_tokens": 76,
+      "total_tokens": 7149,
+      "latency_ms": 837,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "cc308aa3-b951-4bd7-9dc5-883cfb0a390c",
+      "prompt_tokens": 9294,
+      "completion_tokens": 112,
+      "total_tokens": 9406,
+      "latency_ms": 907,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "8419b76b-e46a-4561-aa32-ea7a428ac443",
+      "prompt_tokens": 9362,
+      "completion_tokens": 65,
+      "total_tokens": 9427,
+      "latency_ms": 834,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "fd3a9d50-df91-4f7b-aaf4-53435f580376",
+      "prompt_tokens": 5398,
+      "completion_tokens": 1259,
+      "total_tokens": 6657,
+      "latency_ms": 3243,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "b1eff604-e82d-4195-9984-5a75e571e619",
+      "prompt_tokens": 11012,
+      "completion_tokens": 840,
+      "total_tokens": 11852,
+      "latency_ms": 2705,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "screenshots": [
+    "evidence/019/t2_a100_vs_h100_report.png",
+    "evidence/019/t2_a100_vs_h100_citation.png"
+  ]
+}

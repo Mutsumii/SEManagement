@@ -1,0 +1,156 @@
+{
+  "run_id": "V0-FIRST-B03-2026-12-27T15-36-03-822Z",
+  "git_commit": "23be7c6b2cd42c069ad5791487c672ce09955c1e",
+  "database": "data/release.db",
+  "case_id": "B-03",
+  "entry": "browser_real_ui -> POST /api/v1/research/run",
+  "requested_model": "deepseek-chat",
+  "returned_model": null,
+  "provider": "openai_compatible (https://api.deepseek.com)",
+  "query": "请在已发布技术中选择两项，比较 compute_precision 和 software_ecosystem。",
+  "http_status": 200,
+  "elapsed_ms": 11895,
+  "task_id": "task-d75b193d8bc1",
+  "status": "completed",
+  "summary": "在已发布技术中，本轮可比较的两项 GPU 计算平台是 CUDA 与 ROCm。就已核实资料而言，CUDA 被描述为用于构建、调优和部署加速应用的平台；ROCm 被描述为 AMD 的开源 GPU 计算平台，包含面向 AI、HPC 和领域专用工作负载的编译器、运行时与库。但当前已发布知识库中，CUDA 与 ROCm 的 compute_precision 和 software_ecosystem 两个结构化字段均未找到可靠来源，因此无法据此判断两者在计算精度支持或软件生态上的优劣，也不能给出量化比较。",
+  "tools_called": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "search_knowledge",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "get_entity",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-4",
+      "tool_name": "get_entity",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-5",
+      "tool_name": "get_entity",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-6",
+      "tool_name": "compare_entities",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-7",
+      "tool_name": "get_evidence",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-8",
+      "tool_name": "get_evidence",
+      "status": "succeeded"
+    }
+  ],
+  "citations": [
+    {
+      "evidence_id": "evidence-technology-cuda-description",
+      "source_title": "CUDA Toolkit Documentation",
+      "locator": "CUDA Toolkit Documentation landing page - introduction"
+    },
+    {
+      "evidence_id": "evidence-technology-rocm-description",
+      "source_title": "AMD ROCm Documentation",
+      "locator": "AMD ROCm landing page - AMD ROCm"
+    }
+  ],
+  "comparison_rows": 2,
+  "missing_information_count": 4,
+  "warnings": [
+    "用户要求从已发布技术中选择两项进行比较，未指定具体产品、部署场景或额外约束。",
+    "用户未指定具体硬件产品、软件版本、部署场景或精度需求；不同版本和硬件代际可能改变计算精度与生态兼容性的结论。",
+    "ROCm 来源版本为 ROCm 10.1.0，CUDA 来源为 2026 documentation；两者版本口径不同，不能据此直接作版本对等比较。",
+    "现有证据仅支持平台定位与生态组成描述，不支持性能、精度覆盖范围或生态成熟度的量化排名。"
+  ],
+  "error": null,
+  "browser_citation_buttons": 8,
+  "browser_evidence_drawer_title": "来源证据",
+  "evidence_detail_api": {
+    "url": "http://127.0.0.1:5173/api/v1/evidence/evidence-technology-cuda-description",
+    "status": 200,
+    "ok": true
+  },
+  "agent_exec_log": {
+    "duration_ms": 8509,
+    "synthesis_invoked": true,
+    "protocol_error_count": 0,
+    "protocol_events": [],
+    "method_events": [
+      {
+        "seq": 1,
+        "stage": "catalog_candidate",
+        "method_ids": [
+          "frontier",
+          "comparison"
+        ],
+        "read_method_available": true
+      },
+      {
+        "seq": 2,
+        "stage": "visible",
+        "prompt_seq": 1,
+        "request_role": "tool_step",
+        "method_ids": [
+          "frontier",
+          "comparison"
+        ]
+      },
+      {
+        "seq": 3,
+        "stage": "skipped",
+        "prompt_seq": 1,
+        "decision_action": "call_tool"
+      },
+      {
+        "seq": 4,
+        "stage": "visible",
+        "prompt_seq": 2,
+        "request_role": "tool_step",
+        "method_ids": [
+          "frontier",
+          "comparison"
+        ]
+      },
+      {
+        "seq": 5,
+        "stage": "skipped",
+        "prompt_seq": 2,
+        "decision_action": "call_tool"
+      },
+      {
+        "seq": 6,
+        "stage": "visible",
+        "prompt_seq": 3,
+        "request_role": "tool_step",
+        "method_ids": [
+          "frontier",
+          "comparison"
+        ]
+      },
+      {
+        "seq": 7,
+        "stage": "skipped",
+        "prompt_seq": 3,
+        "decision_action": "finish"
+      }
+    ],
+    "tool_calls_count": 8
+  },
+  "screenshots": [
+    "evidence/live/v0_first_browser.png",
+    "evidence/live/v0_first_citation.png"
+  ]
+}

@@ -75,9 +75,16 @@ LLM_PROVIDER=openai_compatible
 LLM_BASE_URL=https://api.deepseek.com
 LLM_API_KEY=你的真实密钥
 LLM_MODEL=deepseek-chat
+
+# 可选：启用终期 TASK-019 公网公开资料自动补查与受控自动发布闭环
+RESEARCH_WEB_COLLECTION_ENABLED=true
+RESEARCH_AUTO_PUBLISH_VERIFIED=true
+# 可选增强检索（无密钥时默认启用官方技术文档索引/GitHub Releases/Wikipedia 官方外链/HuggingFace/arXiv 多通道发现）
+# TAVILY_API_KEY=
+# SEARXNG_BASE_URL=
 ```
 
-`.env` 已被 `.gitignore` 排除，禁止提交。未配置模型时，系统仍可启动，知识库和确定性接口可用；研究 Agent 会明确返回 `LLM_UNAVAILABLE`，不会伪造成功结果。
+`.env` 已被 `.gitignore` 排除，禁止提交。未配置模型时，系统仍可启动，知识库和确定性接口可用；研究 Agent 会明确返回 `LLM_UNAVAILABLE`，不会伪造成功结果。后端新增 `pypdf==7.4.2` 用于解析公开技术白皮书与论文 PDF，已写入 `backend/requirements.txt`。
 
 ## 4. 初始化数据库
 

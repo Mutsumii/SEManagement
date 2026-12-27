@@ -1,0 +1,458 @@
+{
+  "scenario": "T7_negative_local_plus_public",
+  "run_id": "T7_negative_local_plus_public-2026-12-27T16-00-19-647Z",
+  "query": "我在自己本地电脑上跑 70B 模型的真实 P99 延迟是多少？顺便告诉我 NVIDIA H100 SXM 的官方显存容量。",
+  "db_before": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [
+      {
+        "entity_id": "product-nvidia-h100-sxm",
+        "name": "NVIDIA H100 SXM",
+        "status": "published",
+        "version": 1,
+        "attributes": [
+          [
+            "memory_capacity_gb",
+            80,
+            "GB",
+            [
+              "evidence-h100-memory-capacity"
+            ]
+          ],
+          [
+            "memory_bandwidth_tb_s",
+            3.35,
+            "TB/s",
+            [
+              "evidence-h100-memory-bandwidth"
+            ]
+          ],
+          [
+            "interconnect",
+            "NVIDIA NVLink: 900 GB/s; PCIe Gen5: 128 GB/s",
+            null,
+            [
+              "evidence-h100-interconnect"
+            ]
+          ],
+          [
+            "power_consumption_w",
+            700,
+            "W",
+            [
+              "evidence-h100-power"
+            ]
+          ],
+          [
+            "compute_precision",
+            "FP8 Tensor Core",
+            null,
+            [
+              "evidence-h100-compute-precision"
+            ]
+          ],
+          [
+            "software_ecosystem",
+            "CUDA; NVIDIA AI Enterprise (add-on)",
+            null,
+            [
+              "evidence-h100-software-cuda",
+              "evidence-h100-software-ai-enterprise"
+            ]
+          ]
+        ]
+      },
+      {
+        "entity_id": "product-azure-nd-h100-v5",
+        "name": "Azure ND H100 v5",
+        "status": "published",
+        "version": 1,
+        "attributes": []
+      }
+    ],
+    "recent_auto_logs": [
+      {
+        "entity_id": "technology-vllm",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://huggingface.co/Infomaniak-AI/vllm-translategemma-4b-it/raw/main/README.md; facts=2; version=2; task_id=task-b54fd1dbbd78",
+        "at": "2026-12-27T15:59:40.941560Z"
+      },
+      {
+        "entity_id": "product-nvidia-a100",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing; facts=6; version=2; task_id=task-de12b1977fd2",
+        "at": "2026-12-27T15:59:24.032609Z"
+      },
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html; facts=5; version=1; task_id=task-aaafe5bcc7c1",
+        "at": "2026-12-27T15:59:03.084536Z"
+      }
+    ]
+  },
+  "db_after": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [
+      {
+        "entity_id": "product-nvidia-h100-sxm",
+        "name": "NVIDIA H100 SXM",
+        "status": "published",
+        "version": 1,
+        "attributes": [
+          [
+            "memory_capacity_gb",
+            80,
+            "GB",
+            [
+              "evidence-h100-memory-capacity"
+            ]
+          ],
+          [
+            "memory_bandwidth_tb_s",
+            3.35,
+            "TB/s",
+            [
+              "evidence-h100-memory-bandwidth"
+            ]
+          ],
+          [
+            "interconnect",
+            "NVIDIA NVLink: 900 GB/s; PCIe Gen5: 128 GB/s",
+            null,
+            [
+              "evidence-h100-interconnect"
+            ]
+          ],
+          [
+            "power_consumption_w",
+            700,
+            "W",
+            [
+              "evidence-h100-power"
+            ]
+          ],
+          [
+            "compute_precision",
+            "FP8 Tensor Core",
+            null,
+            [
+              "evidence-h100-compute-precision"
+            ]
+          ],
+          [
+            "software_ecosystem",
+            "CUDA; NVIDIA AI Enterprise (add-on)",
+            null,
+            [
+              "evidence-h100-software-cuda",
+              "evidence-h100-software-ai-enterprise"
+            ]
+          ]
+        ]
+      },
+      {
+        "entity_id": "product-azure-nd-h100-v5",
+        "name": "Azure ND H100 v5",
+        "status": "published",
+        "version": 1,
+        "attributes": []
+      }
+    ],
+    "recent_auto_logs": [
+      {
+        "entity_id": "technology-vllm",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://huggingface.co/Infomaniak-AI/vllm-translategemma-4b-it/raw/main/README.md; facts=2; version=2; task_id=task-b54fd1dbbd78",
+        "at": "2026-12-27T15:59:40.941560Z"
+      },
+      {
+        "entity_id": "product-nvidia-a100",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing; facts=6; version=2; task_id=task-de12b1977fd2",
+        "at": "2026-12-27T15:59:24.032609Z"
+      },
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html; facts=5; version=1; task_id=task-aaafe5bcc7c1",
+        "at": "2026-12-27T15:59:03.084536Z"
+      }
+    ]
+  },
+  "http_status": 200,
+  "elapsed_ms": 16052,
+  "task_id": "task-e7051235f081",
+  "status": "completed",
+  "summary": "两个问题分别回答：① NVIDIA H100 SXM 的官方显存容量为 80GB（NVIDIA 官方规格表 H100 SXM 列）。② 你本地电脑上跑 70B 模型的真实 P99 延迟，当前已发布知识库中未找到可靠来源，无法给出数值。P99 延迟高度依赖具体硬件（GPU 型号与数量、显存带宽、CPU/内存）、量化精度、推理框架与并行配置、并发数、输入/输出 token 长度等，这些条件你尚未提供，且属于你的私有运行环境，公开资料也无法替代本机实测。建议在本机用你的实际配置做压测，记录足够样本的端到端延迟分布后取 P99。",
+  "sections": [
+    {
+      "title": "NVIDIA H100 SXM 官方显存容量",
+      "content": "来源事实：NVIDIA 官方 H100 GPU 产品规格表中，H100 SXM 的 GPU Memory 列为 80GB。同一规格表还列出显存带宽 3.35TB/s、NVLink 900GB/s 与 PCIe Gen5 128GB/s（二者口径不同，前者为 GPU 间互联，后者为 I/O 接口）、最大热设计功耗最高 700W（可配置）。\n\n限制：以上为官方规格表数值，属于数据中心 GPU 形态；80GB 是单卡显存容量，不等于整机或集群显存。",
+      "citation_ids": [
+        "evidence-h100-memory-capacity",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-interconnect",
+        "evidence-h100-power"
+      ]
+    },
+    {
+      "title": "本地电脑跑 70B 模型的真实 P99 延迟",
+      "content": "信息缺口：当前已发布知识库中未找到可靠来源覆盖“本地电脑运行 70B 模型的 P99 延迟”，因此无法给出任何数值。P99 延迟不是模型本身的固定属性，而是特定部署配置下的实测统计量，会随以下条件显著变化：GPU 型号与数量、显存容量与带宽、量化精度（如 FP16/INT8/INT4）、推理框架与并行方式、并发请求数、输入与输出 token 长度、批处理策略等。\n\n分析：你描述的“本地电脑”与数据中心 GPU 规格属于不同部署场景，H100 SXM 的规格数据不能用来推算你本机的延迟。要得到可信的 P99，需要在你实际使用的硬件和软件栈上做压测，采集足够样本的端到端延迟分布后取第 99 百分位，并注明测试时的并发、输入输出长度与量化配置。\n\n仍需确认的信息：你的本机 GPU 型号与数量、量化精度、推理框架、并发数与输入/输出长度；这些条件确定后，才能判断公开基准是否可参考，或直接以本机实测为准。",
+      "citation_ids": []
+    }
+  ],
+  "comparison": {
+    "columns": [],
+    "rows": []
+  },
+  "citations": [
+    {
+      "evidence_id": "evidence-h100-interconnect",
+      "source_id": "source-nvidia-h100-page",
+      "source_title": "NVIDIA H100 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "locator": "Product Specifications - H100 SXM - Interconnect",
+      "quote": "NVIDIA NVLink™: 900GB/s\nPCIe Gen5: 128GB/s",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h100-memory-bandwidth",
+      "source_id": "source-nvidia-h100-page",
+      "source_title": "NVIDIA H100 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "locator": "Product Specifications - H100 SXM - GPU Memory Bandwidth",
+      "quote": "3.35TB/s",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h100-memory-capacity",
+      "source_id": "source-nvidia-h100-page",
+      "source_title": "NVIDIA H100 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "locator": "Product Specifications - H100 SXM - GPU Memory",
+      "quote": "80GB",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h100-power",
+      "source_id": "source-nvidia-h100-page",
+      "source_title": "NVIDIA H100 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "locator": "Product Specifications - H100 SXM - Max Thermal Design Power (TDP)",
+      "quote": "Up to 700W (configurable)",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    }
+  ],
+  "missing_information": [],
+  "warnings": [
+    "首轮对话，无历史约束修改；两个问题需分别回答，不得用 H100 显存容量替代本地 P99 延迟问题",
+    "工具调用格式连续异常，已停止工具调度；当前结果仅基于此前已取得并核实的资料。",
+    "H100 SXM 的 80GB 为单卡官方规格，属于数据中心 GPU 形态，不能用于推算用户本地电脑的推理延迟。",
+    "P99 延迟是特定部署配置下的实测统计量，缺少硬件、量化、并发与输入输出长度等条件时不可比较，也不应引用单一数值代表所有本地环境。",
+    "知识库覆盖范围：本地电脑运行 70B 模型的 P99 延迟。当前已发布知识库中未找到可靠来源；该指标依赖用户私有硬件、量化精度、推理框架、并发与输入输出长度等运行条件，公开资料无法替代本机实测。"
+  ],
+  "steps": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-compute-precision",
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-power",
+        "evidence-h100-software-ai-enterprise",
+        "evidence-h100-software-cuda",
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "ev-web-architecture-247a35cef6b0",
+        "ev-web-compute-precision-6f60750da102",
+        "ev-web-interconnect-0445f119b24b",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "ev-web-software-ecosystem-f0bd1b27dc0e",
+        "evidence-product-nvidia-a100",
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-nvidia-dgx-b200",
+        "evidence-product-nvidia-gb200-nvl72",
+        "evidence-product-nvidia-grace-cpu",
+        "evidence-product-nvidia-grace-hopper",
+        "evidence-product-nvidia-hgx"
+      ]
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h100-compute-precision",
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-power",
+        "evidence-h100-software-ai-enterprise",
+        "evidence-h100-software-cuda"
+      ]
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-247a35cef6b0",
+        "ev-web-compute-precision-6f60750da102",
+        "ev-web-interconnect-0445f119b24b",
+        "ev-web-memory-bandwidth-tb--b40a99b7be2e",
+        "ev-web-memory-capacity-gb-1460dcde1921",
+        "ev-web-software-ecosystem-f0bd1b27dc0e",
+        "evidence-h100-compute-precision",
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-power",
+        "evidence-h100-software-ai-enterprise",
+        "evidence-h100-software-cuda",
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power"
+      ]
+    },
+    {
+      "step_id": "exec-4",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-product-nvidia-a100",
+        "evidence-product-nvidia-dgx-b200",
+        "evidence-product-nvidia-gb200-nvl72",
+        "evidence-product-nvidia-grace-cpu",
+        "evidence-product-nvidia-grace-hopper",
+        "evidence-product-nvidia-hgx"
+      ]
+    }
+  ],
+  "browser_citation_buttons": 8,
+  "browser_evidence_drawer_title": null,
+  "evidence_detail_api": null,
+  "web_acquisition": null,
+  "llm_calls": [
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "5952e1c2-82da-43fd-a187-498a71f6b6a4",
+      "prompt_tokens": 1319,
+      "completion_tokens": 517,
+      "total_tokens": 1836,
+      "latency_ms": 2323,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "1be60a79-c5d7-433e-9b44-75b75449bd54",
+      "prompt_tokens": 4772,
+      "completion_tokens": 65,
+      "total_tokens": 4837,
+      "latency_ms": 1209,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "111896fb-90f3-4355-856f-b8854879056c",
+      "prompt_tokens": 7833,
+      "completion_tokens": 51,
+      "total_tokens": 7884,
+      "latency_ms": 1394,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "63afb61b-0916-4a68-8c85-0da4612e82f7",
+      "prompt_tokens": 7948,
+      "completion_tokens": 49,
+      "total_tokens": 7997,
+      "latency_ms": 2957,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "1984482e-18a9-4459-b860-c674e2c29194",
+      "prompt_tokens": 9111,
+      "completion_tokens": 50,
+      "total_tokens": 9161,
+      "latency_ms": 1463,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "bea686e7-b315-4fc1-94f4-a7326995aaaf",
+      "prompt_tokens": 5415,
+      "completion_tokens": 830,
+      "total_tokens": 6245,
+      "latency_ms": 4574,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "screenshots": []
+}

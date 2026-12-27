@@ -26,6 +26,11 @@ from .registry import ToolRegistry, build_default_registry
 from .result_builder import ResultBuilder
 from .schemas import AgentRequest, AgentResponse, ComparisonTable, ErrorDetail
 from ..services.collector_config import build_deployment_collector_factory
+from ..services.web_acquisition import (
+    LiveWebAcquisitionService,
+    detect_public_gaps,
+    web_collection_enabled,
+)
 
 logger = logging.getLogger("g02.agent.service")
 
@@ -40,6 +45,7 @@ class AgentService:
         model_client: ModelClient | None = None,
         config: AgentConfig | None = None,
         collector_factory: Callable[..., Any] | None = None,
+        web_acquisition_factory: Callable[..., Any] | None = None,
     ) -> None:
         self.config = config or AgentConfig.from_env()
         self.registry = registry
@@ -54,6 +60,7 @@ class AgentService:
         )
         self.result_builder = ResultBuilder(self.model_client)
         self.collector_factory = collector_factory
+        self.web_acquisition_factory = web_acquisition_factory
         self._last_task_record: dict[str, Any] | None = None
 
     @classmethod
@@ -73,11 +80,22 @@ class AgentService:
             max_calls=cfg.max_tool_calls,
             timeout_seconds=cfg.tool_timeout_seconds,
         )
+        collector_factory = build_deployment_collector_factory()
+        web_factory = None
+        if collector_factory is None and not resolved_mock and web_collection_enabled():
+            def _default_web_factory(*, task_id: str, model_client: Any, deadline_monotonic: float) -> LiveWebAcquisitionService:
+                return LiveWebAcquisitionService(
+                    model_client=model_client,
+                    task_id=task_id,
+                    deadline_monotonic=deadline_monotonic,
+                )
+            web_factory = _default_web_factory
         return cls(
             registry=registry,
             model_client=model_client,
             config=cfg,
-            collector_factory=build_deployment_collector_factory(),
+            collector_factory=collector_factory,
+            web_acquisition_factory=web_factory,
         )
 
     @property
@@ -173,14 +191,15 @@ class AgentService:
                 plan_context=plan_context,
                 deadline_monotonic=deadline,
                 verified_history=verified_history,
-                material_collection_enabled=self.collector_factory is not None,
+                material_collection_enabled=(
+                    self.collector_factory is not None
+                    or self.web_acquisition_factory is not None
+                ),
             )
 
-            if exec_state.material_requests:
-                if (
-                    self.collector_factory is not None
-                    and exec_state.budget_registry is not None
-                ):
+            # Stage 2.5: Controlled material acquisition & post-publish fresh DB re-query
+            if self.collector_factory is not None:
+                if exec_state.material_requests and exec_state.budget_registry is not None:
                     try:
                         collector = self.collector_factory(
                             task_id=task_id,
@@ -206,12 +225,49 @@ class AgentService:
                             "candidate_count": 0,
                         }
                     exec_state.tool_logs = exec_state.budget_registry.logs
-                else:
-                    exec_state.material_collection_status = {
-                        "state": "collector_unavailable",
-                        "executed": False,
-                        "candidate_count": 0,
-                    }
+            elif self.web_acquisition_factory is not None:
+                public_gaps = detect_public_gaps(
+                    query=req.query,
+                    plan_context=plan_context,
+                    state=exec_state,
+                )
+                if public_gaps and (deadline - time.monotonic()) > 15.0:
+                    try:
+                        web_acq = self.web_acquisition_factory(
+                            task_id=task_id,
+                            model_client=self.model_client,
+                            deadline_monotonic=deadline,
+                        )
+                        acq_result = web_acq.acquire_gaps(public_gaps)
+                        published_ids = list(acq_result.get("published_entity_ids") or [])
+                        if published_ids:
+                            requery_info = self.executor.requery_after_publish(
+                                query=req.query,
+                                plan_context=plan_context,
+                                state=exec_state,
+                                published_entity_ids=published_ids,
+                                deadline_monotonic=deadline,
+                            )
+                            acq_result["requery"] = requery_info
+                            acq_result["state"] = "auto_published_and_requeried"
+                        exec_state.material_collection_status = acq_result
+                    except Exception as exc:
+                        logger.warning(
+                            "Task %s live web acquisition failed: %s",
+                            task_id,
+                            type(exc).__name__,
+                        )
+                        exec_state.material_collection_status = {
+                            "state": "web_acquisition_failed",
+                            "executed": False,
+                            "error": type(exc).__name__,
+                        }
+            elif exec_state.material_requests:
+                exec_state.material_collection_status = {
+                    "state": "collector_unavailable",
+                    "executed": False,
+                    "candidate_count": 0,
+                }
 
             # Stage 3: Evidence-grounded structured synthesis
             remaining = deadline - time.monotonic()
@@ -324,6 +380,11 @@ class AgentService:
             protocol_error_count=(
                 exec_state.protocol_errors if exec_state is not None else 0
             ),
+            material_collection_status=(
+                exec_state.material_collection_status
+                if exec_state is not None
+                else None
+            ),
         )
         return response
 
@@ -373,6 +434,7 @@ class AgentService:
         method_events: list[dict[str, Any]] | None = None,
         protocol_events: list[dict[str, Any]] | None = None,
         protocol_error_count: int = 0,
+        material_collection_status: dict[str, Any] | None = None,
     ) -> None:
         duration_ms = int((time.monotonic() - start_mono) * 1000)
         record = {
@@ -405,6 +467,12 @@ class AgentService:
             "protocol_error_count": protocol_error_count,
             "protocol_events": list(protocol_events or []),
             "method_events": list(method_events or []),
+            "llm_calls": list(getattr(self.model_client, "call_records", []) or []),
+            "web_acquisition": (
+                dict(material_collection_status)
+                if isinstance(material_collection_status, dict)
+                else None
+            ),
             "plan": [p.model_dump(mode="json") for p in response.plan],
             "tool_calls": tool_logs,
             "citation_ids": [c.evidence_id for c in response.citations],

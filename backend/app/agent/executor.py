@@ -10,11 +10,10 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from .action_boundary import ActionBoundary
 from .config import ALLOWED_TOOL_NAMES, AgentConfig
 from .decision_protocol import (
     INTERNAL_ACTION_FIELDS,
-    MAX_PROTOCOL_CORRECTIONS,
-    validate_tool_decision,
 )
 from .model_client import ModelClient
 from .planner import ResearchPlanContext
@@ -571,6 +570,7 @@ class ResearchExecutor:
         self.model_client = model_client
         self.config = config
         self.method_library = method_library
+        self.action_boundary = ActionBoundary(max_tool_calls=self.config.max_tool_calls)
 
     def execute(
         self,
@@ -1013,92 +1013,21 @@ class ResearchExecutor:
                 timeout_seconds=min(float(self.config.llm_timeout_seconds), remaining_time),
             )
 
-            raw_action = decision.get("action")
-            requested_action = (
-                raw_action.strip().lower()
-                if isinstance(raw_action, str) and raw_action.strip()
-                else None
-            )
-            validated_decision, issue = validate_tool_decision(
+            verdict = self.action_boundary.evaluate_decision(
                 decision,
-                allowed_tool_names=scoped_registry.list_tools(),
+                scoped_registry=scoped_registry,
                 available_internal_actions=available_internal_actions,
+                state=state,
+                method_candidates=method_candidates,
             )
-            if issue is not None:
-                if requested_action == "read_method":
-                    state.add_method_event(
-                        "attempted",
-                        prompt_seq=state.method_prompt_seq,
-                        method_id=(
-                            decision.get("id")
-                            if isinstance(decision.get("id"), str)
-                            else None
-                        ),
-                        source="model_decision",
-                    )
-                    state.add_method_event(
-                        "rejected",
-                        prompt_seq=state.method_prompt_seq,
-                        validation_stage="decision_validation",
-                        error_code=issue.code,
-                    )
-                state.protocol_errors += 1
-                correction_allowed = (
-                    state.protocol_errors <= MAX_PROTOCOL_CORRECTIONS
-                )
-                protocol_event = {
-                    "seq": len(state.protocol_events) + 1,
-                    "turn": state.protocol_errors,
-                    "received_action": requested_action,
-                    "issue_code": issue.code,
-                    "issue_message": issue.message,
-                    "dispatched": False,
-                    "correction_allowed": correction_allowed,
-                }
-                state.protocol_events.append(protocol_event)
-                logger.info("protocol_event=%s", protocol_event)
-                if not correction_allowed:
-                    state.add_warning(
-                        "工具调用格式连续异常，已停止工具调度；"
-                        "当前结果仅基于此前已取得并核实的资料。"
-                    )
-                elif issue.code == "TOOL_NOT_ALLOWED":
-                    blocked_name = str(decision.get("tool_name") or "").strip()
-                    state.add_warning(
-                        "已拦截未在白名单中的工具调用请求"
-                        + (f"：{blocked_name}" if blocked_name else "。")
-                    )
-                state.observations.append(
-                    {
-                        "host_action": "decision_rejected",
-                        "ok": False,
-                        "code": issue.code,
-                        "message": issue.message,
-                        "retryable": correction_allowed,
-                        "remaining_tool_budget": scoped_registry.remaining_budget,
-                    }
-                )
-                if not correction_allowed:
-                    state.protocol_stopped = True
+            if not verdict.accepted:
+                if verdict.stop_loop:
                     break
                 continue
 
-            assert validated_decision is not None
-            decision = validated_decision
+            assert verdict.decision is not None
+            decision = verdict.decision
             action = str(decision["action"])
-            if action == "read_method":
-                state.add_method_event(
-                    "attempted",
-                    prompt_seq=state.method_prompt_seq,
-                    method_id=str(decision["id"]),
-                    source="model_decision",
-                )
-            elif method_candidates:
-                state.add_method_event(
-                    "skipped",
-                    prompt_seq=state.method_prompt_seq,
-                    decision_action=action,
-                )
 
             if action == "read_method":
                 self._invoke_method_read(
@@ -1106,12 +1035,11 @@ class ResearchExecutor:
                     state=state,
                     decision=decision,
                 )
-                if scoped_registry.remaining_budget == 0:
-                    state.budget_exhausted = True
-                    state.add_warning(
-                        f"已达到单任务最大调用次数上限（{self.config.max_tool_calls} 次，"
-                        "方法与专业工具共享预算），停止继续调用。"
-                    )
+                if self.action_boundary.check_budget_exhausted(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    context_label="方法与专业工具",
+                ):
                     break
                 continue
 
@@ -1121,12 +1049,11 @@ class ResearchExecutor:
                     state=state,
                     decision=decision,
                 )
-                if scoped_registry.remaining_budget == 0:
-                    state.budget_exhausted = True
-                    state.add_warning(
-                        f"已达到单任务最大调用次数上限（{self.config.max_tool_calls} 次，"
-                        "计算、方法与专业工具共享预算），停止继续调用。"
-                    )
+                if self.action_boundary.check_budget_exhausted(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    context_label="计算、方法与专业工具",
+                ):
                     break
                 continue
 
@@ -1137,12 +1064,11 @@ class ResearchExecutor:
                     decision=decision,
                     collection_enabled=material_collection_enabled,
                 )
-                if scoped_registry.remaining_budget == 0:
-                    state.budget_exhausted = True
-                    state.add_warning(
-                        f"已达到单任务最大调用次数上限（{self.config.max_tool_calls} 次，"
-                        "补证请求与专业工具共享预算），停止继续调用。"
-                    )
+                if self.action_boundary.check_budget_exhausted(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    context_label="补证请求与专业工具",
+                ):
                     break
                 continue
 
@@ -1626,6 +1552,164 @@ class ResearchExecutor:
         state.tool_logs = scoped_registry.logs
         state.budget_registry = scoped_registry
         return state
+
+    def requery_after_publish(
+        self,
+        *,
+        query: str,
+        plan_context: ResearchPlanContext,
+        state: ExecutionState,
+        published_entity_ids: list[str],
+        deadline_monotonic: float,
+    ) -> dict[str, Any]:
+        """Re-read freshly auto-published knowledge through the normal read-only tools.
+
+        Opens a fresh read-only scoped registry pass so all entities, comparison
+        cells, and citations come strictly from the committed SQLite snapshots
+        (never from in-memory collector text).
+        """
+        fresh_registry = self.registry.scoped(
+            max_calls=self.config.max_tool_calls,
+            timeout_seconds=self.config.tool_timeout_seconds,
+        )
+        # Keep prior steps for audit, start fresh step IDs for post-publish re-query
+        step_index = len(state.execution_steps)
+
+        # Remove stale "missing/not found" warnings & missing_information for entities now published
+        published_set = set(published_entity_ids)
+        # Preserve already-loaded relevant entities that match explicit user targets (e.g. T2 comparison partner)
+        existing_relevant_ids = [
+            eid
+            for eid in list(state.target_entity_ids or state.entity_details.keys())
+            if eid in state.entity_details and eid not in published_set
+        ]
+        # If initial search hit unrelated fallback entities (e.g. Cerebras when asking for Gaudi 3),
+        # keep only entities actually named in the query + newly published entities.
+        query_folded = query.casefold()
+        kept_partner_ids: list[str] = []
+        for eid in existing_relevant_ids:
+            ent = state.entity_details.get(eid) or {}
+            labels = [
+                str(ent.get("name") or "").casefold(),
+                *(str(a).casefold() for a in ent.get("aliases") or []),
+            ]
+            # Check if any distinctive token of this entity is in the user query
+            tokens = [
+                tok
+                for lbl in labels
+                for tok in re.findall(r"[a-z0-9]{3,}", lbl)
+                if tok not in {"nvidia", "amd", "intel", "gpu", "sxm", "pcie", "pro", "ai"}
+            ]
+            if any(tok in query_folded for tok in tokens) or eid.casefold() in query_folded:
+                kept_partner_ids.append(eid)
+
+        target_ids = list(dict.fromkeys([*kept_partner_ids, *published_entity_ids]))
+
+        # Clear stale empty/fallback state so fresh DB results take full precedence
+        state.entity_details = {
+            eid: ent for eid, ent in state.entity_details.items() if eid in kept_partner_ids
+        }
+        state.discovered_entities = {
+            eid: ent for eid, ent in state.discovered_entities.items() if eid in kept_partner_ids
+        }
+        state.comparison_table = ComparisonTable()
+        state.missing_information = []
+        state.warnings = [
+            w for w in state.warnings
+            if not any(
+                stale in w
+                for stale in (
+                    "未命中任何已发布实体",
+                    "未找到",
+                    "工具预算",
+                    "调用次数上限",
+                    "原始需求关键词未直接命中",
+                    "已表达补证需求",
+                )
+            )
+        ]
+
+        requeried_entity_ids: list[str] = []
+        requeried_evidence_ids: list[str] = []
+
+        # 1. Re-fetch each published entity (and kept comparison partner) via read-only get_entity
+        for eid in target_ids:
+            if fresh_registry.remaining_budget <= 1 or (deadline_monotonic - time.monotonic()) <= 3.0:
+                break
+            step_index += 1
+            res = self._invoke_and_record(
+                scoped_registry=fresh_registry,
+                state=state,
+                step_id=f"exec-requery-{step_index}",
+                tool_name="get_entity",
+                arguments={"entity_id": eid},
+                input_summary=f"联网核验入库后重新从已发布库读取实体 {eid}",
+            )
+            if res.ok:
+                requeried_entity_ids.append(eid)
+
+        # 2. If >=2 target entities exist, run compare_entities via normal read-only tool
+        if (
+            len(requeried_entity_ids) >= 2
+            and fresh_registry.remaining_budget >= 2
+            and (deadline_monotonic - time.monotonic()) > 3.0
+        ):
+            dims = list(plan_context.dimensions or [])
+            if not dims:
+                dims = ["memory_capacity_gb", "memory_bandwidth_tb_s", "power_consumption_w", "interconnect"]
+            step_index += 1
+            self._invoke_and_record(
+                scoped_registry=fresh_registry,
+                state=state,
+                step_id=f"exec-requery-{step_index}",
+                tool_name="compare_entities",
+                arguments={"entity_ids": requeried_entity_ids[:8], "dimensions": dims},
+                input_summary="基于补证入库后的最新已发布快照执行结构化比较",
+            )
+
+        # 3. Resolve all target evidence IDs via read-only get_evidence from the fresh DB
+        target_ev_ids = sorted(
+            {
+                ev_id
+                for eid in requeried_entity_ids
+                for ev_id in state.entity_evidence_ids.get(eid, set())
+            }
+        )
+        # Drop citations that belong only to unrelated entities from the pre-acquisition miss
+        state.resolved_citations = {
+            ev_id: cit
+            for ev_id, cit in state.resolved_citations.items()
+            if ev_id in target_ev_ids
+        }
+        pending_eids = [ev_id for ev_id in target_ev_ids if ev_id not in state.resolved_citations]
+        while (
+            pending_eids
+            and fresh_registry.remaining_budget > 0
+            and (deadline_monotonic - time.monotonic()) > 2.0
+        ):
+            batch = pending_eids[:20]
+            pending_eids = pending_eids[20:]
+            step_index += 1
+            res = self._invoke_and_record(
+                scoped_registry=fresh_registry,
+                state=state,
+                step_id=f"exec-requery-{step_index}",
+                tool_name="get_evidence",
+                arguments={"evidence_ids": batch},
+                input_summary=f"从已发布库核实补证入库的 {len(batch)} 条证据原文与定位",
+            )
+            if res.ok:
+                requeried_evidence_ids.extend(res.evidence_ids)
+
+        state.target_entity_ids = set(requeried_entity_ids)
+        self._detect_conflicts(state)
+        self._finalize_plan_steps(state)
+        state.tool_logs.extend(fresh_registry.logs)
+        return {
+            "requeried_entity_ids": requeried_entity_ids,
+            "requeried_evidence_ids": sorted(set(requeried_evidence_ids or list(state.resolved_citations.keys()))),
+            "tool_calls_used": fresh_registry.call_count,
+        }
 
     @staticmethod
     def _should_backfill_search(

@@ -1,0 +1,70 @@
+{
+  "run_id": "V0-019-PRECHANGE-2026-12-27T15-36-47-190Z",
+  "git_commit": "23be7c6b2cd42c069ad5791487c672ce09955c1e",
+  "database": "data/release.db",
+  "query": "Intel Gaudi 3 的显存容量、显存带宽和功耗是多少？请给出官方依据。",
+  "db_before": {
+    "gaudi3_entity_count": 0
+  },
+  "http_status": 200,
+  "elapsed_ms": 10997,
+  "task_id": "task-5262febb94f5",
+  "status": "completed",
+  "summary": "当前已发布知识库中未找到 Intel Gaudi 3 的可靠来源，因此无法给出其显存容量、显存带宽和功耗的官方数值。本轮检索命中的实体为 Cerebras WSE-3，以及 NVIDIA H200、AMD MI300X 等其他产品；这些材料均不能作为 Intel Gaudi 3 的规格依据。建议补充 Intel 官方产品规格页或数据表后再核实。",
+  "citations_count": 3,
+  "missing_information": [
+    {
+      "entity_id": null,
+      "field": "Intel Gaudi 3 显存容量",
+      "reason": "当前已发布知识库中未找到 Intel Gaudi 3 的官方规格来源，无法核实单卡显存容量。"
+    },
+    {
+      "entity_id": null,
+      "field": "Intel Gaudi 3 显存带宽",
+      "reason": "当前已发布知识库中未找到 Intel Gaudi 3 的官方规格来源，无法核实显存带宽。"
+    },
+    {
+      "entity_id": null,
+      "field": "Intel Gaudi 3 功耗",
+      "reason": "当前已发布知识库中未找到 Intel Gaudi 3 的官方规格来源，无法核实功耗及其统计口径。"
+    }
+  ],
+  "warnings": [
+    "首轮无历史约束修改；需保留“官方依据”要求，优先引用 Intel 官方规格或产品资料。",
+    "本轮检索命中的 Cerebras WSE-3、NVIDIA H200、AMD MI300X 等证据均不属于 Intel Gaudi 3，不能作为其规格依据。",
+    "功耗指标需区分 TDP、典型板卡功耗或其他口径；在取得 Intel 官方资料前，不应将不同厂商的功耗定义直接比较。"
+  ],
+  "tools_called": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "search_knowledge",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "get_entity",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-4",
+      "tool_name": "search_knowledge",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-5",
+      "tool_name": "get_evidence",
+      "status": "succeeded"
+    },
+    {
+      "step_id": "exec-6",
+      "tool_name": "get_evidence",
+      "status": "succeeded"
+    }
+  ],
+  "screenshot": "evidence/019/v0_prechange_browser.png"
+}

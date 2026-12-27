@@ -1,0 +1,620 @@
+{
+  "scenario": "T8_unseen_entity_google_tpu_v6e",
+  "run_id": "T8_unseen_entity_google_tpu_v6e-2026-12-27T16-02-49-118Z",
+  "query": "Google TPU v6e 单芯片的 HBM 显存容量、HBM 带宽和峰值算力是多少？请给出官方依据。",
+  "db_before": {
+    "totals": {
+      "published": 61
+    },
+    "matched": []
+  },
+  "db_after": {
+    "totals": {
+      "published": 62
+    },
+    "matched": [
+      {
+        "entity_id": "product-google-tpu-v6e",
+        "name": "Google TPU v6e",
+        "status": "published",
+        "version": 1,
+        "attributes": [
+          [
+            "memory_capacity_gb",
+            32,
+            "GB",
+            [
+              "ev-web-memory-capacity-gb-606afbf66879"
+            ]
+          ],
+          [
+            "memory_bandwidth_tb_s",
+            1.638,
+            "TB/s",
+            [
+              "ev-web-memory-bandwidth-tb--2d204d317c1e"
+            ]
+          ],
+          [
+            "compute_precision",
+            918,
+            "TFLOPs",
+            [
+              "ev-web-compute-precision-37baa1d61ca6"
+            ]
+          ],
+          [
+            "interconnect",
+            800,
+            "GBps",
+            [
+              "ev-web-interconnect-efd9d4ff1ea5"
+            ]
+          ],
+          [
+            "architecture",
+            256,
+            "chips",
+            [
+              "ev-web-architecture-c67c36972f6b"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "http_status": 200,
+  "elapsed_ms": 28014,
+  "task_id": "task-33678a6c5a43",
+  "status": "completed",
+  "summary": "根据 Google Cloud 官方文档《TPU v6e》，按单芯片口径：HBM 显存容量为 32 GB，HBM 带宽为 1638 GBps（即 1.638 TB/s，按十进制换算），bf16 峰值算力为 918 TFLOPs。官方文档同时给出 Int8 峰值 1836 TOPs，但该数值来自实体描述而非本轮逐条核实的规格表引用，引用时需注意。上述三项核心指标均有官方原始页面依据，未发现来源冲突。",
+  "sections": [
+    {
+      "title": "来源事实：单芯片官方规格",
+      "content": "Google Cloud 官方文档《TPU v6e》（docs.cloud.google.com/tpu/docs/v6e）的规格表按单芯片口径列出：HBM capacity per chip 为 32 GB；HBM bandwidth per chip 为 1638 GBps；Peak compute per chip (bf16) 为 918 TFLOPs。文档另说明每个 v6e 芯片包含一个 TensorCore，并通过 PCIe Gen5 接口连接主机。上述数值均为官方标称规格，不是实测值。",
+      "citation_ids": [
+        "ev-web-memory-capacity-gb-606afbf66879",
+        "ev-web-memory-bandwidth-tb--2d204d317c1e",
+        "ev-web-compute-precision-37baa1d61ca6",
+        "ev-web-product-google-tpu-v6e-desc-ac5ac5a7"
+      ]
+    },
+    {
+      "title": "基于事实的分析：口径与换算说明",
+      "content": "三项指标均明确标注为 per chip，可直接作为单芯片规格使用。HBM 带宽官方原值为 1638 GBps，按十进制 1 TB/s = 1000 GB/s 换算为 1.638 TB/s；若采用二进制口径则数值不同，引用时应保留官方原值 1638 GBps。峰值算力 918 TFLOPs 对应 bf16 精度，不同精度下的峰值不同，不能跨精度直接比较。官方文档还列出每芯片双向芯片间互连（ICI）带宽 800 GBps 和 TPU Pod 规模 256 芯片，这两项属于互连与集群口径，不是单芯片 HBM 或算力指标，不应混用。",
+      "citation_ids": [
+        "ev-web-memory-bandwidth-tb--2d204d317c1e",
+        "ev-web-compute-precision-37baa1d61ca6",
+        "ev-web-interconnect-efd9d4ff1ea5",
+        "ev-web-architecture-c67c36972f6b"
+      ]
+    },
+    {
+      "title": "信息缺口与口径限制",
+      "content": "用户询问的三项指标均已在官方文档中找到可靠来源，无核心缺口。需注意：实体描述中提到的 Int8 峰值 1836 TOPs 未在本轮逐条核实的规格表引用中单独出现，若需引用该数值，建议以官方页面原文再次确认。此外，官方规格为标称峰值，实际可用容量、带宽和算力会受系统配置、软件栈和负载影响，本轮未获取实测数据。",
+      "citation_ids": [
+        "ev-web-compute-precision-37baa1d61ca6"
+      ]
+    }
+  ],
+  "comparison": {
+    "columns": [],
+    "rows": []
+  },
+  "citations": [
+    {
+      "evidence_id": "ev-web-architecture-c67c36972f6b",
+      "source_id": "source-web-05046fd7f04afcda-ac5ac5a77f57",
+      "source_title": "TPU v6e | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+      "locator": "table:1:r10:c2 (Specification | Values)",
+      "quote": "col=Values | row=TPU Pod size | 256 chips",
+      "source_version": "Fri, 18 Dec 2026 15:19:26 GMT",
+      "captured_at": "2026-12-27T16:02:39.721787Z"
+    },
+    {
+      "evidence_id": "ev-web-compute-precision-37baa1d61ca6",
+      "source_id": "source-web-05046fd7f04afcda-ac5ac5a77f57",
+      "source_title": "TPU v6e | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+      "locator": "table:1:r2:c2 (Specification | Values)",
+      "quote": "col=Values | row=Peak compute per chip (bf16) | 918 TFLOPs",
+      "source_version": "Fri, 18 Dec 2026 15:19:26 GMT",
+      "captured_at": "2026-12-27T16:02:39.721787Z"
+    },
+    {
+      "evidence_id": "ev-web-interconnect-efd9d4ff1ea5",
+      "source_id": "source-web-05046fd7f04afcda-ac5ac5a77f57",
+      "source_title": "TPU v6e | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+      "locator": "table:1:r6:c2 (Specification | Values)",
+      "quote": "col=Values | row=Bidirectional inter-chip interconnect (ICI) bandwidth (per chip) | 800 GBps",
+      "source_version": "Fri, 18 Dec 2026 15:19:26 GMT",
+      "captured_at": "2026-12-27T16:02:39.721787Z"
+    },
+    {
+      "evidence_id": "ev-web-memory-bandwidth-tb--2d204d317c1e",
+      "source_id": "source-web-05046fd7f04afcda-ac5ac5a77f57",
+      "source_title": "TPU v6e | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+      "locator": "table:1:r5:c2 (Specification | Values)",
+      "quote": "col=Values | row=HBM bandwidth per chip | 1638 GBps",
+      "source_version": "Fri, 18 Dec 2026 15:19:26 GMT",
+      "captured_at": "2026-12-27T16:02:39.721787Z"
+    },
+    {
+      "evidence_id": "ev-web-memory-capacity-gb-606afbf66879",
+      "source_id": "source-web-05046fd7f04afcda-ac5ac5a77f57",
+      "source_title": "TPU v6e | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+      "locator": "table:1:r4:c2 (Specification | Values)",
+      "quote": "col=Values | row=HBM capacity per chip | 32 GB",
+      "source_version": "Fri, 18 Dec 2026 15:19:26 GMT",
+      "captured_at": "2026-12-27T16:02:39.721787Z"
+    },
+    {
+      "evidence_id": "ev-web-product-google-tpu-v6e-desc-ac5ac5a7",
+      "source_id": "source-web-05046fd7f04afcda-ac5ac5a77f57",
+      "source_title": "TPU v6e | Google Cloud Documentation",
+      "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+      "locator": "section:system-architecture#p5",
+      "quote": "Each v6e chip contains one TensorCore and connects to the host through a PCIe Gen5 interface.",
+      "source_version": "Fri, 18 Dec 2026 15:19:26 GMT",
+      "captured_at": "2026-12-27T16:02:39.721787Z"
+    }
+  ],
+  "missing_information": [],
+  "warnings": [
+    "首轮提问，无历史约束修改；需注意区分单芯片与整机/整 Pod 口径，避免把整机规格当作单芯片规格",
+    "检索次数已达到 1 次初始检索加 2 次补充检索的上限，停止重复检索并将预算留给实体读取、比较和证据核实。",
+    "HBM 带宽官方原值为 1638 GBps，换算为 1.638 TB/s 采用十进制口径（1 TB/s = 1000 GB/s），引用时建议保留原值。",
+    "918 TFLOPs 为 bf16 精度下的单芯片峰值算力，不同精度峰值不同，不可跨精度直接比较。",
+    "官方规格为标称值，非实测值；实际表现受系统配置与负载影响。",
+    "实体描述中的 Int8 峰值 1836 TOPs 未在本轮逐条核实的规格表引用中单独出现，引用前建议核对官方原文。"
+  ],
+  "steps": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-aws-inferentia",
+        "evidence-product-cerebras-wse3",
+        "evidence-product-nvidia-grace-hopper",
+        "evidence-product-aws-trainium",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software"
+      ]
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-amd-instinct-mi325x",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-amd-radeon-pro-w7900",
+        "evidence-product-aws-ec2-trn2",
+        "evidence-product-aws-inferentia",
+        "evidence-product-aws-trainium",
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-product-cerebras-wse3",
+        "evidence-product-groq-ai-platform"
+      ]
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b"
+      ]
+    },
+    {
+      "step_id": "exec-4",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b"
+      ]
+    },
+    {
+      "step_id": "exec-5",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b"
+      ]
+    },
+    {
+      "step_id": "exec-6",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b"
+      ]
+    },
+    {
+      "step_id": "exec-7",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-amd-instinct-mi325x",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-amd-radeon-pro-w7900",
+        "evidence-product-aws-ec2-trn2",
+        "evidence-product-aws-inferentia",
+        "evidence-product-aws-trainium",
+        "evidence-product-azure-nd-h100-v5"
+      ]
+    },
+    {
+      "step_id": "exec-8",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-cerebras-wse3",
+        "evidence-product-groq-ai-platform",
+        "evidence-product-nvidia-grace-hopper"
+      ]
+    },
+    {
+      "step_id": "exec-requery-9",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-c67c36972f6b",
+        "ev-web-compute-precision-37baa1d61ca6",
+        "ev-web-interconnect-efd9d4ff1ea5",
+        "ev-web-memory-bandwidth-tb--2d204d317c1e",
+        "ev-web-memory-capacity-gb-606afbf66879",
+        "ev-web-product-google-tpu-v6e-desc-ac5ac5a7"
+      ]
+    },
+    {
+      "step_id": "exec-requery-10",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-c67c36972f6b",
+        "ev-web-compute-precision-37baa1d61ca6",
+        "ev-web-interconnect-efd9d4ff1ea5",
+        "ev-web-memory-bandwidth-tb--2d204d317c1e",
+        "ev-web-memory-capacity-gb-606afbf66879",
+        "ev-web-product-google-tpu-v6e-desc-ac5ac5a7"
+      ]
+    }
+  ],
+  "browser_citation_buttons": 15,
+  "browser_evidence_drawer_title": "来源证据",
+  "evidence_detail_api": {
+    "url": "http://127.0.0.1:5173/api/v1/evidence/ev-web-memory-capacity-gb-606afbf66879",
+    "status": 200,
+    "ok": true,
+    "source_url": "https://docs.cloud.google.com/tpu/docs/v6e",
+    "locator": "table:1:r4:c2 (Specification | Values)"
+  },
+  "web_acquisition": {
+    "state": "auto_published_and_requeried",
+    "executed": true,
+    "gap_count": 1,
+    "published_entity_ids": [
+      "product-google-tpu-v6e"
+    ],
+    "published_evidence_ids": [
+      "ev-web-product-google-tpu-v6e-desc-ac5ac5a7",
+      "ev-web-memory-capacity-gb-606afbf66879",
+      "ev-web-memory-bandwidth-tb--2d204d317c1e",
+      "ev-web-compute-precision-37baa1d61ca6",
+      "ev-web-interconnect-efd9d4ff1ea5",
+      "ev-web-architecture-c67c36972f6b"
+    ],
+    "pending_candidate_ids": [],
+    "gaps": [
+      {
+        "target": "Google TPU v6e",
+        "trigger": "host_missing_entity_guard",
+        "missing_fields": [
+          "memory_capacity_gb",
+          "memory_bandwidth_tb_s",
+          "compute_precision"
+        ],
+        "freshness": false,
+        "queries": [
+          "Google TPU v6e official specifications HBM memory GB memory bandwidth TB/s GB/s",
+          "Google TPU v6e datasheet product brief"
+        ],
+        "candidates_discovered": [
+          {
+            "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+            "title": "TPU v6e",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://docs.cloud.google.com/tpu/docs/v6e-training",
+            "title": "Train a model using v6e",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+            "title": "TPU architecture",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://cloud.google.com/blog/products/compute/announcing-cloud-tpu-v5e-and-a3-gpus-in-ga",
+            "title": "Official ref from Wikipedia:Tensor Processing Unit",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://cloud.google.com/tpu",
+            "title": "Official ref from Wikipedia:Tensor Processing Unit",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://cloud.google.com/tpu/docs/faq",
+            "title": "Official ref from Wikipedia:Tensor Processing Unit",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+            "title": "Official ref from Wikipedia:Tensor Processing Unit",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://cloud.google.com/tpu/docs/tpus",
+            "title": "Official ref from Wikipedia:Tensor Processing Unit",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          }
+        ],
+        "fetch_attempts": [
+          {
+            "url": "https://docs.cloud.google.com/tpu/docs/v6e",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary",
+            "ok": true,
+            "final_url": "https://docs.cloud.google.com/tpu/docs/v6e",
+            "status_code": 200,
+            "content_type": "text/html; charset=utf-8",
+            "title": "TPU v6e | Google Cloud Documentation",
+            "block_count": 133,
+            "fetch_method": "httpx",
+            "prompt_injection_detected": false,
+            "verified": true,
+            "auto_publish_eligible": true,
+            "verified_fact_count": 5,
+            "rejected_fact_count": 0,
+            "persist_status": "auto_published",
+            "entity_id": "product-google-tpu-v6e",
+            "published_evidence_ids": [
+              "ev-web-product-google-tpu-v6e-desc-ac5ac5a7",
+              "ev-web-memory-capacity-gb-606afbf66879",
+              "ev-web-memory-bandwidth-tb--2d204d317c1e",
+              "ev-web-compute-precision-37baa1d61ca6",
+              "ev-web-interconnect-efd9d4ff1ea5",
+              "ev-web-architecture-c67c36972f6b"
+            ]
+          }
+        ],
+        "status": "auto_published",
+        "entity_id": "product-google-tpu-v6e",
+        "entity_name": "Google TPU v6e",
+        "entity_type": "product",
+        "version": 1,
+        "source_id": "source-web-05046fd7f04afcda-ac5ac5a77f57",
+        "source_url": "https://docs.cloud.google.com/tpu/docs/v6e",
+        "source_title": "TPU v6e | Google Cloud Documentation",
+        "document_id": "doc-web-05046fd7f04afcda-ac5ac5a77f57",
+        "published_attributes": [
+          "memory_capacity_gb",
+          "memory_bandwidth_tb_s",
+          "compute_precision",
+          "interconnect",
+          "architecture"
+        ],
+        "published_evidence_ids": [
+          "ev-web-product-google-tpu-v6e-desc-ac5ac5a7",
+          "ev-web-memory-capacity-gb-606afbf66879",
+          "ev-web-memory-bandwidth-tb--2d204d317c1e",
+          "ev-web-compute-precision-37baa1d61ca6",
+          "ev-web-interconnect-efd9d4ff1ea5",
+          "ev-web-architecture-c67c36972f6b"
+        ],
+        "pending_candidate_ids": [],
+        "conflict_count": 0,
+        "skipped_rejected_count": 0,
+        "source_reused": false,
+        "policy_version": "auto_verify_v1",
+        "verifier_actor": "system:auto_verifier"
+      }
+    ],
+    "requery": {
+      "requeried_entity_ids": [
+        "product-google-tpu-v6e"
+      ],
+      "requeried_evidence_ids": [
+        "ev-web-architecture-c67c36972f6b",
+        "ev-web-compute-precision-37baa1d61ca6",
+        "ev-web-interconnect-efd9d4ff1ea5",
+        "ev-web-memory-bandwidth-tb--2d204d317c1e",
+        "ev-web-memory-capacity-gb-606afbf66879",
+        "ev-web-product-google-tpu-v6e-desc-ac5ac5a7"
+      ],
+      "tool_calls_used": 2
+    }
+  },
+  "llm_calls": [
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "5f363056-c26c-4279-9262-e76d65a0f8cd",
+      "prompt_tokens": 1319,
+      "completion_tokens": 423,
+      "total_tokens": 1742,
+      "latency_ms": 2003,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "5195999c-3eac-4b8d-b521-f73ece7b9495",
+      "prompt_tokens": 4752,
+      "completion_tokens": 79,
+      "total_tokens": 4831,
+      "latency_ms": 591,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "376c25aa-6488-4481-adac-25c0c3472c14",
+      "prompt_tokens": 7056,
+      "completion_tokens": 71,
+      "total_tokens": 7127,
+      "latency_ms": 935,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "52a1b69e-2080-4cb6-bb14-a44288fa99f2",
+      "prompt_tokens": 8957,
+      "completion_tokens": 81,
+      "total_tokens": 9038,
+      "latency_ms": 1005,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "f392885b-ad5e-47a0-9db4-fba4cb28b7ef",
+      "prompt_tokens": 9075,
+      "completion_tokens": 143,
+      "total_tokens": 9218,
+      "latency_ms": 1151,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "3ac9632c-dd4e-4ebf-8eca-6855052222b2",
+      "prompt_tokens": 11111,
+      "completion_tokens": 82,
+      "total_tokens": 11193,
+      "latency_ms": 768,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "22ef1d0b-0a13-4276-b717-a8acff49aaa8",
+      "prompt_tokens": 11349,
+      "completion_tokens": 149,
+      "total_tokens": 11498,
+      "latency_ms": 1044,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "87af5c45-416f-41d3-b71d-3f7a3ce327b3",
+      "prompt_tokens": 3878,
+      "completion_tokens": 1561,
+      "total_tokens": 5439,
+      "latency_ms": 3786,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "3d272f72-92f7-4f15-80f1-c077f4b9ae2b",
+      "prompt_tokens": 8237,
+      "completion_tokens": 913,
+      "total_tokens": 9150,
+      "latency_ms": 3458,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "screenshots": [
+    "evidence/019/t8_tpu_v6e_report.png",
+    "evidence/019/t8_tpu_v6e_citation.png"
+  ]
+}

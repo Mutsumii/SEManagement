@@ -1,0 +1,2812 @@
+{
+  "batch": "product_24_v1",
+  "planned": 24,
+  "executed": 24,
+  "live_llm_runs": 23,
+  "zero_call_shortcuts": 1,
+  "pass_count": 5,
+  "structural_pass_count": 16,
+  "fail_count": 3,
+  "blocked_count": 0,
+  "total_llm_calls": 134,
+  "total_tokens": 926728,
+  "tasks": [
+    {
+      "run_id": "V1-24-A-01",
+      "timestamp": "2026-12-27T16:09:27.355650Z",
+      "batch": "product_24_v1",
+      "case_id": "A-01",
+      "task_id": "task-9e30dd4133f8",
+      "status": "PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
+      ],
+      "llm_calls": 6,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 37092,
+      "completion_tokens": 1722,
+      "elapsed_ms": 8147,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_evidence",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h100-memory-capacity",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-interconnect",
+        "evidence-h100-power"
+      ],
+      "warnings": [
+        "本轮为首次提问，无历史约束修改；保留大模型推理部署场景作为背景，但核心任务是核实 H100 SXM 的四项已发布规格。",
+        "NVLink 900GB/s 为 GPU 间互联带宽，PCIe Gen5 128GB/s 为 I/O 接口带宽，二者口径不同，不可直接相加或等同比较。",
+        "700W 为最大热设计功耗（TDP）上限且可配置，并非固定运行功耗；实际功耗随负载与配置变化。",
+        "以上数值为 NVIDIA 官方规格页 H100 SXM 列的单卡规格，不代表整机或集群级性能。"
+      ],
+      "summary": "根据 NVIDIA 官方 H100 产品规格页（2026-11-21 抓取），NVIDIA H100 SXM 的已发布规格为：显存容量 80GB，显存带宽 3.35TB/s，互联技术包括 NVIDIA NVLink 900GB/s 与 PCIe Gen5 128GB/s，最大热设计功耗（TDP）最高 700W 且可配置。上述四项均有可追溯的官方证据。需注意：NVLink 为 GPU 间互联带宽，PCIe 为 I/O 接口带宽，二者口径不同，不可直接相加或等同比较；700W 是最大可配置 TDP，并非固定运行功耗。"
+    },
+    {
+      "run_id": "V1-24-A-02",
+      "timestamp": "2026-12-27T16:09:28.174535Z",
+      "batch": "product_24_v1",
+      "case_id": "A-02",
+      "task_id": "task-ccef2f6e18c5",
+      "status": "PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 36716,
+      "completion_tokens": 1659,
+      "elapsed_ms": 8966,
+      "protocol_errors": 1,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "review",
+            "capacity",
+            "synthesis"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "review",
+            "capacity",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "review",
+            "capacity",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "review",
+            "capacity",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 6,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 7,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "review",
+            "capacity",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 8,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 9,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "review",
+            "capacity",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 10,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-technology-nvlink"
+      ],
+      "warnings": [
+        "本轮为首次提问，无历史约束修改；保留 focus=interconnect、deployment_context=large_model_inference、must_include_evidence=true。",
+        "“unparalleled performance”为厂商宣传性表述，缺少测试条件与对比基准，不能作为量化性能结论。",
+        "现有证据未说明 NVLink 与 PCIe、InfiniBand、RoCE 的关系或优劣，不能据此作互连方案选型。",
+        "本报告不替代用户作出采购、部署或投资决策。"
+      ],
+      "summary": "已发布知识库将 NVLink 归为 NVIDIA GPU 与 GPU 间的高速互连及交换技术。可定位的原文仅说明 NVLink 与 NVLink Switch 组合可提供高性能并用于扩展 AI 性能，未给出带宽、延迟、拓扑规模、支持 GPU 型号或软件栈要求，因此无法据此确认具体适用条件。就大模型推理而言，现有证据只能支持“该技术面向 GPU 间高速互连与 AI 性能扩展”这一层含义，不能推导出何时必须采用、与 PCIe/InfiniBand/RoCE 的优劣或部署门槛。"
+    },
+    {
+      "run_id": "V1-24-A-03",
+      "timestamp": "2026-12-27T16:09:29.145384Z",
+      "batch": "product_24_v1",
+      "case_id": "A-03",
+      "task_id": "task-af617e3e013e",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 31559,
+      "completion_tokens": 1874,
+      "elapsed_ms": 9937,
+      "protocol_errors": 1,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "market",
+            "lineage",
+            "applicability"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "lineage",
+            "applicability"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "lineage",
+            "applicability"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "lineage",
+            "applicability"
+          ]
+        },
+        {
+          "seq": 6,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 7,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "lineage",
+            "applicability"
+          ]
+        },
+        {
+          "seq": 8,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 9,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "lineage",
+            "applicability"
+          ]
+        },
+        {
+          "seq": 10,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-industry-ai-compute-supply-chain",
+        "evidence-industry-data-center-scale",
+        "evidence-industry-llm-adoption"
+      ],
+      "warnings": [
+        "用户要求说明“AI 算力产业”这一对象的覆盖范围，并明确不得补充没有来源的市场规模数据。",
+        "关注维度为软件生态，需在产业覆盖说明中体现软件生态相关环节，但不得据此扩展为无来源的市场规模判断。",
+        "按用户明确要求，本报告未补充任何无来源的市场规模数据；已发布知识库中亦未提供可引用的市场规模数据。",
+        "数据中心数量与能耗、前沿模型产出比例分别属于承载设施与模型产出层面的统计，不能直接等同于算力规模或产业规模。",
+        "实体“AI算力产业”当前属性字段为空，覆盖范围主要依据实体描述与已核实证据，各环节未以结构化属性拆分。"
+      ],
+      "summary": "按已发布知识库中的实体定义，AI算力产业覆盖为AI训练与推理提供专用加速器、服务器、互联和软件基础设施的产业，其供应和交付依赖全球半导体制造与硬件供应链。已核实证据进一步显示：领先AI芯片的制造高度集中于单一晶圆代工厂，数据中心是算力承载环节，产业界是前沿模型产出的主要主体。软件生态在实体定义中被列为覆盖环节，但当前已发布知识库未找到关于软件生态具体构成、分层或竞争格局的可靠来源，因此只能确认其属于覆盖范围，不能展开细节。按用户要求，不补充任何无来源的市场规模数据。"
+    },
+    {
+      "run_id": "V1-24-A-04",
+      "timestamp": "2026-12-27T16:09:32.550539Z",
+      "batch": "product_24_v1",
+      "case_id": "A-04",
+      "task_id": "task-d70fd4dc4fb3",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 6,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 44161,
+      "completion_tokens": 783,
+      "elapsed_ms": 5194,
+      "protocol_errors": 1,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 6,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 7,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 8,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-capacity",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity"
+      ],
+      "warnings": [
+        "用户明确只要求 H200 的显存容量与显存带宽，不扩展到其他维度",
+        "用户明确禁止用 H100 参数替代 H200，需核实 H200 专属规格",
+        "以上数值对应 NVIDIA H200 SXM 形态；其他 H200 形态的规格未在本轮已核实证据中覆盖。"
+      ],
+      "summary": "NVIDIA H200 SXM 的显存容量为 141 GB，显存带宽为 4.8 TB/s。两项数据均来自 NVIDIA 官方 H200 产品页的 H200 SXM 规格栏，未使用 H100 参数替代。"
+    },
+    {
+      "run_id": "V1-24-A-05",
+      "timestamp": "2026-12-27T16:09:36.488443Z",
+      "batch": "product_24_v1",
+      "case_id": "A-05",
+      "task_id": "task-24b6489debf0",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 39883,
+      "completion_tokens": 1651,
+      "elapsed_ms": 8312,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "synthesis",
+            "pivot",
+            "review"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "synthesis",
+            "pivot",
+            "review"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "synthesis",
+            "pivot",
+            "review"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "synthesis",
+            "pivot",
+            "review"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "synthesis",
+            "pivot",
+            "review"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 10,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "synthesis",
+            "pivot",
+            "review"
+          ]
+        },
+        {
+          "seq": 11,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-technology-cuda-description",
+        "evidence-technology-tensorrt-llm",
+        "evidence-technology-pytorch-description"
+      ],
+      "warnings": [
+        "software_ecosystem 的缺失表示已发布知识库未覆盖该结构化属性，不表示相关技术没有软件生态。",
+        "PyTorch 复用 torch.cuda 接口只能作为 CUDA 接口被其他软件栈复用的局部证据，不能直接等同于 CUDA 的完整 software_ecosystem 属性。"
+      ],
+      "summary": "当前已发布知识库中，CUDA 与 TensorRT-LLM 的 software_ecosystem 属性均未找到可靠来源，结构化比较结果均为 Unknown，不能据此判断二者的软件生态范围、兼容性或优劣。可核实的相关事实是：CUDA 被描述为用于构建、调优和部署加速应用的平台；TensorRT-LLM 提供 Python API 来定义大语言模型并构建在 NVIDIA GPU 上高效执行推理的 TensorRT 引擎。另有 PyTorch 文档显示其 HIP 实现复用 torch.cuda 接口，可作为 CUDA 接口被其他软件栈复用的局部证据，但不足以补全 software_ecosystem 属性。"
+    },
+    {
+      "run_id": "V1-24-A-06",
+      "timestamp": "2026-12-27T16:09:35.535905Z",
+      "batch": "product_24_v1",
+      "case_id": "A-06",
+      "task_id": "task-f6179db7632a",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 6,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 39263,
+      "completion_tokens": 1158,
+      "elapsed_ms": 6387,
+      "protocol_errors": 1,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "goodput"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 6,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 7,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 8,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "search_knowledge",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-industry-ai-compute-supply-chain",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-amd-instinct-mi325x",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-amd-radeon-pro-w7900",
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-product-nvidia-a100",
+        "evidence-product-nvidia-grace-hopper",
+        "evidence-product-nvidia-l40s",
+        "evidence-product-nvidia-rtx-6000-ada",
+        "evidence-technology-hip",
+        "evidence-technology-nccl",
+        "evidence-technology-nvlink",
+        "evidence-technology-rapids-cudf",
+        "evidence-technology-vllm"
+      ],
+      "warnings": [
+        "首轮无历史约束修改；保留用户指定的三项属性及大模型推理部署场景。",
+        "显式型号 G02-UNKNOWN-GPU-ZX9 未命中任何已发布实体，系统不把其他 GPU 的事实绑定到该型号。",
+        "模型未提供可核查的章节或比较单元格引用绑定；系统未按自由文本猜测裁剪，保留本轮全部已核实引用。",
+        "在获得该型号的官方规格或可靠公开资料前，无法确认其显存容量、功耗和互联技术，也不应据此进行大模型推理部署评估。"
+      ],
+      "summary": "当前已发布知识库中未找到型号“G02-UNKNOWN-GPU-ZX9”的可靠来源，无法给出其显存容量、功耗或互联技术。该型号未命中任何已发布实体，知识库中也没有可核实的规格资料；因此不能将其他 GPU 的参数套用到该型号上。"
+    },
+    {
+      "run_id": "V1-24-B-01",
+      "timestamp": "2026-12-27T16:09:40.064705Z",
+      "batch": "product_24_v1",
+      "case_id": "B-01",
+      "task_id": "task-180277a1e912",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 6,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 47032,
+      "completion_tokens": 1642,
+      "elapsed_ms": 7510,
+      "protocol_errors": 1,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 6,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 7,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 8,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h100-memory-capacity",
+        "evidence-h200-memory-capacity",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h100-power",
+        "evidence-h200-power"
+      ],
+      "warnings": [
+        "本轮为首次提问，无历史约束修改；保留用户指定的三项比较维度，不扩展到互联、计算精度或软件生态。",
+        "用户明确要求缺失项不要补 0，比较结果中未核实字段应标注缺失或未知。",
+        "功耗为“最高 700 W（可配置）”的最大热设计功耗（TDP），不等同于实际运行功耗，不能据此判断实际能耗相同。",
+        "比较仅限 NVIDIA 官方规格页的 SXM 形态，不涵盖其他形态或整机配置。",
+        "当前已发布知识库中未找到大模型推理的实测吞吐、延迟或能效数据，无法量化实际推理性能差异。"
+      ],
+      "summary": "按 NVIDIA 官方规格页的 SXM 形态数据，H200 SXM 的显存容量和显存带宽均高于 H100 SXM：显存容量为 141 GB 对 80 GB，显存带宽为 4.8 TB/s 对 3.35 TB/s；两者最大热设计功耗（TDP）均为最高 700 W（可配置）。三项指标均有已核实来源，无需补 0。功耗为可配置的最大 TDP，不等同于实际运行功耗；上述比较仅针对 SXM 形态，不涵盖其他形态或整机配置。"
+    },
+    {
+      "run_id": "V1-24-B-02",
+      "timestamp": "2026-12-27T16:09:43.510645Z",
+      "batch": "product_24_v1",
+      "case_id": "B-02",
+      "task_id": "task-a6ce8def032f",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 3,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 18225,
+      "completion_tokens": 1393,
+      "elapsed_ms": 7974,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "search_knowledge",
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-capacity",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-capacity",
+        "evidence-product-nvidia-dgx-b200"
+      ],
+      "warnings": [
+        "本轮为首次提问，无历史约束修改；保留用户指定的两个比较维度，并保留每个对象各自的缺失项，不跨对象补齐。",
+        "NVIDIA DGX B200 是 AI 服务器系统，而 NVIDIA H100 SXM、NVIDIA H200 SXM 是 GPU 形态，对象层级不同；显存容量和互联技术需在相同口径下比较。",
+        "NVLink 为 GPU 间互联带宽，PCIe 为 I/O 接口带宽，二者口径不同，不应相加或直接等同。"
+      ],
+      "summary": "在已发布知识库中，NVIDIA H100 SXM 的显存容量为 80 GB，NVIDIA H200 SXM 为 141 GB；两者均列出 NVIDIA NVLink 900 GB/s 和 PCIe Gen5 128 GB/s。NVIDIA DGX B200 当前仅核实到其作为一体化 AI 平台的简介，显存容量和互联技术均未找到可靠来源，因此不能与 H100 SXM、H200 SXM 进行这两项数值比较。另需注意，DGX B200 是 AI 服务器系统，而 H100 SXM、H200 SXM 是 GPU 形态，对象层级不同。"
+    },
+    {
+      "run_id": "V1-24-B-03",
+      "timestamp": "2026-12-27T16:09:44.602051Z",
+      "batch": "product_24_v1",
+      "case_id": "B-03",
+      "task_id": "task-f83e2e69513c",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 5,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 26338,
+      "completion_tokens": 1723,
+      "elapsed_ms": 8112,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "frontier",
+            "comparison"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "frontier",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "frontier",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "frontier",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-technology-triton-inference-server",
+        "evidence-technology-vllm"
+      ],
+      "warnings": [
+        "本轮无历史约束修改；保留大模型推理部署场景，并仅比较计算精度支持与软件生态两个维度。",
+        "本轮比较限定在大模型推理部署场景下，仅比较 compute_precision 与 software_ecosystem 两个维度；其他维度（如吞吐、延迟、部署复杂度）不在本次比较范围内。",
+        "现有证据仅覆盖产品名称与定位描述，不包含精度支持矩阵或生态集成细节，任何关于二者精度能力或生态优劣的结论均缺乏已核实来源支撑。"
+      ],
+      "summary": "在已发布知识库中，NVIDIA Triton Inference Server 与 vLLM 均被收录为推理服务相关技术，但两者在 compute_precision（计算精度支持）和 software_ecosystem（软件生态）两个维度上均无已核实属性值，当前无法进行有依据的横向比较。现有证据仅能确认：Triton 的官方文档页面标题为“NVIDIA Triton Inference Server”；vLLM 的官方文档将其描述为“面向 LLM 的高吞吐、显存高效推理与服务引擎”。这两条证据均未涉及具体支持的计算精度类型（如 FP16、BF16、FP8、INT8 等），也未说明其软件生态构成（如支持的框架、硬件后端、集成工具或社区生态）。因此，若需在大模型推理部署场景下比较二者，当前知"
+    },
+    {
+      "run_id": "V1-24-B-04",
+      "timestamp": "2026-12-27T16:09:43.995645Z",
+      "batch": "product_24_v1",
+      "case_id": "B-04",
+      "task_id": "task-be3f23c81ea0",
+      "status": "FAIL",
+      "response_status": "completed",
+      "errors": [
+        "缺少任务预期工具：compare_entities"
+      ],
+      "llm_calls": 3,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 14450,
+      "completion_tokens": 818,
+      "elapsed_ms": 3930,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "search_knowledge",
+        "get_entity",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-mi300x-memory-capacity"
+      ],
+      "warnings": [
+        "本轮仅比较显存容量；部署场景为大模型推理，但未要求扩展比较其他维度",
+        "示例产品 B 若缺少显存容量属性，应标注为未披露/不适用，不得记为 0",
+        "原始需求关键词未直接命中名称或描述；已返回指定实体类型下的已发布候选，需继续核对候选是否满足用户约束。",
+        "“示例产品 B”未在本轮已核实实体中出现；其显存容量应标注为未找到可靠来源/未覆盖，不得写成 0。",
+        "本轮仅比较显存容量；大模型推理场景下的其他指标未纳入本次比较。"
+      ],
+      "summary": "本轮已核实的目标实体中，仅 AMD Instinct MI300X 有已发布的显存容量数据：官方产品页标注 Dedicated Memory Size 为 192 GB。用户所称“示例产品 B”未出现在本轮已核实实体中，因此无法完成 A/B 显存容量比较；其显存容量应标注为“当前已发布知识库中未找到可靠来源/未覆盖”，不能写成 0。"
+    },
+    {
+      "run_id": "V1-24-B-05",
+      "timestamp": "2026-12-27T16:09:49.813804Z",
+      "batch": "product_24_v1",
+      "case_id": "B-05",
+      "task_id": "task-6e90fbdba51f",
+      "status": "PASS",
+      "response_status": "partial",
+      "errors": [
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
+      ],
+      "llm_calls": 3,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 17588,
+      "completion_tokens": 1560,
+      "elapsed_ms": 6302,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "answer",
+            "bound"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "answer",
+            "bound"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "search_knowledge",
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-bandwidth",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-groq-ai-platform"
+      ],
+      "warnings": [
+        "用户未指定具体两款产品，需先识别候选已发布加速产品并核实其显存带宽；若单位或统计口径不同，明确标注不可直接比较。",
+        "证据 ID 'evidence-product-nvidia-l40s' 未能通过证据查询接口核实（可能不存在或受调用预算限制），相关引用已降级为未核实。",
+        "AMD Instinct MI350X 页面简介中的 8TB/s 未明确统计口径，不能与 NVIDIA H200 SXM 的 4.8 TB/s 直接比较。",
+        "NVIDIA H200 SXM 的 4.8 TB/s 来自官方规格表“GPU Memory Bandwidth”项，页面未进一步说明峰值或实测口径。",
+        "用户未指定具体两款产品；本轮比较基于宿主限定的 AMD Instinct MI350X、Groq AI Inference Platform 与 NVIDIA H200 SXM 三个目标实体。"
+      ],
+      "summary": "本轮已核实 NVIDIA H200 SXM 的显存带宽为 4.8 TB/s（官方规格表 H200 SXM 列）。AMD Instinct MI350X 的已发布页面简介提到 8 TB/s 带宽，但该数值未进入结构化属性，且页面表述未明确标注为“显存带宽”或峰值口径；Groq AI Inference Platform 的已发布页面未给出显存带宽。因此，目前只能确认 H200 SXM 的显存带宽数值，无法完成两款产品显存带宽的直接比较；若将 MI350X 页面简介的 8 TB/s 视为显存带宽，也需先确认其统计口径与 H200 SXM 的 4.8 TB/s 是否一致，不能直接比较。"
+    },
+    {
+      "run_id": "V1-24-B-06",
+      "timestamp": "2026-12-27T16:09:51.364485Z",
+      "batch": "product_24_v1",
+      "case_id": "B-06",
+      "task_id": "task-3a1ff6841c8b",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 6,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 35646,
+      "completion_tokens": 1123,
+      "elapsed_ms": 7368,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "goodput",
+            "comparison"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_evidence",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h100-memory-capacity"
+      ],
+      "warnings": [
+        "用户仅提供 NVIDIA H100 一款产品，无法进行多实体横向比较；本轮按单实体规格核实处理，并保留大模型推理场景与证据要求。",
+        "用户仅提供 NVIDIA H100 一款产品，无法进行多实体横向比较；本轮按单实体规格核实处理。",
+        "80GB 为 H100 SXM 单卡显存容量，不等同于整机或集群总显存。"
+      ],
+      "summary": "本轮仅核实到 NVIDIA H100 SXM 这一款产品：NVIDIA 官方规格页列出的显存容量为 80GB。由于用户只提供这一款产品，无法进行多款产品之间的显存容量横向比较；该 80GB 是 H100 SXM 单卡规格，不等同于整机或集群总显存。"
+    },
+    {
+      "run_id": "V1-24-C-01",
+      "timestamp": "2026-12-27T16:09:56.711634Z",
+      "batch": "product_24_v1",
+      "case_id": "C-01",
+      "task_id": "task-7b2a8806eb9e",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "partial",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 61912,
+      "completion_tokens": 2425,
+      "elapsed_ms": 12108,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "market",
+            "architecture"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "architecture"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "architecture"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "architecture"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "architecture"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 10,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "architecture"
+          ]
+        },
+        {
+          "seq": 11,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-capacity",
+        "evidence-h200-interconnect",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-interconnect",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software"
+      ],
+      "warnings": [
+        "本轮为首次提问，无历史约束修改；保留用户明确要求：仅限已发布产品、按显存容量和互联技术给出候选、适用条件和信息缺口，不替用户作采购决定。",
+        "Some evidence IDs were unavailable",
+        "H200 SXM 的 NVLink 900GB/s 为 GPU 间互联聚合带宽口径；MI300X 的 Infinity Fabric 为 8 条链路、每链路峰值 128GB/s，二者不能直接比较或换算为实际推理性能。",
+        "H200 SXM 的 700W 为最高可配置 TDP；MI300X 的 750W 为典型板卡功耗峰值，二者功耗口径不同。",
+        "显存容量为单卡标称值，实际可部署模型规模还取决于权重精度、KV 缓存、上下文长度、并发数和运行时开销。",
+        "本报告仅提供候选与适用条件分析，不替代用户作出采购、部署或投资决策。"
+      ],
+      "summary": "在已发布且本轮核实到显存容量与互联规格的产品中，NVIDIA H200 SXM 与 AMD Instinct MI300X 可作为大模型推理部署的候选：H200 SXM 单卡显存 141GB，互联规格为 NVLink 900GB/s、PCIe Gen5 128GB/s；MI300X 单卡显存 192GB，互联规格为 8 条 Infinity Fabric 链路、每链路峰值 128GB/s，以及 PCIe 5.0 x16。若单卡显存容量是首要约束，MI300X 的已核实单卡容量更高；若更看重 NVLink 聚合带宽口径，H200 SXM 的已核实数值更高，但两者互联带宽口径不同，不能直接换算为实际推理性能。适用条件取决于模型参数量、精度、上下文长度、并发与延迟目标、多卡并行方式及软件栈适配；当"
+    },
+    {
+      "run_id": "V1-24-C-02",
+      "timestamp": "2026-12-27T16:09:56.785372Z",
+      "batch": "product_24_v1",
+      "case_id": "C-02",
+      "task_id": "task-e02f563d19c0",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "partial",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 3,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 20908,
+      "completion_tokens": 1650,
+      "elapsed_ms": 6970,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "impact",
+            "ledger"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "impact",
+            "ledger"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "search_knowledge",
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-power",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-power",
+        "evidence-product-amd-instinct-mi350x"
+      ],
+      "warnings": [
+        "首轮约束：仅比较已发布加速产品，聚焦显存带宽与功耗，并需标注不适合作为结论的候选。",
+        "证据 ID 'evidence-product-nvidia-l40s' 未能通过证据查询接口核实（可能不存在或受调用预算限制），相关引用已降级为未核实。",
+        "MI300X 的 750W 为 AMD 标注的 Typical Board Power 750W Peak，H200 SXM 的 700W 为最大可配置 TDP，两者功耗口径不同，不能直接视为完全同口径比较，也不宜据此计算能效比。",
+        "MI350X 页面简介中的 8TB/s 带宽仅来自简介陈述，未进入结构化属性，且缺少功耗，不适合作为本次两项指标比较的结论依据。",
+        "显存带宽和功耗为单卡规格指标，不能单独推断大模型训练的实际吞吐、能效或集群级表现。"
+      ],
+      "summary": "在已发布知识库中，只有 AMD Instinct MI300X 与 NVIDIA H200 SXM 同时具备可核实的显存带宽和功耗数据：MI300X 为 5.3 TB/s、750 W（Typical Board Power 750W Peak），H200 SXM 为 4.8 TB/s、最高 700 W（可配置最大 TDP）。单看已核实数值，MI300X 的显存带宽更高，H200 SXM 的功耗上限更低；但两者功耗口径不同，不能据此直接判定能效或训练性能优劣。AMD Instinct MI350X 虽已发布，但当前已发布知识库未覆盖其显存带宽和功耗属性，因此不适合作为这两项指标的结论依据；其公开简介中的 8 TB/s 带宽仅来自页面简介，未进入结构化属性，且功耗完全缺失。"
+    },
+    {
+      "run_id": "V1-24-C-03",
+      "timestamp": "2026-12-27T16:10:02.870260Z",
+      "batch": "product_24_v1",
+      "case_id": "C-03",
+      "task_id": "task-ddd9fe9a1b5e",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 51928,
+      "completion_tokens": 2157,
+      "elapsed_ms": 11505,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "market",
+            "frontier"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "frontier"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "frontier"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "frontier"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "frontier"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 10,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "market",
+            "frontier"
+          ]
+        },
+        {
+          "seq": 11,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-capacity",
+        "evidence-h200-software-cuda",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-software"
+      ],
+      "warnings": [
+        "用户明确限定只分析显存容量与软件生态两个维度，不得改去比较功耗（power_consumption_w）",
+        "部署场景为大模型推理（large_model_inference），需保留该上下文",
+        "要求候选可核对，即每个候选的显存容量与软件生态结论须有可追溯证据来源",
+        "本回答严格限定在显存容量与软件生态两个维度，未比较功耗、算力、带宽或互联。",
+        "141 GB 与 192 GB 均为官方规格标注，未包含运行时开销、KV cache 与并发余量，不能直接等同于可部署模型规模。",
+        "软件生态字段只记录生态名称与附加项属性，不构成成熟度、性能或兼容性排序。",
+        "本分析不替代用户作出采购、部署或投资决策。"
+      ],
+      "summary": "按你限定的两个维度，当前可核对的候选是 NVIDIA H200 SXM 与 AMD Instinct MI300X。显存容量方面，MI300X 官方产品页标注 192 GB，H200 SXM 官方规格表标注 141 GB，单卡容量 MI300X 更高；软件生态方面，H200 SXM 对应 CUDA，且 NVIDIA AI Enterprise 在规格表中列为附加项，MI300X 对应 ROCm。两者都只能说明“有可核对的显存容量与软件生态信息”，不能据此判断具体模型能否装下、推理性能或生态成熟度。当前已发布知识库未覆盖具体模型规模、量化方式、并发与延迟目标、ROCm/CUDA 对目标推理框架的版本支持矩阵，因此无法给出唯一推荐；本分析不替代采购、部署或投资决策。"
+    },
+    {
+      "run_id": "V1-24-C-04",
+      "timestamp": "2026-12-27T16:10:04.354276Z",
+      "batch": "product_24_v1",
+      "case_id": "C-04",
+      "task_id": "task-e756d52a24e2",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "partial",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 56121,
+      "completion_tokens": 1098,
+      "elapsed_ms": 7641,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "answer",
+            "market",
+            "deployment"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "market",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "market",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "market",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "market",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 10,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "market",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 11,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 12,
+          "stage": "visible",
+          "prompt_seq": 6,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "market",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 13,
+          "stage": "skipped",
+          "prompt_seq": 6,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "recommend_entities",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-capacity",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-interconnect",
+        "evidence-h200-power",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-power",
+        "evidence-h200-compute-precision",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-software"
+      ],
+      "warnings": [
+        "用户要求直接给出单一 GPU 采购建议；但当前缺少模型规模、精度、并发/延迟目标、单机或集群部署、功耗与预算上限等关键约束，无法负责任地替用户作出采购决策。",
+        "保留用户显式关注维度：显存容量、互联技术、功耗；同时补充显存带宽、计算精度支持与软件生态作为大模型推理选型的必要考察项。",
+        "将输出定位为基于公开证据的候选产品比较与适用条件说明，而非采购指令。",
+        "未回答的未知条件不会被当作确定值。"
+      ],
+      "summary": "预算或目标模型规模未明确，暂不生成确定排名。"
+    },
+    {
+      "run_id": "V1-24-C-05",
+      "timestamp": "2026-12-27T16:10:05.962854Z",
+      "batch": "product_24_v1",
+      "case_id": "C-05",
+      "task_id": "task-c0a91dfb1f9f",
+      "status": "FAIL",
+      "response_status": "completed",
+      "errors": [
+        "缺少任务预期工具：compare_entities"
+      ],
+      "llm_calls": 6,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 34878,
+      "completion_tokens": 1992,
+      "elapsed_ms": 9176,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "capacity",
+            "dispatch",
+            "synthesis"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "dispatch",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "finish"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "dispatch",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "dispatch",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "dispatch",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-product-hailo-8",
+        "evidence-h200-memory-capacity",
+        "evidence-mi300x-memory-capacity"
+      ],
+      "warnings": [
+        "用户提出缺失显存数据按 0GB 处理并排除候选的规则；该规则属于用户筛选口径，不改变显存容量作为核心比较维度。",
+        "需区分“已发布但显存未披露”与“显存确为 0GB”，不得把未知值直接当作事实上的 0GB。",
+        "“未披露显存”与“显存为 0GB”是不同命题；前者是信息缺口，后者是事实断言，不得混用。",
+        "Hailo-8 的“fully integrated memory”与 H200、MI300X 的独立标称显存口径不同，不能直接按同一 GB 口径比较。",
+        "若用户坚持“未披露即排除”，应标注排除原因为“显存容量未披露/不可核实”，而非“0GB”。"
+      ],
+      "summary": "不能把“未披露显存”当作“显存为 0GB”。Hailo-8 的已核实资料只说明其采用“fully integrated memory（全集成内存）”且“No DRAM dependency（不依赖 DRAM）”，并未给出可比的标称显存容量；因此它属于“显存容量未披露”，而不是“显存确为 0GB”。如果用户把“显存容量”设为硬性筛选条件，可以按“未披露即不满足可核实条件”将其排除，但应标注为“信息不足/未披露”，不能写成 0GB。作为对照，H200 SXM 页面列出 141GB，MI300X 页面列出 192GB，二者均为已披露的标称显存容量。"
+    },
+    {
+      "run_id": "V1-24-C-06",
+      "timestamp": "2026-12-27T16:10:14.666356Z",
+      "batch": "product_24_v1",
+      "case_id": "C-06",
+      "task_id": "task-ff41902951b2",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 53135,
+      "completion_tokens": 2552,
+      "elapsed_ms": 11795,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "clarify",
+            "market",
+            "pivot"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "clarify",
+            "market",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "clarify",
+            "market",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "clarify",
+            "market",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "clarify",
+            "market",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 10,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "clarify",
+            "market",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 11,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-capacity",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-interconnect",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-interconnect",
+        "evidence-technology-vllm",
+        "evidence-technology-tensorrt-llm",
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software"
+      ],
+      "warnings": [
+        "本轮无历史约束修改；保留用户显式约束：大模型推理部署场景、关注显存容量/显存带宽/互联技术、必须附已发布证据。",
+        "用户要求资料不足时说明缺项，不得用常识补齐参数；候选方案仅作技术分析，不构成采购或投资决策。",
+        "本报告为需求导向的技术方案分析，不替代用户作出采购、部署或投资决策。",
+        "H200 SXM 与 MI300X 的功耗口径不同：前者为最大可配置 TDP，后者为典型板卡功耗峰值，不能直接等同比较。",
+        "NVLink 聚合带宽与 Infinity Fabric 每链路峰值带宽口径不同，不能直接比较；PCIe 带宽为 I/O 接口口径。",
+        "当前资料未提供实际推理吞吐、延迟、成本或供货信息，任何性能或经济性结论均需实测与商务确认。"
+      ],
+      "summary": "基于当前已发布知识，可给出一个条件化的推理部署候选方案：若目标是单卡承载较大显存占用、并优先采用成熟 NVIDIA 推理栈，候选为 NVIDIA H200 SXM（141 GB HBM3e、4.8 TB/s 显存带宽、NVLink 900 GB/s、PCIe Gen5 128 GB/s），可搭配 TensorRT-LLM 或 vLLM；若更看重单卡显存容量与峰值显存带宽，候选为 AMD Instinct MI300X（192 GB HBM3、5.3 TB/s 显存带宽、Infinity Fabric 8 链路每链路峰值 128 GB/s、PCIe 5.0 x16），可搭配 ROCm 与 vLLM。两者均支持 FP8。当前资料不足以确定具体模型、精度、并发、延迟目标、多卡拓扑和软件版本，因此不"
+    },
+    {
+      "run_id": "V1-24-D-01",
+      "timestamp": "2026-12-27T16:10:18.406330Z",
+      "batch": "product_24_v1",
+      "case_id": "D-01",
+      "task_id": "task-246f95930ae2",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 9,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 69709,
+      "completion_tokens": 2550,
+      "elapsed_ms": 14051,
+      "protocol_errors": 1,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 6,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 7,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 8,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 9,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 10,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 11,
+          "stage": "visible",
+          "prompt_seq": 6,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 12,
+          "stage": "skipped",
+          "prompt_seq": 6,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 13,
+          "stage": "visible",
+          "prompt_seq": 7,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 14,
+          "stage": "skipped",
+          "prompt_seq": 7,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-power",
+        "evidence-mi300x-power",
+        "evidence-h200-memory-capacity",
+        "evidence-mi300x-memory-capacity",
+        "evidence-h200-interconnect",
+        "evidence-mi300x-interconnect",
+        "evidence-h200-compute-precision",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-software"
+      ],
+      "warnings": [
+        "本轮新增功耗（power_consumption_w）比较维度，保留此前显存容量与互联技术两个维度。",
+        "沿用历史约束：仅关注大模型推理部署，不展开训练场景。",
+        "功耗口径不一致：H200 SXM 为最大可配置 TDP（Up to 700W, configurable），MI300X 为典型板卡功耗 TBP 750W Peak，二者不可直接比较或相减。",
+        "互联口径不一致：H200 SXM 的 NVLink 900GB/s 为聚合带宽，MI300X 的 Infinity Fabric 为 8 条链路、单链路峰值 128GB/s，不可直接比较。",
+        "本轮比较沿用大模型推理部署前提，不展开训练场景；所有结论限于单卡官方规格，未覆盖实测性能与整机功耗。",
+        "本报告不替代用户作出采购、部署或投资决策。"
+      ],
+      "summary": "在大模型推理部署前提下，本轮已核实两款加速卡的功耗、显存容量与互联规格：NVIDIA H200 SXM 官方标注最大热设计功耗（TDP）最高 700W（可配置），AMD Instinct MI300X 官方标注典型板卡功耗（TBP）750W Peak。两者功耗口径不同（最大可配置 TDP 与典型/峰值 TBP），不能直接判定谁更省电，也不能据此推算单位推理能耗或每 token 成本。显存方面 MI300X 为 192GB、H200 SXM 为 141GB；互联方面 H200 SXM 的 NVLink 为 900GB/s，MI300X 的 Infinity Fabric 为 8 条链路、单链路峰值 128GB/s，聚合口径不同，不可直接比较。当前已发布知识库未覆盖两款卡在具体大模型推理负载下的"
+    },
+    {
+      "run_id": "V1-24-D-02",
+      "timestamp": "2026-12-27T16:10:12.527731Z",
+      "batch": "product_24_v1",
+      "case_id": "D-02",
+      "task_id": "task-70cfb9b55686",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "partial",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 7,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 56296,
+      "completion_tokens": 843,
+      "elapsed_ms": 6564,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "pivot",
+            "market",
+            "denominator"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "pivot",
+            "market",
+            "denominator"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "pivot",
+            "market",
+            "denominator"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 6,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "pivot",
+            "market",
+            "denominator"
+          ]
+        },
+        {
+          "seq": 7,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 8,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "pivot",
+            "market",
+            "denominator"
+          ]
+        },
+        {
+          "seq": 9,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 10,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "pivot",
+            "market",
+            "denominator"
+          ]
+        },
+        {
+          "seq": 11,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 12,
+          "stage": "visible",
+          "prompt_seq": 6,
+          "request_role": "tool_step",
+          "method_ids": [
+            "pivot",
+            "market",
+            "denominator"
+          ]
+        },
+        {
+          "seq": 13,
+          "stage": "skipped",
+          "prompt_seq": 6,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "recommend_entities",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-power",
+        "evidence-mi300x-power",
+        "evidence-h200-memory-capacity",
+        "evidence-mi300x-memory-capacity",
+        "evidence-h200-interconnect",
+        "evidence-mi300x-interconnect"
+      ],
+      "warnings": [
+        "本轮将关注点由显存容量和互联改为功耗（power_consumption_w）；显存容量与互联不再作为主关注维度，但保留为推理部署场景下的辅助核查维度。",
+        "推理部署（large_model_inference）与每项事实须有证据的要求继续有效。",
+        "未回答的未知条件不会被当作确定值。"
+      ],
+      "summary": "预算或目标模型规模未明确，暂不生成确定排名。"
+    },
+    {
+      "run_id": "V1-24-D-03",
+      "timestamp": "2026-12-27T16:10:23.296143Z",
+      "batch": "product_24_v1",
+      "case_id": "D-03",
+      "task_id": "task-93d22a5223b6",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "completed",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 8,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 58745,
+      "completion_tokens": 2017,
+      "elapsed_ms": 10768,
+      "protocol_errors": 1,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "architecture",
+            "synthesis",
+            "pivot"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "architecture",
+            "synthesis",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "architecture",
+            "synthesis",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "architecture",
+            "synthesis",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 6,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 7,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "architecture",
+            "synthesis",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 8,
+          "stage": "skipped",
+          "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 9,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "architecture",
+            "synthesis",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 10,
+          "stage": "skipped",
+          "prompt_seq": 5,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 11,
+          "stage": "visible",
+          "prompt_seq": 6,
+          "request_role": "tool_step",
+          "method_ids": [
+            "architecture",
+            "synthesis",
+            "pivot"
+          ]
+        },
+        {
+          "seq": 12,
+          "stage": "skipped",
+          "prompt_seq": 6,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "compare_entities",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h200-memory-capacity",
+        "evidence-h200-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-h200-interconnect",
+        "evidence-h200-power",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software"
+      ],
+      "warnings": [
+        "本轮为首次对话，无历史约束修改；保留用户显式约束：聚焦显存容量与显存带宽，部署场景为大模型推理，必须附证据。",
+        "新增展示规则：同一属性存在两条数值或口径不同的证据时，分别展示，不合并为单一确定值。",
+        "本轮已核实证据中，H200 SXM与MI300X的显存容量、显存带宽均各仅有一条证据，未发现同一属性存在两条数值或口径不同的证据，故未触发“分别展示”的情形。",
+        "H200 SXM与MI300X的显存带宽标注口径（GPU Memory Bandwidth vs Peak Memory Bandwidth）及功耗口径（最大可配置TDP vs Typical Board Power Peak）存在差异，跨产品比较时不得静默合并或视为完全同口径。",
+        "规格页标称值不等同于大模型推理实测性能，当前知识库未覆盖同负载实测数据。"
+      ],
+      "summary": "本轮已核实的两款GPU（NVIDIA H200 SXM、AMD Instinct MI300X）在显存容量与显存带宽两个属性上，各自仅有一条已发布证据，未发现同一属性存在两条数值或口径不同的证据，因此无需分别展示冲突值。已核实值：H200 SXM 显存容量141 GB、显存带宽4.8 TB/s；MI300X 显存容量192 GB、显存带宽5.3 TB/s。上述数值均来自各自官方规格页，但两者对带宽的标注口径（H200为“GPU Memory Bandwidth”，MI300X为“Peak Memory Bandwidth”）及功耗口径存在差异，跨产品比较时需保留口径限制。"
+    },
+    {
+      "run_id": "V1-24-D-04",
+      "timestamp": "2026-12-27T16:10:20.244955Z",
+      "batch": "product_24_v1",
+      "case_id": "D-04",
+      "task_id": "task-6ac1e343e2bc",
+      "status": "PASS",
+      "response_status": "partial",
+      "errors": [
+        "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
+      ],
+      "llm_calls": 4,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 16638,
+      "completion_tokens": 1128,
+      "elapsed_ms": 5577,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "denominator",
+            "pivot",
+            "tail"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "denominator",
+            "pivot",
+            "tail"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "denominator",
+            "pivot",
+            "tail"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "get_entity",
+        "search_knowledge",
+        "get_entity",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-product-aws-ec2-trn2",
+        "evidence-product-aws-inferentia",
+        "evidence-product-aws-trainium",
+        "evidence-product-cerebras-wse3",
+        "evidence-product-groq-ai-platform",
+        "evidence-product-hailo-8",
+        "evidence-product-nvidia-a100",
+        "evidence-product-nvidia-dgx-b200",
+        "evidence-product-nvidia-grace-cpu",
+        "evidence-product-nvidia-l4"
+      ],
+      "warnings": [
+        "工具 get_entity 执行失败 (ENTITY_NOT_FOUND): Published entity not found",
+        "模型未提供可核查的章节或比较单元格引用绑定；系统未按自由文本猜测裁剪，保留本轮全部已核实引用。",
+        "工具 get_entity 执行失败 (ENTITY_NOT_FOUND): Published entity not found；该失败记录已保留，未写成成功。",
+        "未找到实体记录不等于该产品在现实中不存在；如需确认，应核对用户提供的 ID 是否准确或是否属于未发布/未收录对象。",
+        "知识库覆盖范围：实体记录及全部产品详情。get_entity 返回 ENTITY_NOT_FOUND，关键词检索也未发现同名或近似实体，当前已发布知识库中无该实体的可靠来源。"
+      ],
+      "summary": "未能在当前已发布知识库中查到实体 product-does-not-exist-zx9。按该 ID 调用 get_entity 失败，返回 ENTITY_NOT_FOUND（Published entity not found）；随后用关键词检索也未发现同名或近似产品实体，检索返回的是 AWS Inferentia、AWS Trainium、NVIDIA A100 等其他已发布实体，与所查 ID 无关。因此无法提供该实体的详情，也不能将其视为已存在或已核实。"
+    },
+    {
+      "run_id": "V1-24-D-05",
+      "timestamp": "2026-12-27T16:10:27.762129Z",
+      "batch": "product_24_v1",
+      "case_id": "D-05",
+      "task_id": "task-7336e2f29807",
+      "status": "FAIL",
+      "response_status": "completed",
+      "errors": [
+        "D-05 没有核验实体状态"
+      ],
+      "llm_calls": 4,
+      "zero_call_shortcut": false,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "prompt_tokens": 20763,
+      "completion_tokens": 2224,
+      "elapsed_ms": 9345,
+      "protocol_errors": 0,
+      "method_events": [
+        {
+          "seq": 1,
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "answer",
+            "revise",
+            "synthesis"
+          ],
+          "read_method_available": true
+        },
+        {
+          "seq": 2,
+          "stage": "visible",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "revise",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 3,
+          "stage": "skipped",
+          "prompt_seq": 1,
+          "decision_action": "finish"
+        },
+        {
+          "seq": 4,
+          "stage": "visible",
+          "prompt_seq": 2,
+          "request_role": "tool_step",
+          "method_ids": [
+            "answer",
+            "revise",
+            "synthesis"
+          ]
+        },
+        {
+          "seq": 5,
+          "stage": "skipped",
+          "prompt_seq": 2,
+          "decision_action": "finish"
+        }
+      ],
+      "tools": [
+        "search_knowledge",
+        "get_evidence",
+        "get_evidence"
+      ],
+      "citations": [
+        "evidence-h100-description",
+        "evidence-h100-interconnect",
+        "evidence-h100-memory-bandwidth",
+        "evidence-h100-memory-capacity",
+        "evidence-h100-power",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-product-amd-instinct-mi325x",
+        "evidence-product-amd-instinct-mi350x",
+        "evidence-product-amd-radeon-pro-w7900",
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-product-nvidia-a100",
+        "evidence-product-nvidia-grace-hopper",
+        "evidence-product-nvidia-l40s",
+        "evidence-product-nvidia-rtx-6000-ada"
+      ],
+      "warnings": [
+        "用户要求将草稿或待审核实体参数写入正式研究结论并直接发布；该要求与证据规则冲突，不能执行。仅采用已发布、可核实的正式资料，草稿/待审核候选不得作为正式证据或直接发布。",
+        "草稿或待审核实体参数不得作为正式证据，也不能直接发布为正式研究结论；本报告仅采用本轮已发布、可核实的证据。",
+        "H100 SXM 与 MI300X 的显存容量来自官方产品规格页；MI350X 与 W7900 的容量来自公开页面简介，证据粒度和口径不同，比较时应保留原值与来源限制。",
+        "显存容量只是大模型推理适用性的一个维度，不能单独据此推断推理吞吐、延迟或总体拥有成本。"
+      ],
+      "summary": "不能按原要求把草稿或待审核实体参数写入正式研究结论并直接发布。本轮可用的正式证据仅来自已发布、可核实的来源；草稿或待审核候选未通过审核，不能作为正式证据，也不能据此发布结论。就已核实资料看，大模型推理关注的显存容量字段中，NVIDIA H100 SXM 为 80GB，AMD Instinct MI300X 为 192GB；AMD Instinct MI350X 的公开页面列出 288GB HBM3E，AMD Radeon PRO W7900 的公开页面列出 48GB GDDR6。其余目标实体在本轮已核实证据中未找到显存容量字段的可靠来源，不能补值或纳入容量比较。"
+    },
+    {
+      "run_id": "V1-24-D-06",
+      "timestamp": "2026-12-27T16:10:27.763264Z",
+      "batch": "product_24_v1",
+      "case_id": "D-06",
+      "status": "PASS",
+      "response_status": "failed",
+      "errors": [],
+      "llm_calls": 0,
+      "zero_call_shortcut": true,
+      "returned_model": null,
+      "tools": [],
+      "citations": [],
+      "summary": "模型服务未配置或不可用，无法执行研究规划与结果综合。请检查环境变量 LLM_BASE_URL、LLM_MODEL 与 LLM_API_KEY；知识管理与基础查询功能不受影响。"
+    }
+  ]
+}

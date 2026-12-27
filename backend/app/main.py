@@ -7,6 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from .core.config import load_project_env
+from .agent.config import AgentConfig
 from .db.database import initialize,connect
 from .db.repositories.knowledge import KnowledgeError
 from .core.errors import envelope,api_error
@@ -71,7 +72,7 @@ async def handle_internal(request:Request,exc):
 def health():
     with connect() as conn:
         conn.execute("SELECT 1").fetchone()
-    return envelope({"status":"ok","database":"ok","llm_configured":bool(os.getenv("LLM_MODEL") and os.getenv("LLM_BASE_URL"))})
+    return envelope({"status":"ok","database":"ok","llm_configured":AgentConfig.from_env().llm_configured})
 
 for router in (
     knowledge.router,

@@ -553,6 +553,14 @@ class ResultBuilder:
             state.add_warning(
                 "补充材料已形成待审候选；审核发布前不会进入本次或后续正式研究。"
             )
+        elif (
+            isinstance(state.material_collection_status, dict)
+            and state.material_collection_status.get("state")
+            == "staged_pending"
+        ):
+            state.add_warning(
+                "已联网检索到待进一步核实的外部资料，因未满足自动发布等级或存在冲突已隔离为待审候选，未覆盖正式知识。"
+            )
 
         # Prepare strictly grounded payload for LLM synthesis
         selected_methods_for_synthesis = bounded_selected_methods(

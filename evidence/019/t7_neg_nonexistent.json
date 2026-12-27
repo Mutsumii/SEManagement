@@ -1,0 +1,480 @@
+{
+  "scenario": "T7_negative_nonexistent",
+  "run_id": "T7_negative_nonexistent-2026-12-27T16-00-03-581Z",
+  "query": "G02-PHANTOM-TPU-9999X 的显存容量和功耗是多少？请给出官方依据。",
+  "db_before": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [],
+    "recent_auto_logs": [
+      {
+        "entity_id": "technology-vllm",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://huggingface.co/Infomaniak-AI/vllm-translategemma-4b-it/raw/main/README.md; facts=2; version=2; task_id=task-b54fd1dbbd78",
+        "at": "2026-12-27T15:59:40.941560Z"
+      },
+      {
+        "entity_id": "product-nvidia-a100",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing; facts=6; version=2; task_id=task-de12b1977fd2",
+        "at": "2026-12-27T15:59:24.032609Z"
+      },
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html; facts=5; version=1; task_id=task-aaafe5bcc7c1",
+        "at": "2026-12-27T15:59:03.084536Z"
+      }
+    ]
+  },
+  "db_after": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [],
+    "recent_auto_logs": [
+      {
+        "entity_id": "technology-vllm",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://huggingface.co/Infomaniak-AI/vllm-translategemma-4b-it/raw/main/README.md; facts=2; version=2; task_id=task-b54fd1dbbd78",
+        "at": "2026-12-27T15:59:40.941560Z"
+      },
+      {
+        "entity_id": "product-nvidia-a100",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://nvidianews.nvidia.com/news/nvidia-doubles-down-announces-a100-80gb-gpu-supercharging-worlds-most-powerful-gpu-for-ai-supercomputing; facts=6; version=2; task_id=task-de12b1977fd2",
+        "at": "2026-12-27T15:59:24.032609Z"
+      },
+      {
+        "entity_id": "product-intel-gaudi-3-ai-accelerator",
+        "action": "auto_publish",
+        "actor": "system:auto_verifier",
+        "note": "policy=auto_verify_v1; authority=official_primary; source=https://docs.habana.ai/en/latest/Gaudi_Overview/Gaudi_Architecture.html; facts=5; version=1; task_id=task-aaafe5bcc7c1",
+        "at": "2026-12-27T15:59:03.084536Z"
+      }
+    ]
+  },
+  "http_status": 200,
+  "elapsed_ms": 17064,
+  "task_id": "task-8fbe5b31f982",
+  "status": "completed",
+  "summary": "当前已发布知识库中未找到 G02-PHANTOM-TPU-9999X 的可靠来源，无法给出其显存容量、功耗或官方依据。公开补查也未在已抓取的 Google Cloud TPU 架构文档中确认该型号（核验结果为 TARGET_NOT_IN_DOCUMENT），因此不能将其他 GPU/TPU 产品的规格套用到该型号上。",
+  "sections": [
+    {
+      "title": "来源事实",
+      "content": "已发布知识库中未检索到与 G02-PHANTOM-TPU-9999X 名称或别名匹配的实体，也没有该型号的显存容量、功耗或官方规格证据。补证阶段抓取了 Google Cloud 的 TPU 架构文档，但核验结果为 TARGET_NOT_IN_DOCUMENT，即该文档未包含目标型号，未形成可发布的已核实事实。",
+      "citation_ids": []
+    },
+    {
+      "title": "基于事实的分析",
+      "content": "由于目标型号未命中任何已发布实体，且公开补查未在官方文档中确认该型号，当前无法判断其显存容量与功耗。知识库中存在的 Azure ND H100 v5、AMD Instinct MI300X、NVIDIA H200 SXM 等实体均与 G02-PHANTOM-TPU-9999X 无名称或别名匹配，不能作为该型号的替代依据，也不应将其规格绑定到该型号。",
+      "citation_ids": []
+    },
+    {
+      "title": "信息缺口与口径限制",
+      "content": "缺失项为 G02-PHANTOM-TPU-9999X 的显存容量、功耗及官方依据。当前已发布知识库未覆盖该型号，公开补查也未在已抓取官方文档中确认该型号；在获得可核实的官方规格前，不应给出具体数值或推断。",
+      "citation_ids": []
+    }
+  ],
+  "comparison": {
+    "columns": [],
+    "rows": []
+  },
+  "citations": [
+    {
+      "evidence_id": "evidence-h200-compute-precision",
+      "source_id": "source-nvidia-h200-page",
+      "source_title": "NVIDIA H200 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "locator": "Specifications - H200 SXM - FP8 Tensor Core",
+      "quote": "FP8 Tensor Core²\n3,958 TFLOPS",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h200-description",
+      "source_id": "source-nvidia-h200-page",
+      "source_title": "NVIDIA H200 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "locator": "NVIDIA H200 GPU page - The NVIDIA H200 GPU",
+      "quote": "The H200’s larger and faster memory accelerates generative AI and LLMs, while advancing scientific computing for HPC workloads with better energy efficiency and lower total cost of ownership.",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h200-interconnect",
+      "source_id": "source-nvidia-h200-page",
+      "source_title": "NVIDIA H200 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "locator": "Specifications - H200 SXM - Interconnect",
+      "quote": "NVIDIA NVLink™: 900GB/s\nPCIe Gen5: 128GB/s",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h200-memory-bandwidth",
+      "source_id": "source-nvidia-h200-page",
+      "source_title": "NVIDIA H200 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "locator": "Specifications - H200 SXM - GPU Memory Bandwidth",
+      "quote": "4.8TB/s",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h200-memory-capacity",
+      "source_id": "source-nvidia-h200-page",
+      "source_title": "NVIDIA H200 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "locator": "Specifications - H200 SXM - GPU Memory",
+      "quote": "141GB",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h200-power",
+      "source_id": "source-nvidia-h200-page",
+      "source_title": "NVIDIA H200 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "locator": "Specifications - H200 SXM - Max Thermal Design Power (TDP)",
+      "quote": "Up to 700W (configurable)",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h200-software-ai-enterprise",
+      "source_id": "source-nvidia-h200-page",
+      "source_title": "NVIDIA H200 GPU",
+      "url": "https://www.nvidia.com/en-us/data-center/h200/",
+      "locator": "Specifications - H200 SXM - NVIDIA AI Enterprise",
+      "quote": "NVIDIA AI Enterprise\nAdd-on",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-h200-software-cuda",
+      "source_id": "source-nvidia-cuda-docs",
+      "source_title": "CUDA Toolkit Documentation",
+      "url": "https://docs.nvidia.com/cuda/",
+      "locator": "CUDA Toolkit Documentation landing page - introduction",
+      "quote": "Build, tune, and deploy accelerated applications with CUDA",
+      "source_version": "2026 documentation",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-mi300x-compute-precision",
+      "source_id": "source-amd-mi300x-page",
+      "source_title": "AMD Instinct MI300X Accelerators",
+      "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "locator": "Product Specs - GPU Specifications - Peak Eight-bit Precision (FP8) Performance",
+      "quote": "Peak Eight-bit Precision (FP8) Performance (E5M2, E4M3)\n2.61 PFLOPs",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-mi300x-description",
+      "source_id": "source-amd-mi300x-page",
+      "source_title": "AMD Instinct MI300X Accelerators",
+      "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "locator": "AMD Instinct MI300X Accelerators - overview",
+      "quote": "AMD Instinct™ MI300X accelerators are designed to deliver leadership performance for Generative AI workloads and HPC applications.",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-mi300x-interconnect",
+      "source_id": "source-amd-mi300x-page",
+      "source_title": "AMD Instinct MI300X Accelerators",
+      "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "locator": "Product Specs - Board Specifications - Infinity Fabric Links and PCIe",
+      "quote": "Infinity Fabric™ Links\n8\nPeak Infinity Fabric™ Link Bandwidth\n128 GB/s\nBus Type\nPCIe® 5.0 x16",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-mi300x-memory-bandwidth",
+      "source_id": "source-amd-mi300x-page",
+      "source_title": "AMD Instinct MI300X Accelerators",
+      "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "locator": "Product Specs - GPU Specifications - GPU Memory - Peak Memory Bandwidth",
+      "quote": "5.3 TB/s",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-mi300x-memory-capacity",
+      "source_id": "source-amd-mi300x-page",
+      "source_title": "AMD Instinct MI300X Accelerators",
+      "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "locator": "Product Specs - GPU Specifications - GPU Memory - Dedicated Memory Size",
+      "quote": "192 GB",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-mi300x-power",
+      "source_id": "source-amd-mi300x-page",
+      "source_title": "AMD Instinct MI300X Accelerators",
+      "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+      "locator": "Product Specs - Requirements - Typical Board Power (TBP)",
+      "quote": "Typical Board Power (TBP)\n750W Peak",
+      "source_version": "page-retrieved-2026-11-21",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-mi300x-software",
+      "source_id": "source-amd-rocm-docs",
+      "source_title": "AMD ROCm Documentation",
+      "url": "https://rocm.docs.amd.com/en/latest/",
+      "locator": "AMD ROCm landing page - AMD ROCm",
+      "quote": "ROCm is AMD’s open-source GPU computing platform: an end-to-end ecosystem of compilers, runtimes, and libraries for AI, HPC, and domain-specific workloads. It is open source, cross-platform (Linux and Windows), and optimized for AMD Instinct™, AMD Radeon™, and AMD Ryzen™ AI devices.",
+      "source_version": "ROCm 10.1.0",
+      "captured_at": "2026-11-21T10:53:29Z"
+    },
+    {
+      "evidence_id": "evidence-product-azure-nd-h100-v5",
+      "source_id": "source-product-azure-nd-h100-v5",
+      "source_title": "ND-H100-v5 size series - Azure Virtual Machines",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/gpu-accelerated/ndh100v5-series",
+      "locator": "页面标题",
+      "quote": "Information on and specifications of the ND-H100-v5-series sizes",
+      "source_version": "accessed-2026-11-28",
+      "captured_at": "2026-11-28T05:47:56.721635Z"
+    }
+  ],
+  "missing_information": [
+    {
+      "entity_id": "G02-PHANTOM-TPU-9999X",
+      "field": "memory_capacity_gb",
+      "reason": "显式型号在已发布知识中没有名称或别名匹配；未加载无关候选作为替代。"
+    },
+    {
+      "entity_id": "G02-PHANTOM-TPU-9999X",
+      "field": "power_consumption_w",
+      "reason": "显式型号在已发布知识中没有名称或别名匹配；未加载无关候选作为替代。"
+    },
+    {
+      "entity_id": "G02-PHANTOM-TPU-9999X",
+      "field": "显存容量",
+      "reason": "显式型号在已发布知识中没有名称或别名匹配；未加载无关候选作为替代。"
+    },
+    {
+      "entity_id": "G02-PHANTOM-TPU-9999X",
+      "field": "功耗",
+      "reason": "显式型号在已发布知识中没有名称或别名匹配；未加载无关候选作为替代。"
+    },
+    {
+      "entity_id": "G02-PHANTOM-TPU-9999X",
+      "field": "官方依据",
+      "reason": "显式型号在已发布知识中没有名称或别名匹配；未加载无关候选作为替代。"
+    }
+  ],
+  "warnings": [
+    "显式型号 G02-PHANTOM-TPU-9999X 未命中任何已发布实体，系统不把其他 GPU 的事实绑定到该型号。",
+    "模型未提供可核查的章节或比较单元格引用绑定；系统未按自由文本猜测裁剪，保留本轮全部已核实引用。",
+    "G02-PHANTOM-TPU-9999X 未命中任何已发布实体；不得将其他 GPU/TPU 产品的显存容量或功耗套用到该型号。",
+    "公开补查抓取的 Google Cloud TPU 架构文档核验结果为 TARGET_NOT_IN_DOCUMENT，未形成已核实事实。"
+  ],
+  "steps": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-product-azure-nd-h100-v5",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda"
+      ]
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": []
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-h200-compute-precision",
+        "evidence-h200-description",
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power",
+        "evidence-h200-software-ai-enterprise",
+        "evidence-h200-software-cuda",
+        "evidence-mi300x-compute-precision",
+        "evidence-mi300x-description",
+        "evidence-mi300x-interconnect",
+        "evidence-mi300x-memory-bandwidth",
+        "evidence-mi300x-memory-capacity",
+        "evidence-mi300x-power",
+        "evidence-mi300x-software",
+        "evidence-product-azure-nd-h100-v5"
+      ]
+    }
+  ],
+  "browser_citation_buttons": 16,
+  "browser_evidence_drawer_title": null,
+  "evidence_detail_api": null,
+  "web_acquisition": {
+    "state": "no_verified_source",
+    "executed": true,
+    "gap_count": 1,
+    "published_entity_ids": [],
+    "published_evidence_ids": [],
+    "pending_candidate_ids": [],
+    "gaps": [
+      {
+        "target": "G02-PHANTOM-TPU-9999X",
+        "trigger": "model_request_material",
+        "missing_fields": [
+          "memory_capacity_gb",
+          "power_consumption_w"
+        ],
+        "freshness": false,
+        "queries": [
+          "G02-PHANTOM-TPU-9999X official specifications HBM memory GB TDP power W",
+          "G02-PHANTOM-TPU-9999X datasheet product brief"
+        ],
+        "candidates_discovered": [
+          {
+            "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+            "title": "TPU architecture",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary"
+          }
+        ],
+        "fetch_attempts": [
+          {
+            "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+            "discovery_method": "official_doc_index",
+            "authority_tier": "official_primary",
+            "ok": true,
+            "final_url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm",
+            "status_code": 200,
+            "content_type": "text/html; charset=utf-8",
+            "title": "TPU architecture | Google Cloud Documentation",
+            "block_count": 92,
+            "fetch_method": "httpx",
+            "prompt_injection_detected": false,
+            "verified": false,
+            "auto_publish_eligible": false,
+            "verified_fact_count": 0,
+            "rejected_fact_count": 0,
+            "verify_reason": "TARGET_NOT_IN_DOCUMENT"
+          }
+        ],
+        "status": "no_verified_source"
+      }
+    ]
+  },
+  "llm_calls": [
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "cb7d4e3c-66cd-4df4-abad-86e26c5932f1",
+      "prompt_tokens": 1312,
+      "completion_tokens": 258,
+      "total_tokens": 1570,
+      "latency_ms": 1360,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "01c20f04-aa02-45f9-a988-3494bc389c80",
+      "prompt_tokens": 4541,
+      "completion_tokens": 65,
+      "total_tokens": 4606,
+      "latency_ms": 550,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "8026841e-d048-4a08-a980-cbe26ec09fe8",
+      "prompt_tokens": 5710,
+      "completion_tokens": 69,
+      "total_tokens": 5779,
+      "latency_ms": 671,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "44331c2a-be8d-4083-97ff-3ebef3f9ea40",
+      "prompt_tokens": 5828,
+      "completion_tokens": 245,
+      "total_tokens": 6073,
+      "latency_ms": 1289,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "85da03d5-043c-4de5-b7b1-ed4d50148863",
+      "prompt_tokens": 5948,
+      "completion_tokens": 115,
+      "total_tokens": 6063,
+      "latency_ms": 913,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "43de2a3d-748b-44d1-b2cb-eb74f2e1be14",
+      "prompt_tokens": 6016,
+      "completion_tokens": 91,
+      "total_tokens": 6107,
+      "latency_ms": 790,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "6eba7bdc-d558-4f5f-8e9c-9697e9583b62",
+      "prompt_tokens": 6258,
+      "completion_tokens": 698,
+      "total_tokens": 6956,
+      "latency_ms": 2541,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "screenshots": []
+}

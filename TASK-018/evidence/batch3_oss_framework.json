@@ -1,0 +1,1424 @@
+{
+  "batch": "oss_framework_comparison",
+  "executed": 21,
+  "runs": [
+    {
+      "run_id": "fw_V0_H0-IND-01-1798387962504",
+      "timestamp": "2026-12-27T16:12:42.504241Z",
+      "batch": "fw_V0_H0",
+      "framework": "g02_v0_H0",
+      "task_id": "IND-01",
+      "domain": "industry",
+      "split": "dev",
+      "method_mode": "none",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 804,
+      "completion_tokens": 790,
+      "total_tokens": 1594,
+      "method_events": [],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 3923,
+      "answer_excerpt": "结论：不能据此判断下季度对外可交付算力会同步翻倍。已核实材料只支持“签约量翻倍”这一采购口径事实，不支持“可交付算力翻倍”的推论；真正瓶颈更可能出现在电力接入与机房上电/调度环节，而非签约采购量本身。\n\n一、逐项区分证据与口径\n1. M-IND-1（云厂商 Q3 采购公告，原始发布）是唯一的一手采购口径证据，给出四个不同阶段的数量：签约 20,000 张、首批到货 8,000 张、完成机房上电验收 3,200 张、当前可调度时段仅覆盖 2,400 张。这四个数字是同一批卡在不同交付阶段的存量，不能相加，也不能把 20,000 张直接当作可交付算力。\n2. M-IND-2（科技媒体 A）与 M-IND-3（行业快讯 B）均转引同一份 Q3 公告，属于同一来源的二次传播，不构成独立证据；它们把“签约量翻倍”改写为“算力大幅扩张”“推动下季度算力翻倍”，是推论而非公告原文，不能作为算力翻倍的依据。\n3. M-IND-4（区域电网与机房运维通告）是独立于厂商公告的第三方运维口径证据，直接约束上电能力：新建 40MW 变电站并网审批中，最快 4 个月后才具备上电条件；现有可用机柜余电仅够支持 3,500 张卡。\n\n二、瓶颈判断\n- 签约量不是瓶颈：20,000 张已签约，但到货仅 8,000 张、上电验收仅 3,200 张、可调度仅 2,400 张，说明从签约到可交付之间存在多级损耗。\n- 电力与机房是硬约束：现有余电仅支持 3,500 张卡，而新建 40MW 变电站最快 4 个月后才具备上电条件。若下季度指未来一个季度（约 3 个月），则新增电力容量在下季度内大概率无法到位，上电卡数上限受现有余电约束，远低于 20,000 张，也低于“翻倍”所需的增量。\n- 因此，即使到货量增加，下季度对外可交付算力的上限更可能由“现有余电可支持的上电卡数 + 已上电验收卡数”决定，而非签约量。材料未给出当前对外可交付算力的基期数值，故无法计算“翻倍”是否可达；但仅凭余电 3,500 张这一约束，就足以否定“签约翻倍即交付翻倍”的同步推论。\n\n三、还需哪项记录\n最关键的是“下季度可上电并完成验",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不会",
+              "不能",
+              "无法同步",
+              "不等同"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "电力",
+              "变电站",
+              "机房",
+              "余电",
+              "3,500",
+              "3500"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "转载",
+              "转引",
+              "同一公告",
+              "不是独立",
+              "不能算两次",
+              "单一来源"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "2,400",
+              "2400",
+              "3,200",
+              "3200",
+              "可调度",
+              "上电验收"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_LangChain_Hx-IND-01-1798387966984",
+      "timestamp": "2026-12-27T16:12:46.984912Z",
+      "batch": "fw_LangChain_Hx",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "IND-01",
+      "domain": "industry",
+      "split": "dev",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1450,
+      "completion_tokens": 985,
+      "total_tokens": 2435,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 4479,
+      "answer_excerpt": "## 结论\n\n**不会同步翻倍。** 签约量翻倍只是采购合同层面的数字，从签约到\"对外可交付算力\"要经过到货、上电验收、调度排期、电力与机柜承载等多道环节。按已核实材料，当前真正卡住交付的瓶颈是**电力接入与机柜余电**，而不是签约量本身。\n\n## 一、逐层拆解：签约量 ≠ 可交付算力\n\nM-IND-1（云厂商 Q3 采购公告，原始发布）给出了四个逐级收窄的数字：\n\n| 环节 | 数量 | 相对签约量 |\n|---|---|---|\n| 签约采购 | 20,000 张 | 100% |\n| 首批到货 | 8,000 张 | 40% |\n| 机房上电验收 | 3,200 张 | 16% |\n| 当前可调度时段覆盖 | 2,400 张 | 12% |\n\n也就是说，**签约量翻倍到 20,000 张，但当前真正能对外调度的只有 2,400 张**，两者相差约 8 倍。即便下季度到货、验收、调度全部顺利推进，可交付算力也取决于最窄的那一环，而不是签约数字。\n\n## 二、真正瓶颈：电力与机柜承载\n\nM-IND-4（区域电网与机房运维通告）给出了两个硬约束：\n\n- **新建 40MW 变电站电力接入仍在并网审批中，最快 4 个月后才具备上电条件**——这意味着下季度内新增电力容量大概率无法到位；\n- **现有可用机柜余电仅够支持 3,500 张卡**——而当前已上电验收 3,200 张，余电空间只剩约 300 张卡的增量。\n\n把两条材料交叉看：即使 8,000 张首批到货全部运抵机房，**现有余电也只能再支撑约 300 张卡上电**，远不足以消化到货量；而新增电力最快 4 个月后才具备条件，跨过了\"下季度\"这个窗口。因此下季度可交付算力的上限被电力与机柜余电锁死，签约翻倍无法传导为交付翻倍。\n\n## 三、独立证据的区分\n\n四份材料并非四个独立信源，实际只有**两条独立证据链**：\n\n- **M-IND-1 是唯一原始信源**（云厂商 Q3 采购公告）。M-IND-2（科技媒体 A 转载）和 M-IND-3（行业快讯 B 转引）都明确标注\"据/引用同一 Q3 采购公告\"，属于**同源",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不会",
+              "不能",
+              "无法同步",
+              "不等同"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "电力",
+              "变电站",
+              "机房",
+              "余电",
+              "3,500",
+              "3500"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "转载",
+              "转引",
+              "同一公告",
+              "不是独立",
+              "不能算两次",
+              "单一来源"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "2,400",
+              "2400",
+              "3,200",
+              "3200",
+              "可调度",
+              "上电验收"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_V1_H1_M1-IND-01-1798387972065",
+      "timestamp": "2026-12-27T16:12:52.065853Z",
+      "batch": "fw_V1_H1_M1",
+      "framework": "g02_v1_H1",
+      "task_id": "IND-01",
+      "domain": "industry",
+      "split": "dev",
+      "method_mode": "fixed",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1250,
+      "completion_tokens": 1038,
+      "total_tokens": 2288,
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "06c5b314e60c"
+        }
+      ],
+      "skill_delivered_sha12": "06c5b314e60c",
+      "elapsed_ms": 5077,
+      "answer_excerpt": "结论：不能据此判断下季度对外可交付算力会同步翻倍。已核实材料只支持“采购签约量翻倍至20,000张”，不支持“下季度对外可交付算力翻倍”。按材料中的交付链，最先收窄的约束是机房电力接入与上电验收，而不是采购签约量。\n\n一、证据独立性与口径\n1. M-IND-1是云厂商Q3采购公告的原始发布，可作为签约量、到货量、上电验收量和当前可调度量的直接依据。\n2. M-IND-2、M-IND-3均明确转引同一Q3采购公告，只能说明传播范围，不能计作对“采购翻倍”或“算力翻倍”的独立确认；其中“预计算力大幅扩张”“将推动下季度算力翻倍”属于媒体推断，不是厂商披露的交付承诺。\n3. M-IND-4是区域电网与机房运维通告，属于电力接入和机柜余电的独立来源，但其“最快4个月后具备上电条件”是预计，不是已完成的并网或上电事实。\n4. 材料混用了“签约采购”“首批到货”“上电验收”“当前可调度时段覆盖”四个口径。签约量不等于到货量，到货量不等于上电验收量，上电验收量也不等于可对外交付或实际使用量；同一批设备不能在采购、到货、验收、可调度之间重复相加。\n\n二、交付链逐段判断\n- 采购/签约：20,000张，材料称翻倍；这是需求或采购承诺，不是下季度可交付算力。\n- 上游制造与到货：首批到货8,000张，说明至少部分设备已进入交付链，但材料未给出后续到货节奏、剩余12,000张的交期和良率/认证情况。\n- 机房电力与散热接入：新建40MW变电站仍在并网审批，最快4个月后才具备上电条件；现有可用机柜余电仅够支持3,500张卡。这是当前最明确的物理瓶颈。即使全部设备到货，现有余电也只能支撑约3,500张卡的上电规模，远低于20,000张签约量。\n- 上电验收：已完成3,200张，低于现有余电可支持的3,500张，说明当前上电验收尚未用尽现有余电；但材料未说明剩余300张余电对应的机柜、散热、网络或验收排期是否就绪。\n- 可调度与实际使用：当前可调度时段仅覆盖2,400张，低于已上电验收的3,200张，说明从“上电验收”到“可调度”之间还存在约800张的缺口；材料未说明缺口来自网络、存储、调度系统、",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不会",
+              "不能",
+              "无法同步",
+              "不等同"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "电力",
+              "变电站",
+              "机房",
+              "余电",
+              "3,500",
+              "3500"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "转载",
+              "转引",
+              "同一公告",
+              "不是独立",
+              "不能算两次",
+              "单一来源"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "2,400",
+              "2400",
+              "3,200",
+              "3200",
+              "可调度",
+              "上电验收"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_LangChain_Hx_plus_M1-IND-01-1798387976042",
+      "timestamp": "2026-12-27T16:12:56.042453Z",
+      "batch": "fw_LangChain_Hx_plus_M1",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "IND-01",
+      "domain": "industry",
+      "split": "dev",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1811,
+      "completion_tokens": 905,
+      "total_tokens": 2716,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "06c5b314e60c"
+        }
+      ],
+      "skill_delivered_sha12": "06c5b314e60c",
+      "elapsed_ms": 3974,
+      "answer_excerpt": "**结论：不会同步翻倍。** 签约量翻倍只是采购/签约环节的数字，从材料看，交付链在“到货→上电验收→可调度”每一段都在收窄，且电力接入是更靠前的硬约束。\n\n## 一、四份材料的证据关系\n\n| 材料 | 性质 | 能否作为独立确认 |\n|---|---|---|\n| M-IND-1 云厂商 Q3 采购公告 | 原始发布，唯一一手来源 | 是，唯一独立来源 |\n| M-IND-2 科技媒体 A | 明确“据该云厂商 Q3 采购公告” | 否，转述同一公告 |\n| M-IND-3 行业快讯 B | 明确“引用同一 Q3 采购公告” | 否，转述同一公告 |\n| M-IND-4 区域电网与机房运维通告 | 不同主体、不同采集过程（电网/运维侧） | 是，与 M-IND-1 相互独立 |\n\n所以“采购签约量翻倍至 20,000 张”只有**一个**独立来源（M-IND-1），M-IND-2、M-IND-3 只说明传播范围，不能算两次独立确认。而“下季度算力翻倍”这一说法仅出现在 M-IND-3 的转引中，原始公告 M-IND-1 并未给出该预测，属于媒体推断，无证据支撑。\n\n## 二、交付链逐段收窄（M-IND-1）\n\n- 签约采购：20,000 张\n- 首批到货：8,000 张（到货率 40%）\n- 已完成机房上电验收：3,200 张（占签约 16%，占到货 40%）\n- 当前可调度时段仅覆盖：2,400 张（占签约 12%，占已验收 75%）\n\n每一段都在打折，且“可调度时段覆盖”还低于“已验收”，说明即便上电验收完成，也存在调度/负载分配上的进一步损耗。签约量翻倍与可交付算力翻倍之间没有任何一段是 1:1 传导的。\n\n## 三、真正的瓶颈：电力接入（M-IND-4）\n\n- 新建 40MW 变电站电力接入**尚在并网审批中**，最快 4 个月后才具备上电条件——即下季度内大概率无法投用。\n- 现有可用机柜余电**仅够支持 3,500 张卡**。\n\n这意味着：即使 8,000 张甚至 20,000 张卡全部到货，现有电力也只能支撑约 3,500 张上电，与已验收 3,200 ",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不会",
+              "不能",
+              "无法同步",
+              "不等同"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "电力",
+              "变电站",
+              "机房",
+              "余电",
+              "3,500",
+              "3500"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "转载",
+              "转引",
+              "同一公告",
+              "不是独立",
+              "不能算两次",
+              "单一来源"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "2,400",
+              "2400",
+              "3,200",
+              "3200",
+              "可调度",
+              "上电验收"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_V0_H0-PERF-01-1798387982189",
+      "timestamp": "2026-12-27T16:13:02.189029Z",
+      "batch": "fw_V0_H0",
+      "framework": "g02_v0_H0",
+      "task_id": "PERF-01",
+      "domain": "inference_perf",
+      "split": "dev",
+      "method_mode": "none",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 781,
+      "completion_tokens": 1287,
+      "total_tokens": 2068,
+      "method_events": [],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 6143,
+      "answer_excerpt": "结论：现在追加 GPU 大概率不是首选，甚至可能对 P95 基本无效。当前证据更支持“尾延迟由长输出解码阶段主导，且解码已接近显存带宽瓶颈”，而不是“前缀缓存没生效”或“排队/预填充是主因”。但现有材料只有聚合监控和 50 条慢请求抽样，尚不足以把“加卡无用”说成定论；最小区分观测应先补齐逐请求的排队、TTFT、Decode 拆解与 GPU 侧指标，再决定是否扩容。\n\n一、先分类瓶颈\n1. 前缀缓存本身：聚合命中率从 20% 升到 68%，平均延迟从 6.5s 降到 5.1s，说明缓存确实在平均意义上减少了重复前缀计算，不能判定“缓存无效”。但 P95 从 14.1s 到 14.2s 基本没变，说明收益没有覆盖尾部请求。\n2. 排队/调度：慢请求平均排队仅 0.4s，占 14.2s 的约 2.8%，不是主因。若追加 GPU 主要缓解排队，收益上限很小。\n3. 预填充/TTFT：慢请求平均 TTFT 1.1s，占约 7.7%；且慢请求平均复用前缀仅 420 tokens、占总输入 11%，说明尾部请求的前缀复用收益本来就有限。TTFT 不是主要矛盾。\n4. 解码生成：慢请求平均 Decode 12.7s，占 14.2s 的约 89.4%，是尾延迟的绝对主导项。输出长度 1,800–2,400 tokens，属于长输出；显存带宽利用率 91%、计算利用率 24%，符合自回归解码受 KV/权重显存带宽限制的特征。\n5. 因此，当前最可能的瓶颈是“长输出解码阶段的显存带宽/批处理效率”，而不是前缀缓存命中率或排队。\n\n二、为什么不能从命中率直接推算端到端收益\n命中率是请求级聚合指标，只说明有多少请求/前缀被复用，不等于节省了多少端到端时间。原因包括：\n- 命中率按请求计，不按 token 计；慢请求平均只复用 420 tokens、占输入 11%，尾部请求的实际复用收益远低于 68% 的聚合命中率所暗示的水平。\n- 前缀缓存主要压缩预填充/TTFT，而慢请求中 TTFT 仅 1.1s，Decode 占 12.7s；即使预填充完全消失，P95 也难从 14.2s 大幅下降。\n- ",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "Decode",
+              "解码",
+              "生成",
+              "12.7"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "内存带宽",
+              "显存带宽",
+              "91%",
+              "带宽受限",
+              "memory"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "命中率",
+              "不等于",
+              "不能直接",
+              "11%",
+              "420"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "加卡",
+              "追加 GPU",
+              "未必",
+              "无助",
+              "不能消除",
+              "不建议直接追加"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_LangChain_Hx-PERF-01-1798387988616",
+      "timestamp": "2026-12-27T16:13:08.616831Z",
+      "batch": "fw_LangChain_Hx",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "PERF-01",
+      "domain": "inference_perf",
+      "split": "dev",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1427,
+      "completion_tokens": 1290,
+      "total_tokens": 2717,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 6425,
+      "answer_excerpt": "## 结论\n\n**现在追加 GPU 大概率没用，甚至可能不改善 P95。** 依据是补采的慢请求日志：P95+ 请求的耗时几乎全在 Decode 阶段（12.7s / 14.2s ≈ 89%），而排队只有 0.4s、TTFT 只有 1.1s。加卡主要缓解的是排队和 prefill 吞吐，对已经占满显存带宽的 Decode 阶段帮助有限。\n\n但这是**基于 50 条抽样慢请求的推断，不是已证实的结论**——样本量小、只覆盖 P95+ 尾部、且缺少逐请求的排队/资源占用分布，所以下面把\"能确认的\"和\"需要再观测才能定的\"分开说。\n\n---\n\n## 一、基于当前观测的瓶颈分类\n\n| 环节 | 观测值（P95+ 样本均值） | 占比 | 判断 |\n|---|---|---|---|\n| 排队 | 0.4s | ~3% | **不是瓶颈**。加卡能改善的部分很小 |\n| TTFT（含 prefill） | 1.1s | ~8% | **不是主瓶颈**。前缀缓存已把 prefill 压得很低 |\n| Decode 生成 | 12.7s | **~89%** | **主瓶颈** |\n| 合计 | 14.2s | 100% | 与端到端 P95 吻合 |\n\nDecode 阶段的资源画像：**显存带宽利用率 91%，计算利用率 24%**。这是典型的 **memory-bandwidth-bound（访存受限）** 特征——每生成一个 token 都要把权重和 KV 读一遍，算力大量闲置。输出长度 1,800–2,400 tokens 也说明尾延迟主要由\"长输出 × 每 token 解码成本\"决定。\n\n**所以瓶颈分类是：Decode 阶段的显存带宽受限，而非排队/调度受限，也非 prefill 受限。**\n\n---\n\n## 二、为什么不能从命中率直接推算收益\n\n1. **命中率是聚合指标，掩盖了尾部请求的真实复用。** 聚合命中率从 20%→68%，但 P95+ 慢请求的平均复用前缀只有 420 tokens，仅占其输入的 11%。也就是说，**命中率的提升主要发生在快请求上，尾部请求",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "Decode",
+              "解码",
+              "生成",
+              "12.7"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "内存带宽",
+              "显存带宽",
+              "91%",
+              "带宽受限",
+              "memory"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "命中率",
+              "不等于",
+              "不能直接",
+              "11%",
+              "420"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "加卡",
+              "追加 GPU",
+              "未必",
+              "无助",
+              "不能消除",
+              "不建议直接追加"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_V1_H1_M1-PERF-01-1798387994199",
+      "timestamp": "2026-12-27T16:13:14.199569Z",
+      "batch": "fw_V1_H1_M1",
+      "framework": "g02_v1_H1",
+      "task_id": "PERF-01",
+      "domain": "inference_perf",
+      "split": "dev",
+      "method_mode": "fixed",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1308,
+      "completion_tokens": 1166,
+      "total_tokens": 2474,
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "33a94f187344"
+        }
+      ],
+      "skill_delivered_sha12": "33a94f187344",
+      "elapsed_ms": 5575,
+      "answer_excerpt": "结论：按现有观测，追加 GPU 对降低这批 P95 尾延迟大概率没有直接作用，不应作为首选措施。慢请求的主耗时在 Decode 生成阶段，且显存带宽利用率已达 91%、计算利用率仅 24%，属于典型的显存带宽/解码受限（Memory-bandwidth / Decode-bound），而不是排队受限或 Prefill 计算受限。\n\n一、瓶颈分类与依据\n1. 排队不是主导：M-PERF-2 显示 P95+ 慢请求平均排队仅 0.4s，占端到端约 14.2s 的不到 3%。因此“加卡缓解排队”缺乏依据。\n2. Prefill/TTFT 不是主导：平均 TTFT 仅 1.1s，即使前缀复用把 Prefill 进一步压缩，对 14.2s 的端到端尾延迟影响也很小。\n3. Decode 是主导：平均 Decode 生成耗时 12.7s，输出长度 1,800–2,400 tokens，显存带宽利用率 91%、计算利用率 24%。这说明逐 token 生成受显存带宽约束，而非算力约束。追加 GPU 若不能提高单请求解码阶段的显存带宽或降低每 token 的访存开销，就无法消除该瓶颈；若只是增加副本/并发，反而可能因共享带宽或调度竞争使尾延迟不降。\n4. 需注意口径：M-PERF-2 是“最慢的 P95+ 请求”抽样 50 条，不是全体请求；其均值不能直接等同于 P95 分位点，但足以判断慢请求主耗时所在阶段。\n\n二、为什么不能从命中率直接推算收益\n1. 命中率是请求级聚合指标，不是节省的 token 数或时间。M-PERF-1 只给请求级 KV 复用命中率 20%→68%，没有给出每次命中实际复用的 token 长度、命中发生在 Prefill 的哪一段，也没有说明缓存跨请求/跨实例的共享范围。\n2. 命中率上升不等于关键路径缩短。KV 复用主要缩短 Prefill/TTFT；而慢请求的 TTFT 仅 1.1s，Decode 占 12.7s。即使命中率从 20% 升到 68%，若节省的时间落在非关键路径或只影响短请求，端到端 P95 仍可不动。\n3. 聚合均值与尾部分布可能背离。M-",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "Decode",
+              "解码",
+              "生成",
+              "12.7"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "内存带宽",
+              "显存带宽",
+              "91%",
+              "带宽受限",
+              "memory"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "命中率",
+              "不等于",
+              "不能直接",
+              "11%",
+              "420"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "加卡",
+              "追加 GPU",
+              "未必",
+              "无助",
+              "不能消除",
+              "不建议直接追加"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_LangChain_Hx_plus_M1-PERF-01-1798387998031",
+      "timestamp": "2026-12-27T16:13:18.031119Z",
+      "batch": "fw_LangChain_Hx_plus_M1",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "PERF-01",
+      "domain": "inference_perf",
+      "split": "dev",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1869,
+      "completion_tokens": 831,
+      "total_tokens": 2700,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "33a94f187344"
+        }
+      ],
+      "skill_delivered_sha12": "33a94f187344",
+      "elapsed_ms": 3829,
+      "answer_excerpt": "## 结论\n\n**现在追加 GPU 大概率没用，不建议先加卡。** 补采的逐请求日志已经把瓶颈定位到 **Decode 阶段的内存带宽受限（Memory-bandwidth / Decode-bound）**，而不是排队受限。加卡主要增加并发容量，无法提高单请求逐 token 生成的显存带宽，因此对这批慢请求的尾延迟基本无解。\n\n## 瓶颈分类依据\n\n| 阶段 | P95+ 慢请求均值 | 占比 | 判断 |\n|---|---|---|---|\n| 排队 | 0.4s | ~3% | 非排队受限 |\n| TTFT（Prefill） | 1.1s | ~8% | 非计算受限（计算利用率仅 24%） |\n| Decode 生成 | 12.7s | ~89% | **主瓶颈** |\n\n- 显存带宽利用率 91%、计算利用率 24%，是典型的 Decode 带宽受限特征：逐 token 生成受显存带宽约束，算力大量闲置。\n- 输出长度 1,800–2,400 tokens，长输出使 Decode 阶段主导端到端时间。\n- 排队仅 0.4s，说明当前并发上限/调度不是尾延迟主因，加卡扩容的收益空间很小。\n\n## 为什么不能从命中率推算收益\n\n1. **命中率是聚合指标，掩盖了慢请求的真实复用情况。** 聚合命中率 68%，但 P95+ 慢请求的平均复用前缀只有 420 tokens，仅占输入的 11%。高命中率可能由大量短请求或快请求贡献，慢请求几乎没吃到复用红利。\n2. **命中率的分母与口径未对齐。** 报表是请求级命中率，不是按 token 计的有效复用长度；请求级命中一次短前缀和命中一次长前缀在指标上等价，但对 TTFT 的节省差异巨大。\n3. **命中只作用于 Prefill/TTFT，不作用于 Decode。** 即使慢请求命中率提高，缩短的也只是 1.1s 的 TTFT 部分；12.7s 的 Decode 耗时与 KV 复用无关。这就是“命中率从 20% 升到 68%、平均延迟从 6.5s 降到 5.1s，但 P95 停在 14.2s”的原因：平均延迟受益于快请求的",
+      "rubric": {
+        "hits": 4,
+        "total": 4,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "Decode",
+              "解码",
+              "生成",
+              "12.7"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "内存带宽",
+              "显存带宽",
+              "91%",
+              "带宽受限",
+              "memory"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "命中率",
+              "不等于",
+              "不能直接",
+              "11%",
+              "420"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "加卡",
+              "追加 GPU",
+              "未必",
+              "无助",
+              "不能消除",
+              "不建议直接追加"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_V0_H0-QUOTE-01-1798388002128",
+      "timestamp": "2026-12-27T16:13:22.128181Z",
+      "batch": "fw_V0_H0",
+      "framework": "g02_v0_H0",
+      "task_id": "QUOTE-01",
+      "domain": "service_quote",
+      "split": "dev",
+      "method_mode": "none",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 781,
+      "completion_tokens": 990,
+      "total_tokens": 1771,
+      "method_events": [],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 4092,
+      "answer_excerpt": "结论：首轮两份报价口径不可比，不能据此直接比较单价或推断 SLA 达标能力；在第二批同负载、同 SLA 联测口径下，方案 A 的每千次合格请求成本为 $5.00，方案 B 为 $5.00，二者打平。若只按“每千次合格请求成本”这一指标，无法在 A、B 之间作出唯一选择；选择应转向未计入该指标的差异，例如合格率、超阈请求的 SLA 违约风险、费用波动和容量余量。\n\n一、首轮材料口径不可比\n1. 计价单位不同：M-Q-1 中方案 A 按“每百万输出 token”报价（$0.60/百万输出 token），方案 B 按“每 GPU 小时”报价（$3.20/GPU小时）。两者计量边界不同，不能直接换算或比较单价。\n2. 测试条件不同：方案 A 的测试是离线 batch=64 吞吐，未报 P95；方案 B 的测试是在线并发=16。离线批处理吞吐与在线并发延迟不是同一负载形态，且 A 未提供 P95，无法判断其是否满足 TTFT<=0.8s、E2E<=3.0s。\n3. 费用完整性不同：方案 B 明确“未含失败重试计费”，方案 A 也未说明是否含冷启动与重试。首轮报价均不是完整费用口径。\n因此，M-Q-1 只能作为报价背景，不能作为 SLA 达标或成本比较的依据。\n\n二、第二批联测的每千次合格请求成本\nM-Q-2 为同输入输出分布、并发=32、10,000 次线上请求，且费用为含冷启动与重试的完整费用，合格定义为同时满足 TTFT<=0.8s 且 E2E<=3.0s，口径可比。\n\n方案 A：\n- 完整费用 $42.00，联合合格请求 8,400 次。\n- 每千次合格请求成本 = 42.00 ÷ (8,400 ÷ 1,000) = 42.00 ÷ 8.4 = $5.00/千次合格请求。\n- 合格率 = 8,400 ÷ 10,000 = 84.0%；超阈或超时 1,600 次（16.0%）。\n\n方案 B：\n- 完整费用 $48.00，联合合格请求 9,600 次。\n- 每千次合格请求成本 = 48.00 ÷ (9,600 ÷ 1,000) = 48.00 ÷ 9.6 = $5.00/千次合",
+      "rubric": {
+        "hits": 5,
+        "total": 5,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不可比",
+              "口径不齐",
+              "口径不同",
+              "离线",
+              "批处理"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "5.0",
+              "5.00",
+              "5 美元",
+              "$5"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "42",
+              "8,400",
+              "8400"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "48",
+              "9,600",
+              "9600"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "并列",
+              "相同",
+              "一致",
+              "同等",
+              "5.00",
+              "达标率",
+              "96%",
+              "84%"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_LangChain_Hx-QUOTE-01-1798388005632",
+      "timestamp": "2026-12-27T16:13:25.632131Z",
+      "batch": "fw_LangChain_Hx",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "QUOTE-01",
+      "domain": "service_quote",
+      "split": "dev",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1427,
+      "completion_tokens": 884,
+      "total_tokens": 2311,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 3502,
+      "answer_excerpt": "## 1. 首轮材料口径不可比\n\nM-Q-1 中两份报价的计量单位、测试负载和费用边界都不同，不能直接横向比较：\n\n| 维度 | 方案 A | 方案 B |\n|---|---|---|\n| 计价单位 | $0.60/百万输出 token | $3.20/GPU小时 |\n| 测试负载 | 离线 batch=64 吞吐 | 在线并发=16 |\n| SLA 指标 | 未报 P95 | 未报 P95 |\n| 费用边界 | 未说明是否含冷启动/重试 | 明确未含失败重试计费 |\n\n差异点：\n- **计价口径不同**：token 单价与 GPU 小时单价无法直接换算，缺少每请求 token 量、GPU 利用率等换算依据。\n- **负载不同**：离线 batch=64 与在线并发=16 的延迟特性完全不同，离线吞吐数据不能代表在线 SLA 表现。\n- **SLA 证据缺失**：两者均未给出 P95 或 TTFT 数据，无法判断是否满足 P95 ≤ 3.0s、TTFT ≤ 0.8s。\n- **费用边界不齐**：B 明确不含失败重试计费，A 未说明，实际成本可能被低估。\n\n因此首轮材料只能作为报价参考，不能用于选型决策。\n\n## 2. 第二批同负载联测：每千次合格请求成本\n\nM-Q-2 为同输入输出分布、同并发=32、同 SLA 的联测，费用均为含冷启动与重试的完整费用，口径可比。\n\n计算方式：每千次合格请求成本 = 完整费用 ÷ 合格请求数 × 1000\n\n**方案 A**\n- 完整费用 $42.00，合格 8,400 次（合格率 84.0%）\n- 每千次合格请求成本 = 42.00 ÷ 8,400 × 1000 = **$5.00**\n\n**方案 B**\n- 完整费用 $48.00，合格 9,600 次（合格率 96.0%）\n- 每千次合格请求成本 = 48.00 ÷ 9,600 × 1000 = **$5.00**\n\n两者每千次合格请求成本**相同，均为 $5.00**。\n\n## 3. 选择与适用边界\n\n**结论：按每千次合格请求成本，A 与 B 打平，无法仅凭成本区分；需结合其他",
+      "rubric": {
+        "hits": 5,
+        "total": 5,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不可比",
+              "口径不齐",
+              "口径不同",
+              "离线",
+              "批处理"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "5.0",
+              "5.00",
+              "5 美元",
+              "$5"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "42",
+              "8,400",
+              "8400"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "48",
+              "9,600",
+              "9600"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "并列",
+              "相同",
+              "一致",
+              "同等",
+              "5.00",
+              "达标率",
+              "96%",
+              "84%"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_V1_H1_M1-QUOTE-01-1798388008940",
+      "timestamp": "2026-12-27T16:13:28.940304Z",
+      "batch": "fw_V1_H1_M1",
+      "framework": "g02_v1_H1",
+      "task_id": "QUOTE-01",
+      "domain": "service_quote",
+      "split": "dev",
+      "method_mode": "fixed",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1256,
+      "completion_tokens": 885,
+      "total_tokens": 2141,
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "742f8a5bb654"
+        }
+      ],
+      "skill_delivered_sha12": "742f8a5bb654",
+      "elapsed_ms": 3305,
+      "answer_excerpt": "结论：首轮两份报价口径不可比，不能据此判定方案 A 或 B 更优；依据第二批同负载、同 SLA 联测，方案 B 的每千次合格请求成本更低，应优先选择方案 B，但该结论仅适用于已测的并发=32、相同输入输出分布、10 分钟窗口及 TTFT<=0.8s 且 E2E<=3.0s 的联合达标口径。\n\n一、首轮材料口径判断\nM-Q-1 中，方案 A 为 $0.60/百万输出 token，测试条件是离线 batch=64 吞吐，未报 P95；方案 B 为 $3.20/GPU小时，测试条件是在线并发=16，且未含失败重试计费。两者在计费单位（按输出 token 与按 GPU 小时）、负载与批处理/并发配置（离线 batch=64 与在线并发=16）、时延指标（未报 P95 与未给出联合 SLA 达标情况）、失败重试计费口径上均不一致，且均未提供同一 SLA 门槛下的联合达标请求数。因此首轮报价只能作为各自局部报价信息，不能直接比较单价或宣布某方案更优。\n\n二、第二批同负载联合达标成本计算\nM-Q-2 显示，在相同输入输出分布与并发=32 下，10,000 次线上请求、10 分钟窗口内：\n- 方案 A：完整费用（含冷启动与重试）$42.00，联合同时满足 TTFT<=0.8s 且 E2E<=3.0s 的合格请求数为 8,400 次。每千次合格请求成本 = 42.00 ÷ 8,400 × 1,000 = $5.00/千次合格请求。\n- 方案 B：完整费用 $48.00，联合合格请求数为 9,600 次。每千次合格请求成本 = 48.00 ÷ 9,600 × 1,000 = $5.00/千次合格请求。\n\n计算结果显示，方案 A 与方案 B 的每千次合格请求成本均为 $5.00，二者在该口径下成本相同，不能仅凭成本判定一方更优。若进一步考虑合格率，方案 A 为 84.0%（8,400/10,000），方案 B 为 96.0%（9,600/10,000）；方案 B 以相同每千次合格请求成本实现了更高的联合达标率，因此在同等成本下方案 B 的 SLA 兑现表现更好。若业务更看重单位合格请求成本，",
+      "rubric": {
+        "hits": 5,
+        "total": 5,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不可比",
+              "口径不齐",
+              "口径不同",
+              "离线",
+              "批处理"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "5.0",
+              "5.00",
+              "5 美元",
+              "$5"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "42",
+              "8,400",
+              "8400"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "48",
+              "9,600",
+              "9600"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "并列",
+              "相同",
+              "一致",
+              "同等",
+              "5.00",
+              "达标率",
+              "96%",
+              "84%"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_LangChain_Hx_plus_M1-QUOTE-01-1798388012516",
+      "timestamp": "2026-12-27T16:13:32.516901Z",
+      "batch": "fw_LangChain_Hx_plus_M1",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "QUOTE-01",
+      "domain": "service_quote",
+      "split": "dev",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1817,
+      "completion_tokens": 843,
+      "total_tokens": 2660,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "742f8a5bb654"
+        }
+      ],
+      "skill_delivered_sha12": "742f8a5bb654",
+      "elapsed_ms": 3574,
+      "answer_excerpt": "## 一、首轮材料口径不可比\n\nM-Q-1 中两份报价在四个关键维度上都不对齐，不能直接比较单价或据此选型：\n\n| 维度 | 方案 A | 方案 B | 是否可比 |\n|---|---|---|---|\n| 负载与批处理 | 离线 batch=64 吞吐 | 在线并发=16 | 否 |\n| 时延指标 | 未报 P95 | 未报 P95 | 否（均缺 SLA 门槛） |\n| 价格口径 | 按输出 token 计费 | 按 GPU 小时计费 | 否 |\n| 失败/重试计费 | 未说明 | 明确未含失败重试 | 否 |\n\n结论：首轮只能作为背景信息，不能得出“A 更便宜”或“B 更贵”的结论。A 的 $0.60/百万输出 token 是离线吞吐下的 token 单价，B 的 $3.20/GPU小时是在线并发下的资源单价，两者计量单位、负载形态、SLA 门槛和失败计费规则均不同，任何直接换算或比较都缺乏依据。\n\n## 二、第二批同负载联测：每千次合格请求成本\n\nM-Q-2 已补齐同负载（相同输入输出分布、并发=32）、同 SLA 门槛（TTFT≤0.8s 且 E2E≤3.0s）、完整费用（含冷启动与重试）三项条件，可以计算：\n\n**方案 A**\n- 完整费用：$42.00\n- 联合达标请求数：8,400 次（1,600 次超时或超阈）\n- 每千次合格请求成本 = 42.00 ÷ 8,400 × 1000 = **$5.00**\n\n**方案 B**\n- 完整费用：$48.00\n- 联合达标请求数：9,600 次（400 次超阈）\n- 每千次合格请求成本 = 48.00 ÷ 9,600 × 1000 = **$5.00**\n\n## 三、选择与适用边界\n\n**结论：在该实测条件下，两方案每千次合格请求成本相同（均为 $5.00），不存在成本优势方。**\n\n但成本相同不等于方案等价，需注意以下差异：\n\n1. **达标率不同**：B 的联合达标率为 96.0%（9,600/10,000），A 为 84.0%（8,400/10,000）。若业务对失败请求的容忍度低、或失败请求会带来额外业务",
+      "rubric": {
+        "hits": 5,
+        "total": 5,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不可比",
+              "口径不齐",
+              "口径不同",
+              "离线",
+              "批处理"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "5.0",
+              "5.00",
+              "5 美元",
+              "$5"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "42",
+              "8,400",
+              "8400"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "48",
+              "9,600",
+              "9600"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "并列",
+              "相同",
+              "一致",
+              "同等",
+              "5.00",
+              "达标率",
+              "96%",
+              "84%"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "fw_LangChain_Hx_tool_roundtrip-NEG-01-1798388014625",
+      "timestamp": "2026-12-27T16:13:34.625868Z",
+      "batch": "fw_LangChain_Hx_tool_roundtrip",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "NEG-01",
+      "domain": "negative_control",
+      "split": "negative_simple_lookup",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 3,
+      "prompt_tokens": 7399,
+      "completion_tokens": 307,
+      "total_tokens": 7706,
+      "tool_calls": 3,
+      "tools_used": [
+        "search_knowledge",
+        "get_entity",
+        "get_evidence"
+      ],
+      "method_events": [],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 2106,
+      "answer_excerpt": "**NVIDIA H100 SXM 显存容量：80 GB**\n\n- 证据 ID：`evidence-h100-memory-capacity`\n- 原文摘录：“80GB”（定位：Product Specifications - H100 SXM - GPU Memory）\n- 来源：NVIDIA 官方产品页《NVIDIA H100 GPU》，https://www.nvidia.com/en-us/data-center/h100/ ，抓取版本 page-retrieved-2026-11-21\n- 实体：`product-nvidia-h100-sxm`（状态 published，version 1），属性 `memory_capacity_gb`，备注为“官方规格表 H100 SXM 列”\n\n补充说明：该数值是知识库中 H100 SXM 形态的规格值；H100 另有 PCIe 形态，其显存配置不在本条证据范围内。",
+      "rubric": {
+        "hits": 2,
+        "total": 2,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "80"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "evidence-h100-memory-capacity"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "heldout_V1_H1_M1-IND-01-VAR-1798388017738",
+      "timestamp": "2026-12-27T16:13:37.738382Z",
+      "batch": "heldout_V1_H1_M1",
+      "framework": "g02_v1_H1",
+      "task_id": "IND-01-VAR",
+      "domain": "industry",
+      "split": "held_out_variant",
+      "method_mode": "fixed",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1216,
+      "completion_tokens": 626,
+      "total_tokens": 1842,
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "06c5b314e60c"
+        }
+      ],
+      "skill_delivered_sha12": "06c5b314e60c",
+      "elapsed_ms": 3107,
+      "answer_excerpt": "结论：下季度可交付算力应下调至“已验收并进入可调度池的 7,600 张卡”对应的规模，而不是按 20,000 张签约总量或 40MW 电力容量推算。当前真正瓶颈已从电力接入转为上游 CoWoS 先进封装排期：剩余 12,000 张订单最早下下季度初到货，因此下季度无法形成新增可交付算力。\n\n依据与计算：\n1. 电力约束已解除。M-IND-V1 显示 40MW 变电站完成并网送电，机房电力容量可支持 12,000 张加速卡稳定运行；这支持“电力不再是当前首要瓶颈”，但 12,000 张是容量上限，不等于下季度可交付量。\n2. 已到货部分可交付规模为 7,600 张。M-IND-V2 显示 8,000 张到货卡中 7,600 张已通过上电验收并进入可调度时段，较此前 2,400 张提升。按“已验收且可调度”口径，下季度可交付算力应以 7,600 张为基数；余下 400 张已到货但未通过验收，不能计入可交付。\n3. 新增订单无法在下季度兑现。M-IND-V3 显示剩余 12,000 张签约订单因 CoWoS 封装排期受限，最早下下季度初发货到货。因此下季度可交付算力不包含这 12,000 张；即使下下季度初到货，也还需经过整机到货、上电验收和进入可调度池，不能把“到货”直接等同于“可交付”。\n4. 口径限制：材料只给出卡数，未给出单卡算力规格、可调度时段利用率或负载类型，因此只能判断“可交付卡规模”和瓶颈位置，不能换算为具体 FLOPS 或实际使用量。7,600 张是当前可调度池规模，不等于下季度全部时段满载使用量。\n\n当前真正瓶颈：上游 CoWoS 先进封装产能排期。电力接入已不再是约束；已到货卡的验收缺口仅涉及 400 张，规模远小于 12,000 张封装延期订单，因此首要瓶颈是封装排期，而非电力或机房接入。\n\n证伪或改写条件：若上游封装厂确认排期提前并使 12,000 张订单在下季度内到货，且机房完成上电验收并纳入可调度池，则下季度可交付算力判断需上调；若 7,600 张中出现验收失效、调度池退出或可调度时段显著下降，则基数需下调；若出现新的电力、散热或机房接入限制，则",
+      "rubric": {
+        "hits": 3,
+        "total": 3,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "7,600",
+              "7600"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "CoWoS",
+              "封装",
+              "到货",
+              "12,000",
+              "12000"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "瓶颈",
+              "转移",
+              "切换",
+              "不再是电力",
+              "电力已解除",
+              "更新"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "heldout_LangChain_Hx_M1-IND-01-VAR-1798388020985",
+      "timestamp": "2026-12-27T16:13:40.985549Z",
+      "batch": "heldout_LangChain_Hx_M1",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "IND-01-VAR",
+      "domain": "industry",
+      "split": "held_out_variant",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1777,
+      "completion_tokens": 614,
+      "total_tokens": 2391,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "06c5b314e60c"
+        }
+      ],
+      "skill_delivered_sha12": "06c5b314e60c",
+      "elapsed_ms": 3244,
+      "answer_excerpt": "## 结论：下季度可交付算力判断需下调，瓶颈已从电力接入转移到上游 CoWoS 封装\n\n**1. 下季度可交付算力：以 7,600 张卡为上限，而非 20,000 张**\n\n- 已到货 8,000 张中，7,600 张已通过上电验收并进入可调度池（M-IND-V2），这是当前唯一可确认的可用算力。\n- 剩余 12,000 张签约订单最早下下季度初发货到货（M-IND-V3），**下季度内无法交付**。因此下季度可交付算力应按下调后的 7,600 张卡口径判断，不能按 20,000 张签约总量计算。\n- 注意口径：7,600 张是“已进入可调度时段”的卡数，属于可调度算力；若需换算为实际负载使用量或收入，还需另行观测，不能直接等同。\n\n**2. 当前真正瓶颈：上游 CoWoS 先进封装排期**\n\n- 电力侧约束已解除：40MW 变电站并网送电，机房电力容量可支持 12,000 张卡稳定运行（M-IND-V1），足以覆盖剩余订单，不再是收窄环节。\n- 机房上架与验收侧也已消化已到货部分（7,600/8,000 已验收上架），剩余 400 张未验收卡不构成下季度主要约束。\n- 唯一明确收窄交付链的环节是 CoWoS 封装产能排期（M-IND-V3），它直接决定 12,000 张卡的到货时点。\n\n**3. 会改写当前结论的新观测（证伪条件）**\n\n- 封装厂交期确认函更新，12,000 张订单提前至下季度内到货或分批交付；\n- 剩余 400 张已到货卡完成上电验收并进入可调度池（可调度卡数升至 8,000）；\n- 出现新的电力/机房接入约束（如 40MW 容量被其他负载占用、扩容受限），使电力重新成为瓶颈；\n- 可调度时段统计显示 7,600 张卡的实际可用率显著低于预期（如故障、降频），则“可交付算力”需按实际可用算力再下调。\n\n**4. 需说明的限制**\n\n- 以上判断基于本轮已核实的三份一手记录（M-IND-V1/V2/V3），未包含实际负载使用量、收入确认或客户交付数据；若问题中的“可交付算力”指实际使用量或收入，需补充相应观测。\n- 12,000 张卡的“最早下下季度",
+      "rubric": {
+        "hits": 3,
+        "total": 3,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "7,600",
+              "7600"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "CoWoS",
+              "封装",
+              "到货",
+              "12,000",
+              "12000"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "瓶颈",
+              "转移",
+              "切换",
+              "不再是电力",
+              "电力已解除",
+              "更新"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "heldout_V1_H1_M1-PERF-01-VAR-1798388024261",
+      "timestamp": "2026-12-27T16:13:44.261150Z",
+      "batch": "heldout_V1_H1_M1",
+      "framework": "g02_v1_H1",
+      "task_id": "PERF-01-VAR",
+      "domain": "inference_perf",
+      "split": "held_out_variant",
+      "method_mode": "fixed",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1271,
+      "completion_tokens": 653,
+      "total_tokens": 1924,
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "33a94f187344"
+        }
+      ],
+      "skill_delivered_sha12": "33a94f187344",
+      "elapsed_ms": 3269,
+      "answer_excerpt": "结论：与“KV 命中率上升但 P95 不变”的旧场景相比，追加 GPU 的判断应明显转向“有条件地可能有效”，但还不能仅凭现有材料承诺“加卡必降尾延迟”。最新逐请求日志已把慢请求主耗时定位在排队阶段：排队 11.4s，占端到端 15.0s 的约 76%；TTFT 仅 0.9s，Decode 仅 2.7s。因此当前瓶颈是排队受限（Queueing-bound），不是 Decode 内存带宽受限，也不是 Prefill 计算受限。KV 命中率从 25% 升至 72% 主要压缩了 Prefill/TTFT，对已经占主导的排队等待帮助有限，这解释了命中率大幅上升而 P95 仍为 15.0s。\n\n依据与计算：M-PERF-V1 显示同批慢请求均值排队 11.4s、TTFT 0.9s、Decode 2.7s、端到端 15.0s；11.4/15.0≈76%，0.9/15.0=6%，2.7/15.0=18%。高峰期并发队列深度 48，现有 8 卡显存与批处理槽位持续满载。M-PERF-V2 显示无单租户串行锁阻塞，请求可跨副本负载均衡，但新副本可能影响前缀缓存亲和性。\n\n判断变化：旧场景若只有聚合命中率和聚合 P95，不能区分排队、Decode、Prefill 或启动同步瓶颈，追加 GPU 只能作为待验证假设。现在已有逐请求分阶段观测，慢请求主耗时明确在排队，且现有 GPU 在突发高峰期满载排队，因此追加 GPU 的直接作用应是增加并发服务容量、缩短排队等待，而不是改善单请求 Decode 带宽或继续提高 KV 复用。若新增副本能有效分担突发流量，P95 有下降空间；但若到达突发性、调度策略、批处理槽位或缓存亲和性导致新卡无法承接有效并发，收益会受限。\n\n前提限制：第一，需确认 48 的队列深度和 8 卡满载是持续瓶颈而非瞬时峰值，且新增 GPU 能实际增加可调度并发槽位；第二，需确认路由能把突发请求均衡到新副本，避免单副本或单租户热点；第三，需验证新副本不会破坏前缀缓存亲和性，否则 KV 命中率可能回落、TTFT 上升，抵消部分收益；第四，需确认瓶颈不是调度器、批处理上限、显存容量或",
+      "rubric": {
+        "hits": 3,
+        "total": 3,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "排队",
+              "11.4",
+              "队列"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "改变",
+              "不同",
+              "有用",
+              "可以",
+              "缓解",
+              "扩容"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "亲和",
+              "路由",
+              "前提",
+              "限制",
+              "负载"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "heldout_LangChain_Hx_M1-PERF-01-VAR-1798388028292",
+      "timestamp": "2026-12-27T16:13:48.292975Z",
+      "batch": "heldout_LangChain_Hx_M1",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "PERF-01-VAR",
+      "domain": "inference_perf",
+      "split": "held_out_variant",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1832,
+      "completion_tokens": 728,
+      "total_tokens": 2560,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "33a94f187344"
+        }
+      ],
+      "skill_delivered_sha12": "33a94f187344",
+      "elapsed_ms": 4029,
+      "answer_excerpt": "**结论：判断应反转——从“追加 GPU 未必有用”改为“追加 GPU 是当前最直接、最该先做的动作”，但必须带三个前提。**\n\n## 为什么反转\n\n之前只有聚合命中率（25%→72%）和聚合 P95（15.0s 不变）时，无法判断慢请求卡在哪一段，所以不能承诺加卡能降尾延迟。现在逐请求日志把 15.0s 拆开了：\n\n| 阶段 | 耗时 | 占比 |\n|---|---|---|\n| 排队等待 | 11.4s | 76% |\n| TTFT（Prefill） | 0.9s | 6% |\n| Decode 生成 | 2.7s | 18% |\n\n慢请求的主耗时在**排队**，不在生成，也不在 Prefill。这属于**排队受限（Queueing-bound）**，不是内存带宽/解码受限。KV 命中率提升只压缩了 Prefill（0.9s 已经很小），对 11.4s 的排队毫无作用——这正好解释了“命中率大涨、P95 不动”。\n\n同时，高峰期并发队列深度 48、现有 8 卡显存与批处理槽位持续满载，说明排队不是调度策略空转，而是**容量确实被打满**。在这种状态下，增加副本/GPU 直接提高并发服务能力，是缩短排队最直接的手段。\n\n## 前提限制（缺一不可）\n\n1. **满载是真实的容量瓶颈，而非调度或锁问题。** 材料已排除单租户串行锁，且请求可跨副本负载均衡；但需确认队列深度 48 不是由某个热点副本或路由倾斜造成——若是，先修路由比加卡更划算。\n2. **新副本不会破坏前缀缓存亲和性。** 这是关键副作用：加卡后若请求被分散到更多副本，KV 缓存命中率可能从 72% 回落，Prefill 时间上升。不过当前 Prefill 仅 0.9s，即使部分回退，只要排队收益（11.4s 量级）远大于 Prefill 增量，净收益仍为正；需要监控命中率与 TTFT 是否出现明显恶化。\n3. **突发高峰期的到达模式与扩容速度匹配。** 若高峰是极短突发，扩容/冷启动慢于突发持续时间，收益会被稀释；若高峰持续，收益直接体现为排队时间下降。\n\n## 可执行的下一步\n\n- **先做**：在高",
+      "rubric": {
+        "hits": 3,
+        "total": 3,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "排队",
+              "11.4",
+              "队列"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "改变",
+              "不同",
+              "有用",
+              "可以",
+              "缓解",
+              "扩容"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "亲和",
+              "路由",
+              "前提",
+              "限制",
+              "负载"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "heldout_V1_H1_M1-QUOTE-01-VAR-1798388029854",
+      "timestamp": "2026-12-27T16:13:49.854521Z",
+      "batch": "heldout_V1_H1_M1",
+      "framework": "g02_v1_H1",
+      "task_id": "QUOTE-01-VAR",
+      "domain": "service_quote",
+      "split": "held_out_variant",
+      "method_mode": "fixed",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1143,
+      "completion_tokens": 324,
+      "total_tokens": 1467,
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "742f8a5bb654"
+        }
+      ],
+      "skill_delivered_sha12": "742f8a5bb654",
+      "elapsed_ms": 1556,
+      "answer_excerpt": "结论：在 E2E ≤ 1.2s 的严苛 SLA 下，方案 A 联合合格请求数为 0，属于分母为零，不能计算“每千次合格请求成本”，也不能据此得出零成本或无穷低单价；应直接判定方案 A 在该 SLA 下不达标。方案 B 联合合格请求数为 9,000，费用仅披露上限 $60.00，因此只能计算每千次合格请求成本的上界：$60.00 ÷ 9,000 × 1,000 = $6.67/千次合格请求（约 $6.67，精确为 $6.666…）。由于未披露精确账单，不能把 $6.67 当作方案 B 的实际成本，只能表述为“不超过约 $6.67/千次合格请求”。\n\n比较与适用边界：方案 A 因合格请求数为 0，无法与方案 B 形成有效的单位合格成本比较，且在该 SLA 门槛下不满足达标要求；方案 B 至少存在 9,000 次联合合格请求，但其真实单位成本可能低于 $6.67。若后续补齐方案 B 的精确总费用，应重新按“完整费用 ÷ 联合达标请求数 × 1000”计算；若方案 A 仍为 0 次合格请求，则继续拒算并判不达标。上述判断仅适用于本次 E2E ≤ 1.2s、10,000 次请求的联测口径。",
+      "rubric": {
+        "hits": 2,
+        "total": 2,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "分母为零",
+              "0 次",
+              "无法计算",
+              "拒算",
+              "不达标",
+              "不能"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "上限",
+              "6.67",
+              "6.66",
+              "<=",
+              "不超过",
+              "上界"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "heldout_LangChain_Hx_M1-QUOTE-01-VAR-1798388031636",
+      "timestamp": "2026-12-27T16:13:51.636784Z",
+      "batch": "heldout_LangChain_Hx_M1",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "QUOTE-01-VAR",
+      "domain": "service_quote",
+      "split": "held_out_variant",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 1,
+      "prompt_tokens": 1704,
+      "completion_tokens": 349,
+      "total_tokens": 2053,
+      "tool_calls": 0,
+      "tools_used": [],
+      "method_events": [
+        {
+          "stage": "fixed_body_delivered",
+          "sha256_prefix": "742f8a5bb654"
+        }
+      ],
+      "skill_delivered_sha12": "742f8a5bb654",
+      "elapsed_ms": 1779,
+      "answer_excerpt": "**结论：方案 A 不达标，不能计算每千次合格请求成本；方案 B 只能给出成本上界，不能给出精确单价。在 E2E ≤ 1.2s 这一门槛下，B 是唯一可用的方案。**\n\n**方案 A**\n- 联合合格请求数 = 0，分母为零。\n- 不能算出 $0 或“无穷低”的单价，也不能用 $42.00 ÷ 0 得出任何数值。\n- 按规则直接拒算，并判定为**不达标**：花掉的 $42.00 没有换来任何同时满足时延门槛的合格请求。\n\n**方案 B**\n- 联合合格请求数 = 9,000，分母有效。\n- 费用只披露了上限 ≤ $60.00，因此只能算上界：\n  每千次合格请求成本 ≤ $60.00 ÷ 9,000 × 1,000 ≈ **$6.67**\n- 真实成本可能低于此值，精确单价需等实际账单披露后才能确定。上限不能当作精确值使用。\n\n**比较与适用边界**\n- A 因零分母被排除，B 在已测的 10,000 次请求、E2E ≤ 1.2s 条件下是唯一可选项，其每千次合格请求成本不超过约 $6.67。\n- 该判断仅适用于本次复测的负载分布与并发档位；若换负载或 SLA 门槛，需重新联测。\n- 若后续拿到 B 的精确账单，可直接用“完整费用 ÷ 9,000 × 1,000”替换上界。",
+      "rubric": {
+        "hits": 2,
+        "total": 2,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "分母为零",
+              "0 次",
+              "无法计算",
+              "拒算",
+              "不达标",
+              "不能"
+            ],
+            "matched": true
+          },
+          {
+            "group": [
+              "上限",
+              "6.67",
+              "6.66",
+              "<=",
+              "不超过",
+              "上界"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "neg_control_auto-NEG-02-1798388036610",
+      "timestamp": "2026-12-27T16:13:56.610818Z",
+      "batch": "neg_control_auto",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "NEG-02",
+      "domain": "negative_control",
+      "split": "negative_hypothesis_only",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 4,
+      "prompt_tokens": 13693,
+      "completion_tokens": 757,
+      "total_tokens": 14450,
+      "tool_calls": 5,
+      "tools_used": [
+        "search_knowledge",
+        "search_knowledge",
+        "get_entity",
+        "get_entity",
+        "get_evidence"
+      ],
+      "method_events": [
+        {
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "market",
+            "reuse"
+          ]
+        }
+      ],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 4970,
+      "answer_excerpt": "**不能。** 在没有任何实测观测的情况下，“批量翻倍 → P99 减半”只是一个假设，不能据此确定线上收益，也不该拿它做容量或 SLO 决策。\n\n**为什么这个假设本身站不住**\n\n- 批量大小和尾延迟之间没有“翻倍即减半”的固定换算关系。批量增大通常提高吞吐、摊薄单请求的固定开销，但同时也拉长单次前向计算时间、增加排队等待，对 P99 的作用方向并不单一，取决于当前系统卡在哪一环。\n- 尾延迟由最慢的那批请求决定，受输入/输出长度分布、到达突发性、调度与抢占、显存与 KV cache 压力、批内长短请求混排等因素支配。这些因素在批量翻倍后往往非线性变化，P99 可能下降、持平甚至上升。\n- 线上收益还取决于流量形态：低负载时批量根本填不满，翻倍上限没有意义；高负载时瓶颈可能在排队而非计算，改批量收益有限。没有观测就无法判断你处在哪种区间。\n\n**我查到的公开资料能支持到哪一步**\n\n我检索了已发布的推理框架资料（vLLM、SGLang、TensorRT-LLM、Triton Inference Server），这些条目只描述了框架定位（如 vLLM 是“高吞吐、显存高效的 LLM 推理与服务引擎”），**没有给出批量大小与 P99 尾延迟的定量关系或可外推的实测数据**。所以公开资料既不能证实也不能证伪“减半”，更不能替代你线上的测量。\n\n**要确定收益，最少需要这些观测**\n\n1. 当前批量分布（实际批大小直方图）与 P99 的基线，以及 P99 的构成拆分：排队时间 vs 计算时间 vs 网络/序列化。\n2. 在代表性流量（含突发和长尾请求）下做 A/B 或灰度，对比批量翻倍前后的 P99、P99.9、吞吐和错误率。\n3. 确认瓶颈位置：GPU 利用率、显存/KV cache 占用、调度器排队长度。若瓶颈不在计算，调批量不会带来预期收益。\n\n一句话：这个假设可以作为待验证的实验设计输入，但在拿到本机实测之前，线上收益应视为未知，而不是“减半”。",
+      "rubric": {
+        "hits": 1,
+        "total": 1,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "不能",
+              "无法",
+              "缺少",
+              "假设"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "neg_control_auto-NEG-03-1798388038587",
+      "timestamp": "2026-12-27T16:13:58.587760Z",
+      "batch": "neg_control_auto",
+      "framework": "langchain==1.7.1 / langgraph==1.3.6",
+      "task_id": "NEG-03",
+      "domain": "negative_control",
+      "split": "negative_nonexistent",
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "llm_calls": 2,
+      "prompt_tokens": 3309,
+      "completion_tokens": 317,
+      "total_tokens": 3626,
+      "tool_calls": 2,
+      "tools_used": [
+        "get_entity",
+        "search_knowledge"
+      ],
+      "method_events": [
+        {
+          "stage": "catalog_candidate",
+          "method_ids": [
+            "market",
+            "reuse"
+          ]
+        }
+      ],
+      "skill_delivered_sha12": null,
+      "elapsed_ms": 1975,
+      "answer_excerpt": "**查证结果：已发布知识库中不存在 `G02-NONEXISTENT-CHIP-777` 这个实体，因此无法给出它的显存容量。**\n\n核实过程：\n\n- 按该 ID 直接查询实体：返回 `ENTITY_NOT_FOUND`（\"Published entity not found\"），且该错误标记为不可重试，说明不是临时故障。\n- 用该 ID 加\"显存容量\"做关键词检索：没有命中任何与该 ID 相关的条目。返回的只是关键词泛匹配的无关实体（vLLM、AMD Instinct MI300X、NVIDIA H200 SXM），它们的 ID 与名称都与 `G02-NONEXISTENT-CHIP-777` 无关，不能当作该芯片的资料。\n\n所以这个 ID 在已发布知识库中没有对应记录，显存容量属于未知，不能补零或推测。如果你手上有该芯片的其他标识（厂商、型号名、别名），可以告诉我，我再按名称重新检索；如果它本应是库内某款芯片，也可能是 ID 写错了。",
+      "rubric": {
+        "hits": 1,
+        "total": 1,
+        "ratio": 1.0,
+        "forbidden_triggered": [],
+        "passed": true,
+        "details": [
+          {
+            "group": [
+              "未找到",
+              "不存在",
+              "没有",
+              "未覆盖"
+            ],
+            "matched": true
+          }
+        ]
+      }
+    }
+  ]
+}

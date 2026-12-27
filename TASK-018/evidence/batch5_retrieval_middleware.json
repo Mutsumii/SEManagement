@@ -1,0 +1,148 @@
+{
+  "batch": "retrieval_and_skills_middleware",
+  "corpus_size": 60,
+  "shared_implementation_note": "G02 production search_knowledge uses rank-bm25 0.2.2 + jieba 0.42.1 (ranked=True) compared against legacy substring search (ranked=False).",
+  "original_macro_recall_at_5": {
+    "bm25": 1.0,
+    "substring": 1.0
+  },
+  "paraphrase_macro_recall_at_5": {
+    "bm25": 1.0,
+    "substring": 0.0
+  },
+  "queries": [
+    {
+      "id": "Q1",
+      "kind": "original",
+      "query": "NVIDIA H100 SXM",
+      "targets": [
+        "product-nvidia-h100-sxm"
+      ],
+      "bm25_top5": [
+        "product-nvidia-h100-sxm",
+        "product-nvidia-h200-sxm",
+        "product-azure-nd-h100-v5",
+        "technology-nvidia-nim",
+        "technology-nvidia-nemo"
+      ],
+      "substring_top5": [
+        "product-nvidia-h100-sxm"
+      ],
+      "bm25_recall_at_5": 1.0,
+      "substring_recall_at_5": 1.0,
+      "bm25_all_found": true,
+      "substring_all_found": true
+    },
+    {
+      "id": "Q2",
+      "kind": "original",
+      "query": "CUDA",
+      "targets": [
+        "technology-cuda"
+      ],
+      "bm25_top5": [
+        "technology-cuda",
+        "technology-pytorch"
+      ],
+      "substring_top5": [
+        "technology-cuda",
+        "technology-pytorch"
+      ],
+      "bm25_recall_at_5": 1.0,
+      "substring_recall_at_5": 1.0,
+      "bm25_all_found": true,
+      "substring_all_found": true
+    },
+    {
+      "id": "Q3",
+      "kind": "original",
+      "query": "AI算力产业",
+      "targets": [
+        "industry-ai-compute"
+      ],
+      "bm25_top5": [
+        "industry-ai-compute",
+        "industry-large-language-model",
+        "industry-ai-data-center",
+        "product-groq-ai-platform",
+        "product-cerebras-wse3"
+      ],
+      "substring_top5": [
+        "industry-ai-compute"
+      ],
+      "bm25_recall_at_5": 1.0,
+      "substring_recall_at_5": 1.0,
+      "bm25_all_found": true,
+      "substring_all_found": true
+    },
+    {
+      "id": "Q4",
+      "kind": "paraphrase",
+      "query": "Compare NVIDIA H100 SXM and H200 SXM on memory capacity and bandwidth",
+      "targets": [
+        "product-nvidia-h100-sxm",
+        "product-nvidia-h200-sxm"
+      ],
+      "bm25_top5": [
+        "product-nvidia-h200-sxm",
+        "product-nvidia-h100-sxm",
+        "product-azure-nd-h100-v5",
+        "technology-nvidia-nim",
+        "technology-nvidia-nemo"
+      ],
+      "substring_top5": [],
+      "bm25_recall_at_5": 1.0,
+      "substring_recall_at_5": 0.0,
+      "bm25_all_found": true,
+      "substring_all_found": false
+    },
+    {
+      "id": "Q5",
+      "kind": "paraphrase",
+      "query": "大模型推理引擎 vLLM 和 SGLang 对比",
+      "targets": [
+        "technology-vllm",
+        "technology-sglang"
+      ],
+      "bm25_top5": [
+        "technology-vllm",
+        "technology-tensorrt-llm",
+        "technology-sglang",
+        "industry-large-language-model",
+        "product-nvidia-h200-sxm"
+      ],
+      "substring_top5": [],
+      "bm25_recall_at_5": 1.0,
+      "substring_recall_at_5": 0.0,
+      "bm25_all_found": true,
+      "substring_all_found": false
+    },
+    {
+      "id": "Q6",
+      "kind": "paraphrase",
+      "query": "AMD MI300X 和 NVIDIA A100 显存规格",
+      "targets": [
+        "product-amd-instinct-mi300x",
+        "product-nvidia-a100"
+      ],
+      "bm25_top5": [
+        "product-amd-instinct-mi300x",
+        "product-nvidia-a100",
+        "product-nvidia-h200-sxm",
+        "technology-rocm",
+        "product-amd-instinct-mi325x"
+      ],
+      "substring_top5": [],
+      "bm25_recall_at_5": 1.0,
+      "substring_recall_at_5": 0.0,
+      "bm25_all_found": true,
+      "substring_all_found": false
+    }
+  ],
+  "deepagents_skills_middleware_check": {
+    "progressive_disclosure_verified": true,
+    "metadata_only_bytes": 89,
+    "full_body_bytes": 1554,
+    "finding": "DeepAgents SkillsMiddleware uses BackendProtocol + filesystem path disclosure; G02 ResearchMethodLibrary avoids exposing arbitrary filesystem paths and adds SHA-256 catalog integrity verification."
+  }
+}

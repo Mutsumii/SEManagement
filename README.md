@@ -20,9 +20,12 @@ LLM_PROVIDER=openai_compatible
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_API_KEY=你的本地密钥
 LLM_MODEL=你的模型名称
+# 终期 TASK-019：公网公开资料自动补查与受控自动发布闭环（默认可按环境开启/关闭）
+RESEARCH_WEB_COLLECTION_ENABLED=true
+RESEARCH_AUTO_PUBLISH_VERIFIED=true
 ```
 
-如果使用其他 OpenAI 兼容服务，将 `LLM_BASE_URL` 和 `LLM_MODEL` 改成对应服务提供的值。修改 `.env` 后需要重启后端；前端不得使用 Key 环境变量。
+如果使用其他 OpenAI 兼容服务（如 DeepSeek：`LLM_BASE_URL=https://api.deepseek.com`、`LLM_MODEL=deepseek-chat`），将对应项替换为真实值。修改 `.env` 后需要重启后端；前端不得使用 Key 环境变量。开启公网补查后，系统对未知/缺失/陈旧公开事实执行 SSRF 安全抓取、多源原文解析、受控自动核验与幂等发布，并在同轮事务重查后回答；人工锁定、已拒绝及争议冲突项不会被自动覆盖。
 
 ## 启动后端
 

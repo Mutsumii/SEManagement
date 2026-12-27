@@ -1,0 +1,483 @@
+{
+  "scenario": "T3_software_release_freshness",
+  "run_id": "T3_software_release_freshness-2026-12-27T16-02-21-086Z",
+  "query": "开源推理引擎 vLLM 截至今天的最新正式发布版本是什么？有哪些主要更新变化？请给出官方发布记录依据。",
+  "db_before": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [
+      {
+        "entity_id": "technology-vllm",
+        "name": "vLLM",
+        "status": "published",
+        "version": 2,
+        "attributes": [
+          [
+            "software_ecosystem",
+            "vLLM",
+            null,
+            [
+              "ev-web-software-ecosystem-a266f6f77185"
+            ]
+          ],
+          [
+            "context_length",
+            2,
+            "K tokens",
+            [
+              "ev-web-context-length-bb9f4d44e253"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "db_after": {
+    "totals": {
+      "published": 61
+    },
+    "matched": [
+      {
+        "entity_id": "technology-vllm",
+        "name": "vLLM",
+        "status": "published",
+        "version": 3,
+        "attributes": [
+          [
+            "software_ecosystem",
+            "vLLM",
+            null,
+            [
+              "ev-web-software-ecosystem-a266f6f77185"
+            ]
+          ],
+          [
+            "context_length",
+            2,
+            "K tokens",
+            [
+              "ev-web-context-length-bb9f4d44e253"
+            ]
+          ],
+          [
+            "latest_release",
+            "v0.36.0",
+            null,
+            [
+              "ev-web-latest-release-f06b09d45bf3"
+            ]
+          ],
+          [
+            "release_highlight",
+            "1,055 commits from 427 contributors (107 new)",
+            null,
+            [
+              "ev-web-release-highlight-10e596721e51"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "http_status": 200,
+  "elapsed_ms": 26543,
+  "task_id": "task-f0405f62746e",
+  "status": "completed",
+  "summary": "根据 vLLM 官方 GitHub Releases 记录，截至本轮已核实资料，最新正式发布版本为 v0.36.0，发布时间为 2026-12-25T10:21:27Z，且官方记录标注为非预发布版本。官方发布说明目前可核实的主要更新信息是：该版本包含来自 427 名贡献者（其中 107 名为新贡献者）的 1,055 次提交。当前已发布知识库中未找到 v0.36.0 更细粒度的功能、性能或兼容性更新条目，因此不能据此展开具体功能变化。",
+  "sections": [
+    {
+      "title": "最新正式发布版本",
+      "content": "来源事实：vLLM 官方 GitHub Releases 记录显示，Release tag 与 Release name 均为 v0.36.0，发布时间为 2026-12-25T10:21:27Z，Prerelease 字段为 no，官方发布页面为 https://github.com/vllm-project/vllm/releases/tag/v0.36.0。基于该官方记录，可确认 v0.36.0 是当前已核实的最新正式发布版本，而非预发布版本。限制：该结论以本轮已核实的官方发布记录为准；未在已发布知识库中找到晚于 v0.36.0 的正式版本记录。",
+      "citation_ids": [
+        "ev-web-latest-release-f06b09d45bf3"
+      ]
+    },
+    {
+      "title": "主要更新变化",
+      "content": "来源事实：v0.36.0 官方发布说明的 Highlights 部分写明，该版本包含 1,055 commits from 427 contributors (107 new)，即 1,055 次提交、427 名贡献者，其中 107 名为新贡献者。基于事实的分析：这组数据反映该版本的开发与社区贡献规模，但不等于具体功能清单，也不能单独说明性能提升幅度或兼容性变化。信息缺口：当前已发布知识库中未找到 v0.36.0 更细粒度的功能更新、性能改进、模型支持、硬件兼容性或破坏性变更条目，因此无法可靠列出这些具体变化。",
+      "citation_ids": [
+        "ev-web-release-highlight-10e596721e51"
+      ]
+    },
+    {
+      "title": "官方发布记录依据与口径限制",
+      "content": "来源事实：上述版本与发布亮点均来自 vLLM 官方 GitHub Releases Feed，来源标题为 v0.36.0，URL 为 https://github.com/vllm-project/vllm/releases.atom，证据定位分别为 release:v0.36.0#summary 与 release:v0.36.0#highlights-1。口径限制：版本判断依据官方发布记录中的 Release tag、发布时间和 Prerelease 字段；更新变化目前仅能引用官方 Highlights 中的提交与贡献者统计，不能将其他模型卡或第三方材料中的 vLLM 兼容性描述当作 vLLM 引擎本身的版本更新内容。",
+      "citation_ids": [
+        "ev-web-latest-release-f06b09d45bf3",
+        "ev-web-release-highlight-10e596721e51"
+      ]
+    }
+  ],
+  "comparison": {
+    "columns": [],
+    "rows": []
+  },
+  "citations": [
+    {
+      "evidence_id": "ev-web-latest-release-f06b09d45bf3",
+      "source_id": "source-web-1b6aa6b25c79e716-03e6931f582d",
+      "source_title": "v0.36.0",
+      "url": "https://github.com/vllm-project/vllm/releases.atom",
+      "locator": "release:v0.36.0#summary",
+      "quote": "Release tag: v0.36.0; Release name: v0.36.0; Published at: 2026-12-25T10:21:27Z; Prerelease: no; Official release page: https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
+      "source_version": "v0.36.0",
+      "captured_at": "2026-12-27T16:02:09.417812Z"
+    },
+    {
+      "evidence_id": "ev-web-release-highlight-10e596721e51",
+      "source_id": "source-web-1b6aa6b25c79e716-03e6931f582d",
+      "source_title": "v0.36.0",
+      "url": "https://github.com/vllm-project/vllm/releases.atom",
+      "locator": "release:v0.36.0#highlights-1",
+      "quote": "v0.36.0 Highlights This release features 1,055 commits from 427 contributors (107 new)!",
+      "source_version": "v0.36.0",
+      "captured_at": "2026-12-27T16:02:09.417812Z"
+    }
+  ],
+  "missing_information": [],
+  "warnings": [
+    "首轮问题，无历史约束修改；需区分正式发布版本与预发布/候选版本，并以官方发布记录为准。",
+    "“截至今天”的版本判断以本轮已核实的官方发布记录为准；若官方后续发布新版本，需要重新查询官方 Releases 记录。",
+    "v0.36.0 的提交数与贡献者数只能说明发布规模，不能直接推导具体功能变化或性能提升。",
+    "知识库覆盖范围：v0.36.0 具体更新条目。当前已发布知识库仅核实到官方发布记录中的版本信息与提交/贡献者统计，未找到可支持具体功能、性能、兼容性或破坏性变更的官方发布说明条目。"
+  ],
+  "steps": [
+    {
+      "step_id": "exec-1",
+      "tool_name": "search_knowledge",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-context-length-bb9f4d44e253",
+        "ev-web-software-ecosystem-a266f6f77185",
+        "evidence-technology-vllm",
+        "evidence-technology-tensorrt-llm",
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+        "evidence-product-groq-ai-platform",
+        "evidence-technology-tensorrt",
+        "evidence-technology-openvino",
+        "evidence-product-aws-inferentia",
+        "evidence-technology-triton-inference-server",
+        "evidence-product-nvidia-l4",
+        "evidence-product-cerebras-wse3"
+      ]
+    },
+    {
+      "step_id": "exec-2",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-context-length-bb9f4d44e253",
+        "ev-web-software-ecosystem-a266f6f77185",
+        "evidence-technology-vllm"
+      ]
+    },
+    {
+      "step_id": "exec-3",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "evidence-technology-vllm",
+        "ev-web-software-ecosystem-a266f6f77185",
+        "ev-web-context-length-bb9f4d44e253"
+      ]
+    },
+    {
+      "step_id": "exec-4",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-architecture-4d4be1ca9a19",
+        "ev-web-compute-precision-e311debd9dba",
+        "ev-web-interconnect-928acb772efd",
+        "ev-web-memory-bandwidth-tb--2cd4b04cf050",
+        "ev-web-memory-capacity-gb-ac24f3b725df",
+        "ev-web-product-intel-gaudi-3-ai-desc-fb0a5f3b",
+        "evidence-product-aws-inferentia",
+        "evidence-product-cerebras-wse3",
+        "evidence-product-groq-ai-platform",
+        "evidence-product-nvidia-l4",
+        "evidence-technology-openvino",
+        "evidence-technology-tensorrt",
+        "evidence-technology-tensorrt-llm",
+        "evidence-technology-triton-inference-server"
+      ]
+    },
+    {
+      "step_id": "exec-requery-5",
+      "tool_name": "get_entity",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-context-length-bb9f4d44e253",
+        "ev-web-latest-release-f06b09d45bf3",
+        "ev-web-release-highlight-10e596721e51",
+        "ev-web-software-ecosystem-a266f6f77185",
+        "evidence-technology-vllm"
+      ]
+    },
+    {
+      "step_id": "exec-requery-6",
+      "tool_name": "get_evidence",
+      "status": "succeeded",
+      "evidence_ids": [
+        "ev-web-latest-release-f06b09d45bf3",
+        "ev-web-release-highlight-10e596721e51"
+      ]
+    }
+  ],
+  "browser_citation_buttons": 6,
+  "browser_evidence_drawer_title": "来源证据",
+  "evidence_detail_api": {
+    "url": "http://127.0.0.1:5173/api/v1/evidence/ev-web-latest-release-f06b09d45bf3",
+    "status": 200,
+    "ok": true,
+    "source_url": "https://github.com/vllm-project/vllm/releases.atom",
+    "locator": "release:v0.36.0#summary"
+  },
+  "web_acquisition": {
+    "state": "auto_published_and_requeried",
+    "executed": true,
+    "gap_count": 1,
+    "published_entity_ids": [
+      "technology-vllm"
+    ],
+    "published_evidence_ids": [
+      "ev-web-latest-release-f06b09d45bf3",
+      "ev-web-release-highlight-10e596721e51"
+    ],
+    "pending_candidate_ids": [
+      "cand-web-c0fe49a9148e62668617"
+    ],
+    "gaps": [
+      {
+        "target": "vLLM",
+        "trigger": "model_request_material",
+        "missing_fields": [
+          "software_ecosystem"
+        ],
+        "freshness": true,
+        "queries": [
+          "vLLM official release notes latest version",
+          "vLLM github releases changelog"
+        ],
+        "candidates_discovered": [
+          {
+            "url": "https://github.com/vllm-project/vllm/releases.atom",
+            "title": "vllm-project/vllm Official GitHub Releases Feed",
+            "discovery_method": "github_releases_feed",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://api.github.com/repos/vllm-project/vllm/releases?per_page=5",
+            "title": "vllm-project/vllm Official GitHub Releases API",
+            "discovery_method": "github_api",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://huggingface.co/Infomaniak-AI/vllm-translategemma-4b-it/raw/main/README.md",
+            "title": "HuggingFace Official Model Card: Infomaniak-AI/vllm-translategemma-4b-it",
+            "discovery_method": "huggingface_api",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://huggingface.co/docs/transformers/community_integrations/vllm",
+            "title": "Official ref from Wikipedia:Hugging Face",
+            "discovery_method": "wikipedia_official_ref",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://huggingface.co/rdtand/Qwen3.6-35B-A3B-PrismaQuant-4.75bit-vllm/raw/main/README.md",
+            "title": "HuggingFace Official Model Card: rdtand/Qwen3.6-35B-A3B-PrismaQuant-4.75bit-vllm",
+            "discovery_method": "huggingface_api",
+            "authority_tier": "official_primary"
+          },
+          {
+            "url": "https://huggingface.co/vllm/tiny-random-LlamaForCausalLM/raw/main/README.md",
+            "title": "HuggingFace Official Model Card: vllm/tiny-random-LlamaForCausalLM",
+            "discovery_method": "huggingface_api",
+            "authority_tier": "official_primary"
+          }
+        ],
+        "fetch_attempts": [
+          {
+            "url": "https://github.com/vllm-project/vllm/releases.atom",
+            "discovery_method": "github_releases_feed",
+            "authority_tier": "official_primary",
+            "ok": true,
+            "final_url": "https://github.com/vllm-project/vllm/releases.atom",
+            "status_code": 200,
+            "content_type": "application/atom+xml; charset=utf-8",
+            "title": "v0.36.0",
+            "block_count": 31,
+            "fetch_method": "httpx",
+            "prompt_injection_detected": false,
+            "verified": true,
+            "auto_publish_eligible": true,
+            "verified_fact_count": 3,
+            "rejected_fact_count": 0,
+            "persist_status": "auto_published",
+            "entity_id": "technology-vllm",
+            "published_evidence_ids": [
+              "ev-web-latest-release-f06b09d45bf3",
+              "ev-web-release-highlight-10e596721e51"
+            ]
+          }
+        ],
+        "status": "auto_published",
+        "entity_id": "technology-vllm",
+        "entity_name": "vLLM",
+        "entity_type": "technology",
+        "version": 3,
+        "source_id": "source-web-1b6aa6b25c79e716-03e6931f582d",
+        "source_url": "https://github.com/vllm-project/vllm/releases.atom",
+        "source_title": "v0.36.0",
+        "document_id": "doc-web-1b6aa6b25c79e716-03e6931f582d",
+        "published_attributes": [
+          "latest_release",
+          "release_highlight"
+        ],
+        "published_evidence_ids": [
+          "ev-web-latest-release-f06b09d45bf3",
+          "ev-web-release-highlight-10e596721e51"
+        ],
+        "pending_candidate_ids": [
+          "cand-web-c0fe49a9148e62668617"
+        ],
+        "conflict_count": 1,
+        "skipped_rejected_count": 0,
+        "source_reused": false,
+        "policy_version": "auto_verify_v1",
+        "verifier_actor": "system:auto_verifier"
+      }
+    ],
+    "requery": {
+      "requeried_entity_ids": [
+        "technology-vllm"
+      ],
+      "requeried_evidence_ids": [
+        "ev-web-latest-release-f06b09d45bf3",
+        "ev-web-release-highlight-10e596721e51"
+      ],
+      "tool_calls_used": 2
+    }
+  },
+  "llm_calls": [
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "aa3f01e2-2c0e-4411-b972-cd302c3550be",
+      "prompt_tokens": 1314,
+      "completion_tokens": 261,
+      "total_tokens": 1575,
+      "latency_ms": 1441,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "bf16b7d3-fc57-4422-821b-66d3242fcd79",
+      "prompt_tokens": 4576,
+      "completion_tokens": 66,
+      "total_tokens": 4642,
+      "latency_ms": 710,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "26bb53db-e815-4a13-8d75-d812a3a4f404",
+      "prompt_tokens": 7052,
+      "completion_tokens": 38,
+      "total_tokens": 7090,
+      "latency_ms": 647,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "c2cc2ed9-050d-445c-a2c4-089257e7abea",
+      "prompt_tokens": 7167,
+      "completion_tokens": 48,
+      "total_tokens": 7215,
+      "latency_ms": 928,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "8af874ed-740b-4fdc-9a5c-0ac6e80858fc",
+      "prompt_tokens": 7776,
+      "completion_tokens": 81,
+      "total_tokens": 7857,
+      "latency_ms": 570,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "8a523e29-e68b-47b4-a388-11b6b8b8f8af",
+      "prompt_tokens": 9052,
+      "completion_tokens": 101,
+      "total_tokens": 9153,
+      "latency_ms": 1072,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "06e61070-1328-450d-9655-d3e0f51d7f94",
+      "prompt_tokens": 9120,
+      "completion_tokens": 66,
+      "total_tokens": 9186,
+      "latency_ms": 1188,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "15425190-dec7-4d1e-b215-15f5e16aad72",
+      "prompt_tokens": 7687,
+      "completion_tokens": 2133,
+      "total_tokens": 9820,
+      "latency_ms": 6157,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "response_id": "5603afc4-d07a-453d-a997-183caded1811",
+      "prompt_tokens": 6298,
+      "completion_tokens": 887,
+      "total_tokens": 7185,
+      "latency_ms": 3604,
+      "attempt": 1,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "screenshots": [
+    "evidence/019/t3_vllm_release_report.png",
+    "evidence/019/t3_vllm_release_citation.png"
+  ]
+}
