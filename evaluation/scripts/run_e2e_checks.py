@@ -12,6 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+BACKEND_ROOT = ROOT / "backend"
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
 
 from tests.support.http_api import post_json, probe_health
 from tests.support.paths import RESULTS_DIR
@@ -116,13 +119,26 @@ def run_governance_case() -> dict:
         and evidence_status == 200
         and evidence_body.get("data", {}).get("locator") == "e2e#overview"
     )
+    cleanup_status = "SKIPPED"
+    try:
+        from app.services.maintenance import archive_entities
+
+        archived = archive_entities(
+            [entity_id],
+            actor="e2e-runner",
+            note="Archive synthetic governance fixture after verification",
+        )
+        cleanup_status = "PASS" if archived == [entity_id] else "SKIPPED"
+    except Exception:
+        cleanup_status = "FAIL"
     return {
         "case_id": "E2E-B",
-        "status": "PASS" if ok else "FAIL",
+        "status": "PASS" if ok and cleanup_status == "PASS" else "FAIL",
         "entity_id": entity_id,
         "before_publish_http": before_status,
         "after_publish_http": after_status,
         "evidence_http": evidence_status,
+        "cleanup_status": cleanup_status,
         "detail": {
             "before": before_body,
             "after": after_body,

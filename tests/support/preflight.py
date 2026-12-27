@@ -10,6 +10,8 @@ from pathlib import Path
 
 from tests.support.paths import REQUIRED_ENV_ASSIGNMENTS, ROOT
 
+REQUIRED_NODE_MAJOR = "26"
+
 
 def read_text(path: Path) -> str:
     if not path.exists():
@@ -53,7 +55,7 @@ def node_status() -> tuple[bool, str]:
     )
     raw = (completed.stdout or completed.stderr).strip()
     major = raw.lstrip("v").split(".", 1)[0] if raw else ""
-    return major == "20", raw or "node 没有输出版本"
+    return major == REQUIRED_NODE_MAJOR, raw or "node 没有输出版本"
 
 
 def env_example_status() -> tuple[bool, str]:
@@ -82,8 +84,8 @@ def nvmrc_status() -> tuple[bool, str]:
     text = read_text(path).strip()
     if not text:
         return False, ".nvmrc 缺失"
-    if text != "20" and not text.startswith("20."):
-        return False, f".nvmrc 为 {text}，冻结主版本是 20"
+    if text != REQUIRED_NODE_MAJOR and not text.startswith(f"{REQUIRED_NODE_MAJOR}."):
+        return False, f".nvmrc 为 {text}，冻结主版本是 {REQUIRED_NODE_MAJOR}"
     return True, text
 
 
@@ -137,7 +139,9 @@ def collect_start_blockers() -> list[str]:
         blockers.append(f"Python 运行时是 {python_actual}，冻结基线是 Python 3.11.x")
     node_ok, node_actual = node_status()
     if not node_ok:
-        blockers.append(f"Node.js 是 {node_actual}，冻结主版本是 Node.js 20")
+        blockers.append(
+            f"Node.js 是 {node_actual}，冻结主版本是 Node.js {REQUIRED_NODE_MAJOR}"
+        )
     if not backend_defines_app():
         blockers.append("backend/app/main.py 没有 FastAPI( 应用，后端无法按 127.0.0.1:8000 启动")
     frontend_ok, frontend_actual = frontend_status()

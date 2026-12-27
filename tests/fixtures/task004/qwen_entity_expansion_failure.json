@@ -1,0 +1,9 @@
+{
+  "attempt": "在已发布的 product-qwen2.5-7b-instruct-config-context 上，通过现有 revise 接口追加 qcard.context 属性并绑定 ev-qwen2.5-qcard-context，随后撤销该属性",
+  "expected_result": "被现有契约拒绝，不伪装为可无损完成",
+  "observed_error": {
+    "code": "VALIDATION_ERROR",
+    "message": "修订替换体没有携带新的 source/evidence；新增属性无法绑定属于另一实体或其他属性的不可变 Evidence。即使带空 evidence_ids，修订实现也会以 Fact changes require new evidence via coordinated import/revision contract 拒绝新增属性。"
+  },
+  "interpretation": "现有合同的限制是真实的工程约束，不是测试夹具错误。TASK-004 因而采用两个明确命名的独立陈述实体作为最小适配，并保留该失败样例供外部复核。"
+}

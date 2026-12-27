@@ -189,6 +189,7 @@ class ResearchPlanner:
         request: AgentRequest,
         *,
         timeout_seconds: float | None = None,
+        verified_history: dict[str, Any] | None = None,
     ) -> ResearchPlanContext:
         history_dicts = [m.model_dump(mode="json") for m in request.conversation_history]
         constraints_dict = request.constraints.model_dump(mode="json")
@@ -197,6 +198,7 @@ class ResearchPlanner:
             query=request.query,
             conversation_history=history_dicts,
             constraints=constraints_dict,
+            verified_history=verified_history,
         )
 
         raw = self.model_client.complete_json(

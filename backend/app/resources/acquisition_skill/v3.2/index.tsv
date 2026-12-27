@@ -1,0 +1,7 @@
+id	file	use
+seek	references/seek.md	不清楚该搜什么、结果偏题、需要反方依据
+authority	references/authority.md	找能回答当前主张的第一手来源
+read	references/read.md	处理正文、表格、配置、版本及脚注
+extract	references/extract.md	把原文拆成可独立审核的提案，处理新术语
+verify	references/verify.md	判断独立性、冲突、转述与外推
+refresh	references/refresh.md	处理修订、重复、失踪与持续维护

@@ -16,6 +16,7 @@ def recommend_entities(args: RecommendEntitiesInput) -> ToolResult:
     data = {
         "status": recommendation["status"],
         "target_entity_type": recommendation["target_entity_type"],
+        "recommendation_task_id": result.get("task_id"),
         "normalized_requirements": recommendation["normalized_requirements"],
         "ranking_method": recommendation["ranking_method"],
         "candidate_count": len(candidates),

@@ -5,6 +5,7 @@ export interface ResearchRequest {
   conversation_history?: HistoryMessage[]
   constraints?: { focus?: string[]; deployment_context?: string | null; must_include_evidence?: boolean }
   recommendation_context?: RecommendationContext
+  previous_result_ref?: string
 }
 
 export interface RecommendationConstraint {
@@ -64,7 +65,7 @@ interface ResearchResult {
   }>
   steps: Array<{
     step_id: string
-    tool_name: 'search_knowledge' | 'get_entity' | 'get_evidence' | 'compare_entities'
+    tool_name: 'search_knowledge' | 'get_entity' | 'get_evidence' | 'compare_entities' | 'recommend_entities'
     status: 'succeeded' | 'failed' | 'skipped'
     input_summary: string
     output_summary: string
@@ -105,6 +106,7 @@ export interface RecommendationResult {
     unknowns: string[]
   }
   ranking_method: 'none' | 'rule_based'
+  recommendation_task_id?: string | null
   candidates: RecommendationCandidate[]
   excluded_candidates: Array<Record<string, unknown>>
   explanation: string
@@ -116,7 +118,7 @@ export interface InteractionState {
 }
 export type ResearchResponse = ResearchResult & (
   { status: 'completed' | 'partial'; error: null } | { status: 'failed'; error: AgentError }
-) & { interaction?: InteractionState; recommendation?: RecommendationResult }
+) & { result_ref?: string | null; interaction?: InteractionState; recommendation?: RecommendationResult }
 export type EntityType = 'industry' | 'product' | 'technology'
 export type EntityStatus = 'draft' | 'pending_review' | 'published' | 'archived'
 export interface Attribute {

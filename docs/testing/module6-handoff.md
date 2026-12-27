@@ -68,7 +68,7 @@ python scripts/redeploy_verify.py --junit evaluation/results/pytest-junit.xml
 ## 9. 已知限制
 
 - 后端、前端、依赖清单和知识样本尚未交付，端到端与性能测试不能执行。
-- 本机若不是 Python 3.11 和 Node.js 20，门禁会失败。测试工具可以在当前解释器上检查契约，这不替代运行基线。
+- 本机若不是 Python 3.11 和 Node.js 26，门禁会失败。测试工具可以在当前解释器上检查契约，这不替代运行基线。
 - `.python-version` 和 `.nvmrc` 需要成员 1 写入团队实际验证过的版本。这里没有猜测补丁号。
 - 自动判定不把 `must_not_claim` 的自然语言核对当成已经完成。
 

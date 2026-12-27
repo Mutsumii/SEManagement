@@ -87,7 +87,6 @@ test('live research response is rendered consistently in the browser', async ({ 
 
 test('recommendation mode renders structured requirement results', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: '智能推荐', exact: true }).click()
   await page.locator('#research-query').fill(
     '为70B大模型推理选择显存至少80GB、功耗不超过750W、优先低功耗的方案。',
   )
@@ -103,8 +102,11 @@ test('recommendation mode renders structured requirement results', async ({ page
   const body = await response.json()
   expect(body.recommendation.status).toBe('ranked')
   expect(body.recommendation.candidates.length).toBeGreaterThan(0)
+  expect(body.result_ref).toMatch(/^result_/)
   await expect(page.getByRole('heading', { name: '智能推荐' })).toBeVisible()
   await expect(page.getByText(body.recommendation.candidates[0].name, { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('显存容量不低于 80 GB')).toBeVisible()
+  await expect(page.getByText('并列推荐', { exact: true })).toHaveCount(2)
   await expect(page.getByRole('button', { name: '更重视显存' })).toBeVisible()
   await expect(page.getByRole('button', { name: '更重视低功耗' })).toBeVisible()
   const feedbackPromise = page.waitForResponse(
@@ -119,6 +121,41 @@ test('recommendation mode renders structured requirement results', async ({ page
   const memoryRow = page.getByRole('row', { name: /memory_capacity_gb/ })
   await expect(memoryRow).toContainText('80')
   await expect(memoryRow).not.toContainText('未找到可靠数据')
+  await expect(page.getByText('信息缺口与警告')).toHaveCount(0)
+
+  await page.locator('#research-query').fill('列表第二个')
+  const followupPromise = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/v1/research/run')
+      && response.request().method() === 'POST',
+    { timeout: 30_000 },
+  )
+  await page.getByRole('button', { name: /提交追问/ }).click()
+  const followupResponse = await followupPromise
+  expect(followupResponse.status()).toBe(200)
+  const followupRequest = followupResponse.request().postDataJSON()
+  expect(followupRequest.previous_result_ref).toBe(body.result_ref)
+  expect(followupRequest.query).toBe('列表第二个')
+})
+
+test('natural language explanation is handled by agent research', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#research-query').fill('为什么选择 NVIDIA H100 SXM？')
+  const responsePromise = page.waitForResponse(
+    (response) =>
+      response.url().includes('/api/v1/research/run')
+      && response.request().method() === 'POST',
+    { timeout: 120_000 },
+  )
+  await page.getByRole('button', { name: /开始研究/ }).click()
+  const response = await responsePromise
+  expect(response.status()).toBe(200)
+  const body = await response.json()
+  expect(body.recommendation ?? null).toBeNull()
+  expect(body.summary.length).toBeGreaterThan(20)
+  await expect(page.getByRole('heading', { name: '研究结果' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '智能推荐' })).toHaveCount(0)
+  await expect(page.getByText('工具执行记录')).toHaveCount(0)
 })
 
 test('knowledge page exposes controlled data source update tab', async ({ page }) => {

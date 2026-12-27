@@ -1,5 +1,7 @@
 # 已知问题
 
+> 历史快照：以下记录来自 2026-11-29；其中 Node.js 20 相关项不再代表当前门禁。当前启动预检已使用 Node.js 26。
+
 本文件由 `python scripts/redeploy_verify.py` 在 2026-11-29T13:24:53Z 生成。这里只列出该次结果中不是 PASS 的项。
 
 | defect_id | severity | status | name | owner |

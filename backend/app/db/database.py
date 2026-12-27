@@ -34,6 +34,23 @@ def connect(path=None, *, write=False):
 
 def initialize(path=None):
     with connect(path, write=True) as conn:
+        had_published_entity_evidence = bool(
+            conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='published_entity_evidence'"
+            ).fetchone()
+        )
         for statement in Path(__file__).with_name("schema.sql").read_text(encoding="utf-8").split(";"):
             if statement.strip():
                 conn.execute(statement)
+        if not had_published_entity_evidence:
+            # One-time upgrade for databases published before entity-level
+            # evidence bindings existed. Fresh databases have no rows here;
+            # later versions of direct evidence are bound only by publish().
+            conn.execute(
+                """INSERT OR IGNORE INTO published_entity_evidence
+                   (entity_id,entity_version,evidence_id)
+                   SELECT p.entity_id,p.version,v.evidence_id
+                   FROM published_snapshots p
+                   JOIN evidence v ON v.entity_id=p.entity_id
+                   WHERE v.attribute_id IS NULL"""
+            )

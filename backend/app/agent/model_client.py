@@ -152,12 +152,26 @@ class OpenAICompatibleModelClient:
             ],
             "response_format": {"type": "json_object"},
         }
+        if self.config.llm_max_output_tokens is not None:
+            body["max_tokens"] = self.config.llm_max_output_tokens
 
         max_attempts = 1 + self.config.llm_max_retries
         last_error: LLMUnavailableError | None = None
 
         current_user_prompt = user_prompt
         for attempt in range(1, max_attempts + 1):
+            if self.config.llm_max_input_tokens is not None:
+                input_upper_bound = len(
+                    json.dumps(
+                        body["messages"],
+                        ensure_ascii=False,
+                    ).encode("utf-8")
+                )
+                if input_upper_bound > self.config.llm_max_input_tokens:
+                    raise LLMUnavailableError(
+                        "LLM input exceeds the configured hard byte upper bound.",
+                        retryable=False,
+                    )
             try:
                 raw_response = self._post_json(url, headers, body, effective_timeout)
                 content = self._extract_message_content(raw_response)

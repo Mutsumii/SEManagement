@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from ..db.database import connect
 from ..db.repositories import knowledge as repo
+from .ontology import get_ontology_registry
 
 
 class RecommendationError(Exception):
@@ -54,9 +55,78 @@ def _attribute_value(attribute: dict) -> Any:
 
 def _constraint_label(constraint: dict) -> str:
     unit = f" {constraint['unit']}" if constraint.get("unit") else ""
-    return (
-        f"{constraint['attribute_key']} {constraint['operator']} "
-        f"{constraint['value']}{unit}"
+    operator_labels = {
+        "eq": "等于",
+        "ne": "不等于",
+        "gt": "高于",
+        "gte": "不低于",
+        "lt": "低于",
+        "lte": "不超过",
+        "in": "属于",
+        "contains": "包含",
+    }
+    attribute = {
+        "memory_capacity_gb": "显存容量",
+        "power_consumption_w": "功耗",
+        "memory_bandwidth_tb_s": "显存带宽",
+        "interconnect": "互联技术",
+        "compute_precision": "计算精度",
+        "software_ecosystem": "软件生态",
+    }.get(constraint["attribute_key"], constraint["attribute_key"])
+    operator = operator_labels.get(
+        constraint["operator"], constraint["operator"]
+    )
+    return f"{attribute}{operator} {constraint['value']}{unit}"
+
+
+_ATTRIBUTE_LABELS = {
+    "memory_capacity_gb": "显存容量",
+    "power_consumption_w": "功耗",
+    "memory_bandwidth_tb_s": "显存带宽",
+    "interconnect": "互联技术",
+    "compute_precision": "计算精度",
+    "software_ecosystem": "软件生态",
+    "price_usd": "价格",
+}
+
+
+def _attribute_label(key: str) -> str:
+    return _ATTRIBUTE_LABELS.get(key, key)
+
+
+def _is_relevant_product(
+    query: str,
+    entity: dict,
+    hard_constraints: list[dict],
+) -> bool:
+    """Avoid presenting unrelated product classes as comparable GPU candidates."""
+
+    constraint_keys = {item.get("attribute_key") for item in hard_constraints}
+    gpu_request = bool(
+        constraint_keys & {"memory_capacity_gb", "power_consumption_w"}
+    ) or any(
+        token in query
+        for token in ("GPU", "显存", "加速卡", "算力卡", "推理部署", "算力方案")
+    )
+    if not gpu_request:
+        return True
+    text = " ".join(
+        str(entity.get(key) or "")
+        for key in ("entity_id", "name", "category", "description")
+    )
+    return any(
+        token in text
+        for token in (
+            "GPU",
+            "加速卡",
+            "加速器",
+            "推理芯片",
+            "训练芯片",
+            "AI芯片",
+            "AI服务器",
+            "计算系统",
+            "超级芯片",
+        )
     )
 
 
@@ -175,14 +245,22 @@ def _parse_requirements(query: str, supplied: dict | None) -> dict[str, Any]:
 
 
 class RecommendationService:
-    def recommend(self, query: str, context: dict | None = None) -> dict[str, Any]:
+    def recommend(
+        self,
+        query: str,
+        context: dict | None = None,
+        *,
+        persist: bool = True,
+    ) -> dict[str, Any]:
         if _MISSING_AS_ZERO_RE.search(query):
             raise RecommendationError(
                 "INVALID_CONSTRAINT",
                 "Missing attributes cannot be treated as zero or excluded as a zero-valued fact.",
             )
         requirements = _parse_requirements(query, context)
-        with connect(write=True) as conn:
+        ontology = get_ontology_registry()
+        connection = connect(write=True) if persist else connect()
+        with connection as conn:
             session_id = requirements.get("session_id")
             if session_id:
                 row = conn.execute(
@@ -223,12 +301,15 @@ class RecommendationService:
                 and not requirements["hard_constraints"]
             ):
                 response = self._clarification_response(query, requirements)
-                self._persist_task(conn, query, requirements, response)
+                if persist:
+                    self._persist_task(conn, query, requirements, response)
                 return response
 
             matched = repo.search(
                 conn, "", [requirements["target_entity_type"]]
             )
+            scoped_match_count = 0
+            synthetic_excluded_count = 0
             candidates: list[dict[str, Any]] = []
             excluded: list[dict[str, Any]] = []
             missing: list[dict[str, Any]] = []
@@ -236,6 +317,10 @@ class RecommendationService:
             evidence_ids: list[str] = []
 
             for _, summary in matched:
+                entity_id = summary["entity_id"]
+                if entity_id.startswith(("product-demo-", "product-e2e-")):
+                    synthetic_excluded_count += 1
+                    continue
                 if summary["entity_id"] in rejected_entity_ids:
                     excluded.append(
                         {
@@ -254,19 +339,17 @@ class RecommendationService:
                 entity = repo.entity(conn, summary["entity_id"])
                 if not entity:
                     continue
-                if entity["entity_id"].startswith(("product-demo-", "product-e2e-")):
-                    warnings.append(
-                        f"已排除合成测试实体 {entity['entity_id']}，它不计入真实推荐结论。"
-                    )
-                    continue
                 if any(
                     token in (entity.get("description") or "").casefold()
                     for token in ("synthetic", "只用于", "仅用于", "合成样例")
                 ):
-                    warnings.append(
-                        f"已排除合成测试实体 {entity['entity_id']}，它不计入真实推荐结论。"
-                    )
+                    synthetic_excluded_count += 1
                     continue
+                if not _is_relevant_product(
+                    query, entity, requirements["hard_constraints"]
+                ):
+                    continue
+                scoped_match_count += 1
                 attrs = _attribute_map(entity)
                 matched_labels: list[str] = []
                 violated_labels: list[str] = []
@@ -277,19 +360,54 @@ class RecommendationService:
                     key = constraint["attribute_key"]
                     label = _constraint_label(constraint)
                     values = attrs.get(key) or []
-                    if not values:
+                    metric_id = ontology.metric_for_attribute(
+                        {"key": key, "display_name": key}
+                    )
+                    metric_evaluation = (
+                        ontology.evaluation_for_constraint(
+                            key,
+                            values,
+                            entity=entity,
+                            target_unit=constraint.get("unit"),
+                        )
+                        if metric_id is not None
+                        else None
+                    )
+                    if not values or (
+                        metric_evaluation is not None
+                        and metric_evaluation.status != "available"
+                    ):
                         unknown_labels.append(label)
                         missing.append(
                             {
                                 "entity_id": entity["entity_id"],
                                 "field": key,
-                                "reason": "已发布知识中没有可用于硬约束判断的属性证据。",
+                                "reason": (
+                                    (
+                                        f"该指标的当前条件不能支持自动判断："
+                                        f"{metric_evaluation.reason}。"
+                                    )
+                                    if metric_evaluation is not None
+                                    else (
+                                        f"当前已发布知识未收录该产品的"
+                                        f"{_attribute_label(key)}结构化参数，"
+                                        "因此无法判断是否满足硬约束。"
+                                    )
+                                ),
                             }
                         )
                         continue
-                    actual = _attribute_value(values[0])
-                    attribute_evidence_ids = list(
-                        dict.fromkeys(values[0].get("evidence_ids") or [])
+                    actual = (
+                        metric_evaluation.value
+                        if metric_evaluation is not None
+                        else _attribute_value(values[0])
+                    )
+                    attribute_evidence_ids = (
+                        list(metric_evaluation.evidence_ids)
+                        if metric_evaluation is not None
+                        else list(
+                            dict.fromkeys(values[0].get("evidence_ids") or [])
+                        )
                     )
                     constraint_values.append(
                         {
@@ -323,7 +441,27 @@ class RecommendationService:
                 for preference in requirements["soft_preferences"]:
                     key = preference["attribute_key"]
                     values = attrs.get(key) or []
-                    value = _attribute_value(values[0]) if values else None
+                    metric_id = ontology.metric_for_attribute(
+                        {"key": key, "display_name": key}
+                    )
+                    metric_evaluation = (
+                        ontology.evaluation_for_constraint(
+                            key,
+                            values,
+                            entity=entity,
+                            target_unit=preference.get("unit"),
+                        )
+                        if metric_id is not None
+                        else None
+                    )
+                    if metric_evaluation is not None:
+                        value = (
+                            metric_evaluation.value
+                            if metric_evaluation.status == "available"
+                            else None
+                        )
+                    else:
+                        value = _attribute_value(values[0]) if values else None
                     status = "available" if value is not None else "missing"
                     if values:
                         candidate_evidence.extend(values[0].get("evidence_ids") or [])
@@ -332,7 +470,11 @@ class RecommendationService:
                             {
                                 "entity_id": entity["entity_id"],
                                 "field": key,
-                                "reason": "已发布知识缺少该偏好维度的可靠数据。",
+                                "reason": (
+                                    f"当前已发布知识缺少该产品的"
+                                    f"{_attribute_label(key)}可靠数据，"
+                                    "因此未参与该项偏好排序。"
+                                ),
                             }
                         )
                     preference_summary.append(
@@ -385,11 +527,34 @@ class RecommendationService:
                 )
 
             ranked = self._rank(candidates, requirements["soft_preferences"])
+            previous_signature: tuple | None = None
+            current_rank = 0
             for index, candidate in enumerate(ranked, start=1):
-                candidate["rank"] = index
+                if requirements["soft_preferences"]:
+                    signature = tuple(
+                        (
+                            item["attribute_key"],
+                            item["direction"],
+                            item["value"],
+                            item["status"],
+                        )
+                        for item in candidate["preference_summary"]
+                    )
+                    if signature != previous_signature:
+                        current_rank = index
+                        previous_signature = signature
+                    candidate["rank"] = current_rank
+                else:
+                    candidate["rank"] = index
                 candidate.pop("_preference_values", None)
 
-            if not matched:
+            if synthetic_excluded_count:
+                warnings.append(
+                    f"已忽略 {synthetic_excluded_count} 个测试实体，"
+                    "它们不计入正式推荐结果。"
+                )
+
+            if not scoped_match_count:
                 rec_status = "no_match"
             elif not ranked:
                 rec_status = "no_match" if excluded else "insufficient_data"
@@ -413,6 +578,25 @@ class RecommendationService:
                 warnings.append("已发布知识缺少可靠价格数据，不能得出最低成本结论。")
 
             missing = self._deduplicate_missing(missing)
+            missing_entity_count = len(
+                {
+                    item["entity_id"]
+                    for item in missing
+                    if item.get("entity_id")
+                }
+            )
+            if len(missing) > 4 and missing_entity_count:
+                missing = [
+                    {
+                        "entity_id": None,
+                        "field": "候选数据覆盖",
+                        "reason": (
+                            f"本轮候选范围中有 {missing_entity_count} 个产品"
+                            "缺少至少一项关键结构化参数，未参与完整排序；"
+                            "系统没有把缺失值当作 0。"
+                        ),
+                    }
+                ]
             citations = self._citations(conn, evidence_ids)
             response = self._response(
                 query=query,
@@ -424,7 +608,8 @@ class RecommendationService:
                 warnings=warnings,
                 citations=citations,
             )
-            self._persist_task(conn, query, requirements, response)
+            if persist:
+                self._persist_task(conn, query, requirements, response)
             return response
 
     @staticmethod
@@ -470,12 +655,18 @@ class RecommendationService:
         preference_parts = []
         for item in preference_summary:
             if item["status"] == "available":
+                attribute = _ATTRIBUTE_LABELS.get(
+                    item["attribute_key"], item["attribute_key"]
+                )
                 preference_parts.append(
-                    f"{item['attribute_key']}={item['value']}"
+                    f"{attribute}={item['value']}"
                 )
             else:
+                attribute = _ATTRIBUTE_LABELS.get(
+                    item["attribute_key"], item["attribute_key"]
+                )
                 preference_parts.append(
-                    f"{item['attribute_key']} 缺失"
+                    f"{attribute}缺失"
                 )
         return (
             f"满足已验证约束：{matched_text}；"
@@ -590,10 +781,6 @@ class RecommendationService:
         warnings: list[str],
         citations: list[dict],
     ) -> dict:
-        candidate_text = "；".join(
-            f"第 {item['rank']} 名 {item['name']}：{item['reason']}"
-            for item in candidates
-        )
         summary = (
             "已完成结构化需求筛选和透明排序。"
             if status == "ranked"
@@ -611,19 +798,6 @@ class RecommendationService:
                 "citation_ids": [],
             }
         ]
-        if candidate_text:
-            all_ids = [
-                evidence_id
-                for candidate in candidates
-                for evidence_id in candidate["evidence_ids"]
-            ]
-            sections.append(
-                {
-                    "title": "候选与排序依据",
-                    "content": candidate_text,
-                    "citation_ids": list(dict.fromkeys(all_ids))[:20],
-                }
-            )
         columns = [
             {"entity_id": item["entity_id"], "name": item["name"]}
             for item in candidates

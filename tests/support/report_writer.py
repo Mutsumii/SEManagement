@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from .preflight import REQUIRED_NODE_MAJOR
+
 OWNERS = {
     "contract-validator": "成员1 张钊",
     "fixed-tasks": "成员6 陈昊",
     "python-version": "成员1 张钊；当前运行环境也需要安装 3.11",
-    "node-version": "成员1 张钊；当前运行环境也需要安装 Node.js 20",
+    "node-version": (
+        f"成员1 张钊；当前运行环境也需要安装 Node.js {REQUIRED_NODE_MAJOR}"
+    ),
     "backend-entry": "成员4 潘阔",
     "frontend-entry": "成员5 王健宇",
     "backend-requirements": "成员4 潘阔",
@@ -124,7 +128,7 @@ def render_test_report(report: dict, pytest_summary: dict, commands: list[str]) 
 | Node.js | {env['node']} |
 | API | {env['api_base']} |
 
-冻结基线是 Python 3.11.x 和 Node.js 20。测试工具可以在其他版本上检查契约和任务文件；这不表示运行环境已经满足基线。
+冻结基线是 Python 3.11.x 和 Node.js {REQUIRED_NODE_MAJOR}。测试工具可以在其他版本上检查契约和任务文件；这不表示运行环境已经满足基线。
 
 ## 执行命令
 

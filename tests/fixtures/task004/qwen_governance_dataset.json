@@ -1,0 +1,119 @@
+{
+  "dataset_version": "1.0",
+  "entities": [
+    {
+      "entity_id": "product-qwen2.5-7b-instruct-config-context",
+      "entity_type": "product",
+      "name": "Qwen2.5-7B-Instruct（配置文件上下文陈述）",
+      "normalized_name": "qwen2.5-7b-instruct config context statement",
+      "aliases": [
+        "Qwen2.5-7B-Instruct",
+        "qconfig.context"
+      ],
+      "category": "大语言模型 · 受审陈述单元",
+      "description": "仅承载同一模型的 qconfig.context 配置陈述，不代表独立模型，也不合并模型卡的扩展上下文条件。",
+      "attributes": [
+        {
+          "attribute_id": "attr-qwen2.5-qconfig-context",
+          "entity_id": "product-qwen2.5-7b-instruct-config-context",
+          "key": "default_config_context_statement",
+          "display_name": "配置文件中的默认位置参数陈述",
+          "value": "中文转述（非逐字原文）：所查默认配置的 max_position_embeddings 为 32768，use_sliding_window 为 false。限制：不能仅凭 sliding_window 开关推断开箱可用长度，也不代表任意服务端部署的默认配置。",
+          "normalized_value": null,
+          "unit": "token",
+          "comparison_key": "default_config_context_statement",
+          "value_type": "string",
+          "evidence_ids": [
+            "ev-qwen2.5-qconfig-context"
+          ],
+          "notes": "原站与版本见关联来源和 Evidence；本条只支持默认配置字段的观察，不推出服务端扩展能力。"
+        }
+      ],
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-12-23T13:23:45Z",
+      "updated_at": "2026-12-23T13:23:45Z"
+    },
+    {
+      "entity_id": "product-qwen2.5-7b-instruct-card-context",
+      "entity_type": "product",
+      "name": "Qwen2.5-7B-Instruct（模型卡上下文陈述）",
+      "normalized_name": "qwen2.5-7b-instruct model card context statement",
+      "aliases": [
+        "Qwen2.5-7B-Instruct",
+        "qcard.context"
+      ],
+      "category": "大语言模型 · 受审陈述单元",
+      "description": "仅承载同一模型的 qcard.context 模型卡陈述，不代表独立模型，也不把扩展说明合并成默认支持能力。",
+      "attributes": [
+        {
+          "attribute_id": "attr-qwen2.5-qcard-context",
+          "entity_id": "product-qwen2.5-7b-instruct-card-context",
+          "key": "model_card_context_conditions",
+          "display_name": "模型卡中的长上下文条件陈述",
+          "value": "中文转述（非逐字原文）：模型卡列出 131072 token 上下文，同时注明当前配置为 32768，并介绍超过该长度时使用 YaRN。限制：未验证具体服务端是否启用扩展，也未测长文本效果；不能由此推出当前服务默认支持 131072。",
+          "normalized_value": null,
+          "unit": "token",
+          "comparison_key": "model_card_context_conditions",
+          "value_type": "string",
+          "evidence_ids": [
+            "ev-qwen2.5-qcard-context"
+          ],
+          "notes": "原站与版本见关联来源和 Evidence；本条只转述模型卡描述及其限制，不证明具体服务端配置。"
+        }
+      ],
+      "status": "pending_review",
+      "version": 1,
+      "created_at": "2026-12-23T13:23:45Z",
+      "updated_at": "2026-12-23T13:23:45Z"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "source-qwen-qconfig",
+      "title": "Qwen2.5-7B-Instruct 配置文件（中文转述资料）",
+      "publisher": "Qwen / Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json",
+      "source_type": "official_doc",
+      "published_at": null,
+      "accessed_at": "2026-12-23T21:23:45+08:00",
+      "source_version": "main · 2026-12-23",
+      "notes": "易变 main 分支；本条保留中文转述、定位和限制，不保存整页原文。"
+    },
+    {
+      "source_id": "source-qwen-qcard",
+      "title": "Qwen2.5-7B-Instruct 模型卡（中文转述资料）",
+      "publisher": "Qwen / Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
+      "source_type": "official_doc",
+      "published_at": null,
+      "accessed_at": "2026-12-23T21:23:45+08:00",
+      "source_version": "main · 2026-12-23",
+      "notes": "易变 main 分支；与配置文件来自同一发布方，不构成独立复测。"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev-qwen2.5-qconfig-context",
+      "source_id": "source-qwen-qconfig",
+      "entity_id": "product-qwen2.5-7b-instruct-config-context",
+      "attribute_id": "attr-qwen2.5-qconfig-context",
+      "locator": "config.json · max_position_embeddings, use_sliding_window",
+      "quote": "中文转述（非逐字原文；原站：https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json；版本/访问日期：main · 2026-12-23）：所查默认配置的 max_position_embeddings 为 32768，use_sliding_window 为 false。限制：不能仅凭 sliding_window 开关推断开箱可用长度；该陈述不代表任何服务端部署的默认配置。",
+      "captured_at": "2026-12-23T21:23:45+08:00",
+      "source_version": "main · 2026-12-23",
+      "notes": "对应 assets25 的 qconfig.context 审阅摘要；非逐字原文。"
+    },
+    {
+      "evidence_id": "ev-qwen2.5-qcard-context",
+      "source_id": "source-qwen-qcard",
+      "entity_id": "product-qwen2.5-7b-instruct-card-context",
+      "attribute_id": "attr-qwen2.5-qcard-context",
+      "locator": "Introduction · Context Length 与 Processing Long Texts",
+      "quote": "中文转述（非逐字原文；原站：https://huggingface.co/Qwen/Qwen2.5-7B-Instruct；版本/访问日期：main · 2026-12-23）：模型卡列出 131072 token 上下文，同时注明当前配置为 32768，并介绍超过该长度时使用 YaRN。限制：未验证具体服务端是否启用扩展，也未测长文本效果；不能由此推出当前服务默认支持 131072。",
+      "captured_at": "2026-12-23T21:23:45+08:00",
+      "source_version": "main · 2026-12-23",
+      "notes": "对应 assets25 的 qcard.context 审阅摘要；非逐字原文。"
+    }
+  ]
+}

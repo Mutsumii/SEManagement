@@ -106,6 +106,7 @@ class AgentRequest(StrictModel):
     )
     constraints: ResearchConstraints = Field(default_factory=ResearchConstraints)
     recommendation_context: dict[str, Any] | None = None
+    previous_result_ref: StableId | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -363,6 +364,7 @@ class RecommendEntitiesResultData(StrictModel):
         "insufficient_data",
     ]
     target_entity_type: EntityType
+    recommendation_task_id: StableId | None = None
     normalized_requirements: RecommendationNormalizedRequirements
     ranking_method: Literal["rule_based", "none"]
     candidate_count: int = Field(ge=0)
@@ -520,6 +522,7 @@ class AgentResponse(StrictModel):
     missing_information: list[MissingInfoItem] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     error: ErrorDetail | None = None
+    result_ref: StableId | None = None
     interaction: dict[str, Any] | None = None
     recommendation: dict[str, Any] | None = None
 

@@ -423,6 +423,42 @@ class ToolRegistry:
         self._record_log(tool_name, args_summary, start, result)
         return result
 
+    def consume_internal_call(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        *,
+        ok: bool,
+        latency_ms: int = 0,
+        warnings: list[str] | None = None,
+        error_code: str | None = None,
+        error_message: str | None = None,
+    ) -> bool:
+        """Charge a host-only read action to the same per-task tool budget.
+
+        Internal actions are kept in the existing audit log with an
+        ``internal:`` prefix.  They are deliberately outside the five public
+        tool names, ToolResult validation, and user Evidence.
+        """
+
+        if not name.startswith("internal:"):
+            raise ValueError("Internal audit actions must use the internal: prefix.")
+        if self._call_count >= self.max_calls:
+            return False
+        self._call_count += 1
+        self._logs.append(
+            ToolCallLog(
+                tool_name=name,
+                arguments_summary=_summarize_arguments(arguments),
+                ok=ok,
+                latency_ms=max(0, int(latency_ms)),
+                warnings=list(warnings or []),
+                error_code=error_code,
+                error_message=error_message,
+            )
+        )
+        return True
+
     def _record_log(
         self,
         tool_name: str,

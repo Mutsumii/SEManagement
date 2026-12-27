@@ -6,7 +6,8 @@ export const researchStatuses = { completed: '已完成', partial: '部分完成
 export const planStatuses = { planned: '已规划', in_progress: '执行中', completed: '已完成', skipped: '已跳过', failed: '失败' }
 export const stepStatuses = { succeeded: '成功', failed: '失败', skipped: '已跳过' }
 export const toolNames = {
-  search_knowledge: '检索知识库', get_entity: '查询实体属性', get_evidence: '定位来源证据', compare_entities: '比较对象',
+  search_knowledge: '检索知识库', get_entity: '查询实体属性', get_evidence: '定位来源证据',
+  compare_entities: '比较对象', recommend_entities: '需求筛选与推荐',
 }
 
 export function formatValue(value: Value | null | undefined): string {

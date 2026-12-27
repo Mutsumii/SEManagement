@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown, ClipboardList, FileText, GitCompareArrows, TriangleAlert } from '@lucide/vue'
 import type { ResearchResponse } from '../types/contracts'
-import { planStatuses, researchStatuses, stepStatuses, toolNames } from '../format'
+import { planStatuses, researchStatuses } from '../format'
 import EvidenceLinks from './EvidenceLinks.vue'
 import ResearchNotes from './ResearchNotes.vue'
 import ComparisonTable from './ComparisonTable.vue'
@@ -24,7 +24,7 @@ defineProps<{ result: ResearchResponse; turnIndex: number }>()
       <div><strong>{{ result.error.message }}</strong><p class="diagnostic">{{ result.error.code }} · {{ result.error.retryable ? '可重试' : '请检查任务或服务状态' }}</p></div>
     </div>
 
-    <details class="process" open>
+    <details v-if="result.plan.length" class="process" open>
       <summary><ClipboardList :size="18" /><strong>研究过程</strong><ChevronDown class="disclosure-icon" :size="17" /></summary>
       <div class="process-content">
         <div>
@@ -36,21 +36,6 @@ defineProps<{ result: ResearchResponse; turnIndex: number }>()
               <span class="tag" :class="{ success: step.status === 'completed', danger: step.status === 'failed' }">{{ planStatuses[step.status] }}</span>
             </li>
           </ol>
-        </div>
-        <div>
-          <h3>工具执行记录</h3>
-          <p v-if="!result.steps.length" class="muted">暂无工具执行记录。</p>
-          <div v-for="step in result.steps" :key="step.step_id" class="execution">
-            <div class="execution-title">
-              <strong>{{ toolNames[step.tool_name] }}</strong>
-              <span class="tag" :class="{ success: step.status === 'succeeded', danger: step.status === 'failed' }">{{ stepStatuses[step.status] }}</span>
-            </div>
-            <code>{{ step.tool_name }}</code>
-            <p v-if="step.input_summary">输入 · {{ step.input_summary }}</p>
-            <p v-if="step.output_summary">输出 · {{ step.output_summary }}</p>
-            <p v-if="step.error" class="error-text">{{ step.error.message }}（{{ step.error.code }}）</p>
-            <EvidenceLinks :ids="step.evidence_ids" :citations="result.citations" />
-          </div>
         </div>
       </div>
     </details>

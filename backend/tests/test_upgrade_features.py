@@ -15,6 +15,16 @@ from app.agent.executor import ExecutionState
 from app.agent.planner import ResearchPlanContext
 from app.agent.result_builder import ResultBuilder
 from app.agent.schemas import CitationItem
+from app.db.database import connect, initialize
+from app.db.repositories import knowledge as knowledge_repo
+from app.services.research_intent import (
+    ENTITY_COMPARISON,
+    ENTITY_EXPLANATION,
+    RECOMMENDATION,
+    classify_research_intent,
+)
+from app.services.recommendation import RecommendationService
+from app.services.recommendation_followup import answer_recommendation_followup
 
 TIMESTAMP = "2026-11-29T00:00:00Z"
 ROOT = Path(__file__).resolve().parents[2]
@@ -543,62 +553,285 @@ def test_recommendation_rejects_missing_values_as_zero(client: TestClient) -> No
     assert response.json()["error"]["code"] == "INVALID_CONSTRAINT"
 
 
-def test_agent_result_builder_preserves_recommendation_and_verified_evidence() -> None:
+def test_research_route_keeps_open_language_in_agent(client: TestClient) -> None:
+    assert classify_research_intent("为什么选择 NVIDIA H100 SXM？") == ENTITY_EXPLANATION
+    assert classify_research_intent("比较 H100 和 H200 的功耗") == ENTITY_COMPARISON
+    assert (
+        classify_research_intent("为70B推理选择显存至少80GB、优先低功耗的方案")
+        == RECOMMENDATION
+    )
+
+    calls: list[str] = []
+
+    def stub_agent(body: dict, _registry) -> dict:
+        calls.append(body["query"])
+        return {
+            "task_id": "task_intent_agent",
+            "status": "completed",
+            "query": body["query"],
+            "summary": "NVIDIA H100 SXM 具备已核实的大模型加速能力，是否适合取决于模型规模和部署条件。",
+            "plan": [],
+            "steps": [],
+            "sections": [],
+            "comparison": {"columns": [], "rows": []},
+            "citations": [],
+            "missing_information": [],
+            "warnings": [],
+            "error": None,
+        }
+
+    client.app.state.research_service = stub_agent
+    try:
+        explanation = client.post(
+            "/api/v1/research/run",
+            json={
+                "query": "为什么选择 NVIDIA H100 SXM？",
+                "recommendation_context": {"session_id": "session-intent"},
+            },
+        )
+        recommendation = client.post(
+            "/api/v1/research/run",
+            json={
+                "query": "为70B推理选择显存至少80GB、优先低功耗的方案",
+                "recommendation_context": {"session_id": "session-intent"},
+            },
+        )
+    finally:
+        del client.app.state.research_service
+
+    assert explanation.status_code == 200
+    assert recommendation.status_code == 200
+    assert calls == [
+        "为什么选择 NVIDIA H100 SXM？",
+        "为70B推理选择显存至少80GB、优先低功耗的方案",
+    ]
+    assert explanation.json().get("recommendation") is None
+    assert recommendation.json().get("recommendation") is None
+    assert "H100" in explanation.json()["summary"]
+
+
+def test_entity_explanation_does_not_bypass_agent_for_legacy_context(
+    client: TestClient,
+) -> None:
+    _publish_fixture(client)
+    calls: list[str] = []
+
+    def stub_agent(body: dict, _registry) -> dict:
+        calls.append(body["query"])
+        return {
+            "task_id": "task_no_fast_explanation_bypass",
+            "status": "completed",
+            "query": body["query"],
+            "summary": "Agent path received the original question.",
+            "plan": [],
+            "steps": [],
+            "sections": [],
+            "comparison": {"columns": [], "rows": []},
+            "citations": [],
+            "missing_information": [],
+            "warnings": [],
+            "error": None,
+        }
+
+    client.app.state.research_service = stub_agent
+    try:
+        response = client.post(
+            "/api/v1/research/run",
+            json={
+                "query": "为什么选择 Upgrade Product A？",
+                "recommendation_context": {"session_id": "session-fast-explain"},
+            },
+        )
+    finally:
+        del client.app.state.research_service
+    assert response.status_code == 200
+    assert calls == ["为什么选择 Upgrade Product A？"]
+    assert response.json().get("recommendation") is None
+
+
+def test_recommendation_followup_uses_previous_result(client: TestClient) -> None:
+    _publish_fixture(client)
+    session_id = "session-recommendation-followup"
+    first = client.post(
+        "/api/v1/recommendations/run",
+        json={
+            "query": "为70B推理选择显存至少40GB、优先低功耗的方案",
+            "recommendation_context": {"session_id": session_id},
+        },
+    )
+    assert first.status_code == 200
+    assert first.json()["recommendation"]["status"] == "ranked"
+
+    body = answer_recommendation_followup("为什么1比2好？", session_id)
+    assert body is not None
+    assert body.get("recommendation") is None
+    assert "Upgrade Product A" in body["summary"]
+    assert "Upgrade Product B" in body["summary"]
+    assert "功耗" in body["summary"]
+    assert body["sections"] == []
+    assert body["citations"]
+
+    conclusion = answer_recommendation_followup("结论是什么？", session_id)
+    assert conclusion is not None
+    assert "本轮结论" in conclusion["summary"]
+
+
+def test_recommendation_followup_explains_tie_honestly(client: TestClient) -> None:
+    session_id = "session-tie-followup"
+    stored = {
+        "task_id": "task_tie_followup",
+        "status": "completed",
+        "query": "为70B推理选择显存至少80GB、优先低功耗的方案",
+        "summary": "已完成推荐",
+        "plan": [],
+        "steps": [],
+        "sections": [],
+        "comparison": {
+            "columns": [
+                {"entity_id": "product-nvidia-h100-sxm", "name": "NVIDIA H100 SXM"},
+                {"entity_id": "product-nvidia-h200-sxm", "name": "NVIDIA H200 SXM"},
+            ],
+            "rows": [
+                {
+                    "dimension": "memory_capacity_gb",
+                    "display_name": "显存容量",
+                    "unit": "GB",
+                    "values": [
+                        {"entity_id": "product-nvidia-h100-sxm", "value": 80, "display_value": "80 GB", "status": "available", "evidence_ids": ["evidence-h100-memory"]},
+                        {"entity_id": "product-nvidia-h200-sxm", "value": 141, "display_value": "141 GB", "status": "available", "evidence_ids": ["evidence-h200-memory"]},
+                    ],
+                },
+                {
+                    "dimension": "power_consumption_w",
+                    "display_name": "功耗",
+                    "unit": "W",
+                    "values": [
+                        {"entity_id": "product-nvidia-h100-sxm", "value": 700, "display_value": "700 W", "status": "available", "evidence_ids": ["evidence-h100-power"]},
+                        {"entity_id": "product-nvidia-h200-sxm", "value": 700, "display_value": "700 W", "status": "available", "evidence_ids": ["evidence-h200-power"]},
+                    ],
+                },
+            ],
+        },
+        "citations": [],
+        "missing_information": [],
+        "warnings": [],
+        "error": None,
+        "recommendation": {
+            "status": "ranked",
+            "target_entity_type": "product",
+            "normalized_requirements": {
+                "goal": "为70B推理选择方案",
+                "hard_constraints": [
+                    {"attribute_key": "memory_capacity_gb", "operator": "gte", "value": 80, "unit": "GB"},
+                    {"attribute_key": "power_consumption_w", "operator": "lte", "value": 750, "unit": "W"},
+                ],
+                "soft_preferences": [
+                    {"attribute_key": "power_consumption_w", "direction": "minimize", "importance": 5, "unit": "W"}
+                ],
+                "unknowns": [],
+            },
+            "ranking_method": "rule_based",
+            "candidates": [
+                {
+                    "rank": 1,
+                    "entity_id": "product-nvidia-h100-sxm",
+                    "name": "NVIDIA H100 SXM",
+                    "eligibility": "eligible",
+                    "matched_constraints": ["显存容量不低于 80GB", "功耗不超过 750W"],
+                    "violated_constraints": [],
+                    "unknown_constraints": [],
+                    "preference_summary": [{"attribute_key": "power_consumption_w", "direction": "minimize", "value": 700, "status": "available"}],
+                    "score": None,
+                    "evidence_ids": ["evidence-h100-power"],
+                    "reason": "满足约束",
+                },
+                {
+                    "rank": 1,
+                    "entity_id": "product-nvidia-h200-sxm",
+                    "name": "NVIDIA H200 SXM",
+                    "eligibility": "eligible",
+                    "matched_constraints": ["显存容量不低于 80GB", "功耗不超过 750W"],
+                    "violated_constraints": [],
+                    "unknown_constraints": [],
+                    "preference_summary": [{"attribute_key": "power_consumption_w", "direction": "minimize", "value": 700, "status": "available"}],
+                    "score": None,
+                    "evidence_ids": ["evidence-h200-power"],
+                    "reason": "满足约束",
+                },
+            ],
+            "excluded_candidates": [],
+            "explanation": "已完成推荐",
+            "evidence_ids": ["evidence-h100-power", "evidence-h200-power"],
+        },
+    }
+    with connect(write=True) as conn:
+        conn.execute(
+            "INSERT INTO recommendation_tasks(task_id,session_id,query,response,created_at) VALUES (?,?,?,?,?)",
+            (stored["task_id"], session_id, stored["query"], json.dumps(stored, ensure_ascii=False), TIMESTAMP),
+        )
+    response = answer_recommendation_followup("为什么1比2好？", session_id)
+    assert response is not None
+    summary = response["summary"]
+    assert "前提并不成立" in summary
+    assert "并列" in summary
+    assert "显存容量 80 GB" in summary
+    assert "显存容量 141 GB" in summary
+    assert "更重视显存容量" in summary
+    assert "NVIDIA H200 SXM" in summary
+    assert response["sections"] == []
+
+
+def test_agent_result_builder_preserves_recommendation_and_verified_evidence(
+    tmp_path: Path, monkeypatch
+) -> None:
+    # Protected delivery revalidates recommendation dependencies against a
+    # current read snapshot, so this unit adapter must provide that snapshot.
+    monkeypatch.setenv("G02_DB_PATH", str(tmp_path / "recommendation-builder.db"))
+    initialize()
+    preview = knowledge_repo.preview(_dataset())
+    assert preview["valid"] is True
+    knowledge_repo.commit_import(preview["preview_id"], "task004-test")
+    knowledge_repo.publish(
+        "upgrade-product-a",
+        "task004-test",
+        "isolated protected-delivery fixture",
+    )
+
     class StubModelClient:
         @staticmethod
         def complete_json(**_kwargs) -> dict:
             raise AssertionError("recommendation result must not depend on LLM synthesis")
 
-    state = ExecutionState(succeeded_calls=1)
-    state.recommendation = {
-        "status": "ranked",
+    query = "为70B模型推理选择显存至少80GB的产品"
+    recommendation_request = {
+        "query": query,
         "target_entity_type": "product",
-        "normalized_requirements": {
-            "goal": "选择显存至少 80GB 的产品",
-            "hard_constraints": [
-                {
-                    "attribute_key": "memory_capacity_gb",
-                    "operator": "gte",
-                    "value": 80,
-                }
-            ],
-            "soft_preferences": [],
-            "unknowns": [],
-        },
-        "ranking_method": "rule_based",
-        "candidates": [
+        "hard_constraints": [
             {
-                "rank": 1,
-                "entity_id": "upgrade-product-a",
-                "name": "Upgrade Product A",
-                "eligibility": "eligible",
-                "matched_constraints": ["memory_capacity_gb gte 80"],
-                "violated_constraints": [],
-                "unknown_constraints": [],
-                "preference_summary": [],
-                "score": None,
-                "evidence_ids": ["upgrade-evidence-a-memory_capacity_gb"],
-                "reason": "满足硬约束。",
+                "attribute_key": "memory_capacity_gb",
+                "operator": "gte",
+                "value": 80,
+                "unit": "GB",
             }
         ],
-        "excluded_candidates": [],
-        "explanation": "已根据已发布知识和证据生成推荐。",
-        "evidence_ids": ["upgrade-evidence-a-memory_capacity_gb"],
+        "soft_preferences": [],
+        "ask_if_underspecified": False,
+        "candidate_limit": 10,
     }
-    state.recommendation_interaction = {"state": "ready", "questions": []}
-    state.resolved_citations["upgrade-evidence-a-memory_capacity_gb"] = CitationItem(
-        evidence_id="upgrade-evidence-a-memory_capacity_gb",
-        source_id="upgrade-source",
-        source_title="Upgrade feature fixture",
-        url="https://example.invalid/upgrade",
-        locator="fixture#memory_capacity_gb",
-        quote="memory_capacity_gb=80GB",
-        source_version="fixture-v1",
-        captured_at=TIMESTAMP,
+    deterministic = RecommendationService().recommend(
+        query, recommendation_request
     )
+    state = ExecutionState(succeeded_calls=1)
+    state.recommendation = deterministic["recommendation"]
+    state.recommendation_request = recommendation_request
+    state.recommendation_interaction = {"state": "ready", "questions": []}
+    for citation in deterministic["citations"]:
+        state.resolved_citations[citation["evidence_id"]] = CitationItem(
+            **citation
+        )
     response = ResultBuilder(StubModelClient()).build(
         task_id="task_recommendation_tool",
-        query="为70B模型推理选择显存至少80GB的产品",
+        query=query,
         plan_context=ResearchPlanContext(
             task_type="requirement_analysis",
             target_queries=[],

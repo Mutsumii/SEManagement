@@ -15,6 +15,7 @@ pytestmark = pytest.mark.contract
 REQUIRED_PATHS = {
     "/api/v1/health",
     "/api/v1/research/run",
+    "/api/v1/research/session/reset",
     "/api/v1/knowledge/entities",
     "/api/v1/knowledge/entities/{entity_id}",
     "/api/v1/evidence/{evidence_id}",

@@ -128,6 +128,9 @@ input::placeholder, textarea::placeholder { color: #6d7a72; opacity: 1; }
 .button-quiet:hover { background: #eef3ec; }
 .constraint-toggle { border-color: #e0e8de; min-height: 35px; padding: 6px 10px; background: #fff; font-size: 13px; }
 .character-count { font-size: 12px; color: var(--subtle); margin-left: auto; font-variant-numeric: tabular-nums; }
+.routing-hint { display: inline-flex; align-items: center; gap: 6px; color: var(--subtle); font-size: 12px; }
+.notes-more { margin-top: 10px; }
+.notes-more summary { cursor: pointer; font-weight: 600; }
 .submit-research { margin-left: auto; min-height: 39px; padding-inline: 13px; }
 .character-count + .submit-research { margin-left: 0; }
 .button-primary { background: #25543f; color: white; border-color: #25543f; }
@@ -173,6 +176,7 @@ textarea { resize: vertical; }
 .small-heading { display: flex; align-items: center; gap: 9px; }
 .small-heading > svg { color: #3e6752; }
 .loading-line { display: flex; align-items: center; gap: 8px; color: var(--muted); margin: 12px 0 0; }
+.retry-research { margin-top: 12px; }
 .spin { animation: spin .85s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .notice {

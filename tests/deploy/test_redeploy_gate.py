@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
 
 from tests.support.paths import REQUIRED_ENV_ASSIGNMENTS, ROOT
-from tests.support.preflight import backend_defines_app, seed_status
+from tests.support.preflight import (
+    REQUIRED_NODE_MAJOR,
+    backend_defines_app,
+    seed_status,
+)
 
 
 EXPECTED_CHECK_IDS = [
@@ -89,6 +94,17 @@ def test_start_wrappers_delegate_to_python() -> None:
     assert "127.0.0.1" in starter
     assert "8000" in starter
     assert "5173" in starter
+    assert ("npm.cmd" if os.name == "nt" else "npm") in starter
+
+
+def test_node_baseline_files_agree() -> None:
+    assert (ROOT / ".nvmrc").read_text(encoding="utf-8").strip() == REQUIRED_NODE_MAJOR
+    package = json.loads(
+        (ROOT / "frontend" / "package.json").read_text(encoding="utf-8")
+    )
+    assert package["engines"]["node"] == (
+        f">={REQUIRED_NODE_MAJOR}.0.0 <{int(REQUIRED_NODE_MAJOR) + 1}.0.0"
+    )
 
 
 def test_release_gate_is_consistent(release_report: dict) -> None:

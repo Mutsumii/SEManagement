@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Cpu, GitCompareArrows, Lightbulb, LoaderCircle, Server, SlidersHorizontal, Sparkles } from '@lucide/vue'
 import { runResearch } from '../api/research'
 import ApiNotice from '../components/ApiNotice.vue'
 import ResearchReport from '../components/ResearchReport.vue'
 import {
   deploymentContext, latestResearch, recentConversation, researchBusy, researchError,
-  recommendationMode, recommendationSessionId, researchFocus, researchQuery, researchTurns, showConstraints,
+  finishResearchRequest, isCurrentResearchRequest, latestResultRef,
+  researchElapsedSeconds, researchLastDurationSeconds,
+  rememberResearchResult,
+  researchFocus, researchQuery, researchResetBusy, researchTurns, showConstraints,
+  startResearchRequest, updateResearchElapsed,
 } from '../researchSession'
 import { researchStatuses } from '../format'
 
 const composer = ref<HTMLTextAreaElement>()
 const resultArea = ref<HTMLElement>()
+let elapsedTimer: ReturnType<typeof setInterval> | null = null
+let elapsedTimerToken: { epoch: number; requestId: number } | null = null
 const conversationExists = computed(() => Boolean(latestResearch.value))
-const canSubmit = computed(() => researchQuery.value.trim().length > 0 && !researchBusy.value)
+const canSubmit = computed(() =>
+  researchQuery.value.trim().length > 0 && !researchBusy.value && !researchResetBusy.value,
+)
 const suggestions = [
   { title: '单对象研究', detail: '研究 NVIDIA H100 的关键规格', icon: Cpu, color: 'green',
     query: '研究 NVIDIA H100 的显存容量、显存带宽与互联能力，说明各指标适用的产品版本并列出来源。' },
@@ -27,20 +35,34 @@ const suggestions = [
 
 function useExample(query: string) {
   researchQuery.value = query
-  recommendationMode.value = query.includes('显存至少')
   composer.value?.focus()
 }
 
-function toggleRecommendationMode() {
-  recommendationMode.value = !recommendationMode.value
-  showConstraints.value = true
-  composer.value?.focus()
+function stopElapsedTimer(token?: { epoch: number; requestId: number }) {
+  if (token && elapsedTimerToken !== token) return
+  if (elapsedTimer !== null) {
+    clearInterval(elapsedTimer)
+    elapsedTimer = null
+  }
+  elapsedTimerToken = null
+}
+
+function elapsedLabel(seconds: number) {
+  return seconds < 60
+    ? `${seconds.toFixed(1)} 秒`
+    : `${Math.floor(seconds / 60)} 分 ${(seconds % 60).toFixed(0)} 秒`
 }
 
 async function submit() {
   if (!canSubmit.value) return
   const query = researchQuery.value.trim()
-  researchBusy.value = true
+  const requestToken = startResearchRequest()
+  stopElapsedTimer()
+  elapsedTimerToken = requestToken
+  elapsedTimer = setInterval(
+    () => updateResearchElapsed(requestToken),
+    250,
+  )
   researchError.value = null
   const focus = [...new Set(researchFocus.value.split(/[,，\n]/u).map((value) => value.trim()).filter(Boolean))]
   try {
@@ -48,25 +70,23 @@ async function submit() {
       query,
       conversation_history: recentConversation(),
       constraints: { focus, deployment_context: deploymentContext.value.trim() || null, must_include_evidence: true },
-      ...(recommendationMode.value ? {
-        recommendation_context: {
-          session_id: recommendationSessionId.value,
-          target_entity_type: 'product' as const,
-          ask_if_underspecified: true,
-          candidate_limit: 10,
-        },
-      } : {}),
+      ...(latestResultRef.value ? { previous_result_ref: latestResultRef.value } : {}),
     })
+    if (!isCurrentResearchRequest(requestToken)) return
+    rememberResearchResult(result)
     researchTurns.value.push(result)
     if (result.status !== 'failed') researchQuery.value = ''
     await nextTick()
     resultArea.value?.scrollIntoView({ block: 'start' })
   } catch (error) {
-    researchError.value = error
+    if (isCurrentResearchRequest(requestToken)) researchError.value = error
   } finally {
-    researchBusy.value = false
+    stopElapsedTimer(requestToken)
+    finishResearchRequest(requestToken)
   }
 }
+
+onBeforeUnmount(stopElapsedTimer)
 </script>
 
 <template>
@@ -113,10 +133,7 @@ async function submit() {
             aria-controls="research-constraints" @click="showConstraints = !showConstraints">
             <SlidersHorizontal :size="16" /> 研究约束
           </button>
-          <button type="button" class="button button-quiet" :class="{ active: recommendationMode }"
-            :aria-pressed="recommendationMode" @click="toggleRecommendationMode">
-            <Lightbulb :size="16" /> 智能推荐
-          </button>
+          <span class="routing-hint"><Sparkles :size="15" /> 自然语言统一研究 · 模型按需推荐</span>
           <span v-if="researchQuery.length" class="character-count">{{ researchQuery.length }} / 5000</span>
           <button class="button button-primary submit-research" type="submit" :disabled="!canSubmit">
             <LoaderCircle v-if="researchBusy" class="spin" :size="17" />
@@ -134,8 +151,21 @@ async function submit() {
           <input v-model="deploymentContext" placeholder="例如：单节点大模型推理" :disabled="researchBusy" />
         </label>
       </div>
-      <p v-if="researchBusy" class="loading-line" role="status">等待研究服务返回结果，研究计划和工具记录将在请求结束后显示。</p>
+      <p v-if="researchBusy" class="loading-line" role="status">
+        已等待 {{ elapsedLabel(researchElapsedSeconds) }}，等待研究服务返回结果；研究计划和工具记录将在请求结束后显示。
+      </p>
+      <p v-else-if="researchLastDurationSeconds !== null" class="loading-line" role="status">
+        上一次研究请求实际耗时 {{ elapsedLabel(researchLastDurationSeconds) }}。
+      </p>
       <ApiNotice :error="researchError" />
+      <button
+        v-if="researchError && researchQuery.trim() && !researchBusy"
+        type="button"
+        class="button button-quiet retry-research"
+        @click="submit"
+      >
+        重试本次研究
+      </button>
     </form>
   </section>
 

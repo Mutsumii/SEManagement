@@ -20,6 +20,7 @@ from tests.support.paths import (
     ROOT,
 )
 from tests.support.preflight import (
+    REQUIRED_NODE_MAJOR,
     backend_defines_app,
     env_example_status,
     frontend_status,
@@ -514,7 +515,7 @@ def build_release_report(*, refresh: bool = False) -> dict:
             "Node.js 运行时",
             "blocker",
             node_ok,
-            "Node.js 20",
+            f"Node.js {REQUIRED_NODE_MAJOR}",
             node_actual,
             "node --version",
         ),
@@ -574,7 +575,7 @@ def build_release_report(*, refresh: bool = False) -> dict:
             "Node 版本文件",
             "major",
             nvmrc_ok,
-            ".nvmrc 固定主版本 20",
+            f".nvmrc 固定主版本 {REQUIRED_NODE_MAJOR}",
             nvmrc_actual,
             ".nvmrc",
         ),

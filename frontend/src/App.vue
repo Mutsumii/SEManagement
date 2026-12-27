@@ -5,7 +5,7 @@ import { ChevronRight, CircleHelp, Cpu, Database, FlaskConical, GitCompareArrows
 import { isMock } from './api/client'
 import { getHealth } from './api/knowledge'
 import EvidenceDrawer from './components/EvidenceDrawer.vue'
-import { researchBusy, resetResearch } from './researchSession'
+import { researchResetBusy, resetResearch } from './researchSession'
 
 const route = useRoute()
 const nav = [
@@ -51,11 +51,11 @@ onMounted(checkService)
       </RouterLink>
 
       <RouterLink
-        class="button new-task" :aria-disabled="researchBusy"
+        class="button new-task" :aria-disabled="researchResetBusy"
         :to="{ name: 'research' }"
-        @click="!researchBusy && resetResearch()"
+        @click="!researchResetBusy && resetResearch()"
       >
-        <Plus :size="18" /> <span>新建研究</span>
+        <Plus :size="18" /> <span>{{ researchResetBusy ? '正在重置' : '新建研究' }}</span>
       </RouterLink>
       <nav class="side-nav" aria-label="工作区">
         <span class="nav-caption">工作区</span>

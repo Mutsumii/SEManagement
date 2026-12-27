@@ -15,6 +15,7 @@ from uuid import uuid4
 
 from ..db.database import ROOT, connect
 from ..db.repositories import knowledge as repo
+from .ontology import get_ontology_registry
 
 
 class IngestionError(Exception):
@@ -419,6 +420,9 @@ def sync_watch(watch_id: str) -> dict:
                 "source": source,
                 "evidence": evidence,
                 "document": document,
+                "ontology": get_ontology_registry().annotation_for_text(
+                    f"{title} {description}"
+                ),
             }
             candidate = {
                 "candidate_id": candidate_id,
@@ -552,6 +556,18 @@ def accept_candidate(candidate_id: str, reviewed_by: str) -> dict:
         raise IngestionError(
             "CANDIDATE_CONFLICT", "Candidate has already been reviewed", 409
         )
+    if candidate["candidate_type"] == "context":
+        with connect(write=True) as conn:
+            conn.execute(
+                "UPDATE knowledge_candidates SET review_status='accepted',"
+                "reviewed_at=?,reviewed_by=? WHERE candidate_id=?",
+                (_now(), reviewed_by, candidate_id),
+            )
+        return {
+            "candidate_id": candidate_id,
+            "status": "accepted",
+            "candidate_type": "context",
+        }
     payload = candidate["payload"]
     dataset = {
         "dataset_version": "1.0",
@@ -560,7 +576,14 @@ def accept_candidate(candidate_id: str, reviewed_by: str) -> dict:
         "evidence": [payload["evidence"]],
     }
     with connect(write=True) as conn:
-        repo.insert_dataset(conn, dataset, reviewed_by)
+        existing = conn.execute(
+            "SELECT status FROM entities WHERE entity_id=?",
+            (payload["entity"]["entity_id"],),
+        ).fetchone()
+        if existing:
+            repo.stage_candidate_revision(conn, dataset, reviewed_by)
+        else:
+            repo.insert_dataset(conn, dataset, reviewed_by)
         conn.execute(
             "UPDATE knowledge_candidates SET review_status='accepted',reviewed_at=?,reviewed_by=? WHERE candidate_id=?",
             (_now(), reviewed_by, candidate_id),

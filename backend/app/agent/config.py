@@ -17,6 +17,8 @@ MAX_TOOL_TIMEOUT_SECONDS: int = 10
 MAX_LLM_TIMEOUT_SECONDS: int = 60
 MAX_RESEARCH_TIMEOUT_SECONDS: int = 180
 MAX_LLM_RETRIES: int = 1
+MAX_LLM_OUTPUT_TOKENS: int = 32768
+MAX_LLM_INPUT_TOKENS: int = 262144
 
 # Legacy read-only tools remain frozen; recommend_entities is the explicit upgrade extension.
 ALLOWED_TOOL_NAMES: tuple[str, ...] = (
@@ -53,6 +55,23 @@ def _bounded_int_env(name: str, default: int, minimum: int, maximum: int) -> int
     return value
 
 
+def _optional_bounded_int_env(
+    name: str,
+    minimum: int,
+    maximum: int,
+) -> int | None:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return None
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        return None
+    if value < minimum or value > maximum:
+        return None
+    return value
+
+
 def _bool_env(name: str, default: bool = False) -> bool:
     raw = os.getenv(name)
     if raw is None or raw.strip() == "":
@@ -73,10 +92,13 @@ class AgentConfig:
     llm_model: str = ""
     llm_timeout_seconds: int = MAX_LLM_TIMEOUT_SECONDS
     llm_max_retries: int = MAX_LLM_RETRIES
+    llm_max_output_tokens: int | None = None
+    llm_max_input_tokens: int | None = None
     tool_timeout_seconds: int = MAX_TOOL_TIMEOUT_SECONDS
     research_timeout_seconds: int = MAX_RESEARCH_TIMEOUT_SECONDS
     max_tool_calls: int = MAX_TOOL_CALLS
     max_supplement_rounds: int = MAX_SUPPLEMENT_ROUNDS
+    method_resources_enabled: bool = True
     use_mock_tools: bool = False
     execution_log_path: str | None = None
 
@@ -88,6 +110,18 @@ class AgentConfig:
         if not (0 <= self.llm_max_retries <= MAX_LLM_RETRIES):
             raise ValueError(
                 f"llm_max_retries must be between 0 and {MAX_LLM_RETRIES}"
+            )
+        if self.llm_max_output_tokens is not None and not (
+            64 <= self.llm_max_output_tokens <= MAX_LLM_OUTPUT_TOKENS
+        ):
+            raise ValueError(
+                "llm_max_output_tokens must be between 64 and 32768"
+            )
+        if self.llm_max_input_tokens is not None and not (
+            256 <= self.llm_max_input_tokens <= MAX_LLM_INPUT_TOKENS
+        ):
+            raise ValueError(
+                "llm_max_input_tokens must be between 256 and 262144"
             )
         if not (1 <= self.tool_timeout_seconds <= MAX_TOOL_TIMEOUT_SECONDS):
             raise ValueError(
@@ -130,6 +164,12 @@ class AgentConfig:
             llm_max_retries=_bounded_int_env(
                 "LLM_MAX_RETRIES", MAX_LLM_RETRIES, 0, MAX_LLM_RETRIES
             ),
+            llm_max_output_tokens=_optional_bounded_int_env(
+                "LLM_MAX_OUTPUT_TOKENS", 64, MAX_LLM_OUTPUT_TOKENS
+            ),
+            llm_max_input_tokens=_optional_bounded_int_env(
+                "LLM_MAX_INPUT_TOKENS", 256, MAX_LLM_INPUT_TOKENS
+            ),
             tool_timeout_seconds=_bounded_int_env(
                 "TOOL_TIMEOUT_SECONDS", MAX_TOOL_TIMEOUT_SECONDS, 1, MAX_TOOL_TIMEOUT_SECONDS
             ),
@@ -141,6 +181,9 @@ class AgentConfig:
             ),
             max_tool_calls=MAX_TOOL_CALLS,
             max_supplement_rounds=MAX_SUPPLEMENT_ROUNDS,
+            method_resources_enabled=_bool_env(
+                "AGENT_METHOD_RESOURCES_ENABLED", default=True
+            ),
             use_mock_tools=_bool_env("AGENT_USE_MOCK_TOOLS", default=False),
             execution_log_path=os.getenv("AGENT_EXECUTION_LOG_PATH") or None,
         )

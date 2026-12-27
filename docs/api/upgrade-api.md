@@ -45,7 +45,11 @@
 
 ### `POST /api/v1/research/run`
 
-如果请求包含 `recommendation_context`，后端路由调用同一个确定性推荐服务；未包含时继续执行原 Agent 链路。Agent 的受控工具白名单同时增加 `recommend_entities`，用于正常自然语言研究任务中的需求筛选与排序。
+所有自然语言研究请求统一进入 Agent。旧请求中的 `recommendation_context` 保留兼容，但不再在模型之前终止请求或直接选择业务推荐；模型按需调用 `recommend_entities`。推荐结果可由服务端绑定并返回 optional `result_ref`，后续请求通过 optional `previous_result_ref` 在当前服务端会话范围内引用它。引用只作定位，不信任客户端提交的排名或事实。
+
+### `POST /api/v1/research/session/reset`
+
+清除当前浏览器研究会话 Cookie 对应的服务端结果绑定，使旧的 `result_ref` 失效。该机制只提供无语账号本地原型中的会话连续性，不宣称用户身份认证。
 
 ### `recommend_entities` 专业工具
 

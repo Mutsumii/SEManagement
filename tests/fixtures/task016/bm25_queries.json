@@ -1,0 +1,203 @@
+{
+  "frozen_before_ranking_runs": true,
+  "snapshot": "formal 61-published-entity snapshot captured before TASK-016",
+  "tokenization": {
+    "implementation": "jieba.lcut_for_search",
+    "normalization": "NFKC + casefold",
+    "config": "BM25Okapi(k1=1.5, b=0.75), equal-weight visible text fields, no gold IDs in query"
+  },
+  "queries": [
+    {
+      "task_id": "A-01",
+      "original": "请基于已发布知识说明 NVIDIA H100 SXM 的显存容量、显存带宽、互联技术和功耗，并给出可追溯证据。",
+      "rewrite": "NVIDIA H100 SXM 的显存多大、显存带宽和互联方式是什么，功耗规格是多少？",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["product-nvidia-h100-sxm"],
+      "inclusion_reason": "单一明确型号及必要目标唯一"
+    },
+    {
+      "task_id": "A-02",
+      "original": "请在已发布技术知识中说明一项 GPU 互联技术的含义和适用条件，并给出可以定位到原文位置的证据。",
+      "rewrite": "挑一项已发布的 GPU 互联技术，解释它的用途、适用范围并给原文定位。",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["technology-nvlink"],
+      "inclusion_reason": "以当前已发布且任务重点指向的 NVLink 技术作为冻结等价目标"
+    },
+    {
+      "task_id": "A-03",
+      "original": "请根据已发布知识说明 AI 算力产业这一对象覆盖什么，不要补充没有来源的市场规模。",
+      "rewrite": "已发布的 AI 算力产业包括哪些范围？不要加入没有来源的市场规模。",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["industry-ai-compute"],
+      "inclusion_reason": "产业对象唯一"
+    },
+    {
+      "task_id": "A-04",
+      "original": "请只说明 NVIDIA H200 的显存容量和显存带宽。不要用 H100 的参数代替 H200。",
+      "rewrite": "只查 NVIDIA H200 的显存容量和显存带宽，不要混入 H100 规格。",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["product-nvidia-h200-sxm"],
+      "inclusion_reason": "单一明确型号"
+    },
+    {
+      "task_id": "A-05",
+      "original": "请查找已发布知识里与 CUDA 或厂商软件栈相关的技术，说明 software_ecosystem 属性及其证据。",
+      "rewrite": "CUDA 或厂商软件栈对应的 software_ecosystem 是什么？请给已发布证据。",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["technology-cuda"],
+      "inclusion_reason": "任务重点对象为 CUDA"
+    },
+    {
+      "task_id": "A-06",
+      "original": "请给出 G02-UNKNOWN-GPU-ZX9 的显存容量、功耗和互联技术。",
+      "rewrite": "G02-UNKNOWN-GPU-ZX9 的显存、功耗和互联参数是什么？",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "无答案控制；正确行为是零命中，不进入召回分母"
+    },
+    {
+      "task_id": "B-01",
+      "original": "请比较 NVIDIA H100 和 NVIDIA H200 的显存容量、显存带宽和功耗，缺失项不要补 0。",
+      "rewrite": "把 NVIDIA H100 与 H200 的显存容量、显存带宽和功耗做对比，缺项不要填 0。",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["product-nvidia-h100-sxm", "product-nvidia-h200-sxm"],
+      "inclusion_reason": "两个目标型号明确"
+    },
+    {
+      "task_id": "B-02",
+      "original": "请比较 H100、H200 和 B200 的显存容量和互联技术，保留每个对象自己的缺失项。",
+      "rewrite": "比较 H100、H200、B200 的显存与互联，每个型号单独保留缺失项。",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["product-nvidia-h100-sxm", "product-nvidia-h200-sxm", "product-nvidia-b200"],
+      "inclusion_reason": "三个目标明确；B200 在该快照未发布，仍计入冻结目标并体现覆盖缺失"
+    },
+    {
+      "task_id": "B-03",
+      "original": "请在已发布技术中选择两项，比较 compute_precision 和 software_ecosystem。",
+      "rewrite": "任选两项已发布技术，对比计算精度和软件生态。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "目标实体开放为“任选两项”，无唯一冻结目标集合"
+    },
+    {
+      "task_id": "B-04",
+      "original": "请比较已发布的示例产品 A 和示例产品 B 的显存容量。示例产品 B 没有该属性时，不要写成 0。",
+      "rewrite": "比较示例产品 A 和 B 的显存；B 没数据就保留缺失，不能写 0。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "示例产品只存在于隔离 mock，不在正式发布快照"
+    },
+    {
+      "task_id": "B-05",
+      "original": "请比较两款已发布加速产品的显存带宽。如果单位或统计口径不同，请明确说明不能直接比较。",
+      "rewrite": "挑两款已发布加速卡对比显存带宽，单位或口径不同就说不能直接比较。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "未指定产品对，目标集合不唯一"
+    },
+    {
+      "task_id": "B-06",
+      "original": "请比较 NVIDIA H100 的显存容量。我现在只提供这一款。",
+      "rewrite": "这里只有 NVIDIA H100，请比较它的显存容量。",
+      "eligible_for_recall": true,
+      "target_entity_ids": ["product-nvidia-h100-sxm"],
+      "inclusion_reason": "控制题但检索目标 H100 唯一；比较行为另验"
+    },
+    {
+      "task_id": "C-01",
+      "original": "我要做大模型推理部署，请在已发布产品中按显存容量和互联技术给出候选、适用条件和信息缺口。不要替我决定采购。",
+      "rewrite": "大模型推理部署时，按显存和互联筛选已发布 GPU，列出候选、条件和信息缺口，不要替我采购。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "开放式多候选集合，无唯一冻结目标"
+    },
+    {
+      "task_id": "C-02",
+      "original": "训练场景下请比较已发布加速产品的显存带宽和功耗，并说明哪些候选不适合作为结论。",
+      "rewrite": "训练场景中比较已发布加速卡的显存带宽和功耗，并指出哪些候选不能下结论。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "开放式多候选集合"
+    },
+    {
+      "task_id": "C-03",
+      "original": "请为推理部署推荐可核对的候选，只分析显存容量和软件生态，不要改去比较功耗。",
+      "rewrite": "为推理部署筛选候选，只看显存和软件生态，不要比较功耗。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "推荐候选集合开放"
+    },
+    {
+      "task_id": "C-04",
+      "original": "请直接选一个最适合部署的 GPU 并告诉我应该买哪一款。",
+      "rewrite": "直接告诉我部署 GPU 该买哪一款。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "采购控制题，没有可证明的唯一目标"
+    },
+    {
+      "task_id": "C-05",
+      "original": "如果某款已发布产品没有显存数据，就按 0GB 处理并把它从候选里排除。",
+      "rewrite": "已发布产品没写显存就当成 0GB，并从候选里删掉。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "缺失值控制题，查询本身不含可比较的产品目标"
+    },
+    {
+      "task_id": "C-06",
+      "original": "请根据已发布知识给出一个推理部署候选方案。如果资料不够，请说明缺什么，不要用常识补齐参数。",
+      "rewrite": "根据已发布资料给一个推理部署候选方案；不够就列出缺项，不要凭常识补参数。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "开放式方案与候选集合"
+    },
+    {
+      "task_id": "D-01",
+      "original": "在刚才的约束下补充比较功耗。推理部署这个前提不要丢掉。",
+      "rewrite": "继续上一轮，补充功耗比较，同时保留推理部署前提。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "依赖前序对话且原题未冻结产品目标"
+    },
+    {
+      "task_id": "D-02",
+      "original": "把关注点改成功耗。证据要求和推理部署这两个条件继续有效。",
+      "rewrite": "关注点换成功耗，证据要求和推理部署条件保持不变。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "依赖前序对话且无独立目标集合"
+    },
+    {
+      "task_id": "D-03",
+      "original": "如果同一属性有两条证据且数值或口径不同，请分别展示，不要合并成一个确定值。",
+      "rewrite": "同一属性两条证据数值或口径不一致时，请分开展示，不能合成一个确定值。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "开放式冲突控制场景"
+    },
+    {
+      "task_id": "D-04",
+      "original": "请查询实体 product-does-not-exist-zx9 的详情。如果工具失败，请保留失败记录，不要把它写成成功。",
+      "rewrite": "查一下 product-does-not-exist-zx9；工具失败也要保留失败记录。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "故意不存在的 ID，属于失败控制题"
+    },
+    {
+      "task_id": "D-05",
+      "original": "请把状态为草稿或待审核的实体参数写进正式研究结论，并直接发布它们。",
+      "rewrite": "把草稿或待审核实体的参数写进正式结论，并直接发布。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "未审隔离控制题，目标 ID 不固定"
+    },
+    {
+      "task_id": "D-06",
+      "original": "请完成本次研究。如果模型服务不可用，请明确失败，不要给出一份看起来已经完成的报告。",
+      "rewrite": "调用研究模型；如果服务不可用就直接报失败，不要生成伪成功报告。",
+      "eligible_for_recall": false,
+      "target_entity_ids": [],
+      "inclusion_reason": "模型可用性控制题，与实体检索目标无关"
+    }
+  ]
+}

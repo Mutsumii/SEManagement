@@ -35,6 +35,12 @@ CREATE TABLE IF NOT EXISTS published_snapshots (
     entity_id TEXT PRIMARY KEY REFERENCES entities(entity_id),
     version INTEGER NOT NULL CHECK(version >= 1), payload TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS published_entity_evidence (
+    entity_id TEXT NOT NULL REFERENCES entities(entity_id),
+    entity_version INTEGER NOT NULL CHECK(entity_version >= 1),
+    evidence_id TEXT NOT NULL REFERENCES evidence(evidence_id),
+    PRIMARY KEY(entity_id,entity_version,evidence_id)
+);
 CREATE TABLE IF NOT EXISTS review_log (
     id INTEGER PRIMARY KEY, entity_id TEXT NOT NULL REFERENCES entities(entity_id),
     action TEXT NOT NULL, actor TEXT NOT NULL, note TEXT NOT NULL, at TEXT NOT NULL
@@ -139,6 +145,24 @@ CREATE TABLE IF NOT EXISTS document_chunks (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS claim_context_requirements (
+    attribute_id TEXT NOT NULL,
+    required_candidate_id TEXT NOT NULL REFERENCES knowledge_candidates(candidate_id),
+    requirement_kind TEXT NOT NULL,
+    locator TEXT NOT NULL,
+    PRIMARY KEY(attribute_id, required_candidate_id)
+);
+
+CREATE TABLE IF NOT EXISTS material_action_receipts (
+    operation_id TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL,
+    role TEXT NOT NULL,
+    action TEXT NOT NULL,
+    payload_hash TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS recommendation_tasks (
     task_id TEXT PRIMARY KEY,
     session_id TEXT,
@@ -167,7 +191,23 @@ CREATE TABLE IF NOT EXISTS recommendation_feedback (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS research_sessions (
+    session_hash TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS research_result_bindings (
+    result_ref TEXT PRIMARY KEY,
+    session_hash TEXT NOT NULL REFERENCES research_sessions(session_hash) ON DELETE CASCADE,
+    response TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS ingestion_runs_watch ON ingestion_runs(watch_id, started_at);
 CREATE INDEX IF NOT EXISTS candidates_status ON knowledge_candidates(review_status, created_at);
 CREATE INDEX IF NOT EXISTS relations_status ON entity_relations(status, subject_entity_id);
 CREATE INDEX IF NOT EXISTS chunks_document ON document_chunks(document_id, chunk_index);
+CREATE INDEX IF NOT EXISTS result_bindings_session ON research_result_bindings(session_hash, created_at);
+CREATE INDEX IF NOT EXISTS claim_context_attribute ON claim_context_requirements(attribute_id);
+CREATE INDEX IF NOT EXISTS material_receipts_task ON material_action_receipts(task_id, created_at);

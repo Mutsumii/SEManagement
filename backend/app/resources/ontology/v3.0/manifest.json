@@ -1,0 +1,9 @@
+{
+  "namespace": "g02",
+  "version": "3.0",
+  "files": {
+    "types.tsv": "1998824d1de6634ecb3e05ee95ff6dc4239429338059ea401bc75c3a3ac66907",
+    "relations.tsv": "7c6db10e08e4cb4fa14e9e4dc77b8a5bcd65e692ea0ab16428b5f831d0a5f48d",
+    "metrics.tsv": "3eb66ba9c6b9d82600de05b7d95b8838fb692153c0d27d325b052c7f4f97f9d6"
+  }
+}

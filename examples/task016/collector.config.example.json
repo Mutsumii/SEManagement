@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "scope_id": "task016-local-synthetic-scope",
+  "allowed_source_refs": [
+    "task016-local-sample"
+  ],
+  "offline_files": {
+    "task016-local-sample": "../examples/task016/sample-source.html"
+  },
+  "versions": {
+    "task016-local-sample": "task016-synthetic-v1"
+  },
+  "accessed_at": "2026-12-27T00:00:00Z",
+  "max_actions": 4
+}

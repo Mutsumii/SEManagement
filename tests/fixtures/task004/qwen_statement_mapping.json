@@ -1,0 +1,48 @@
+{
+  "task": "TASK-004",
+  "source_assets": "G02_Engineering_Handoff_v2.6/G02/assets25/candidates.json",
+  "source_claims": "G02_Engineering_Handoff_v2.6/G02/assets25/claims.tsv",
+  "representation": "reviewer_summary_to_chinese_paraphrase",
+  "captured_at": "2026-12-23T21:23:45+08:00",
+  "adaptation": {
+    "mode": "two_independent_reviewed_statements",
+    "reason": "当前知识契约只有实体级发布与修订；修订请求不能携带新 source/evidence，且修订拒绝为新属性或变化事实绑定旧证据。因此不能在一个已发布实体上依次无损追加、再移除 qcard.context。",
+    "entity_semantics": "两个 entity_id 是同一模型的陈述存储单元，不是两个独立模型，也不是两个独立上游来源。名称、描述、别名和证据定位均明确该范围。",
+    "publication_sequence": [
+      "preview 与 commit：两份陈述均为 pending_review，尚无正式可见事实",
+      "publish 配置陈述：只公开 qconfig.context/32768",
+      "publish 模型卡陈述：公开 qcard.context/131072 的条件说明，仍与配置陈述分离",
+      "archive 模型卡陈述：撤回扩展说明，配置陈述及其 Evidence 保持有效"
+    ]
+  },
+  "records": [
+    {
+      "asset_candidate": "qconfig.context",
+      "asset_unit": "context",
+      "entity_id": "product-qwen2.5-7b-instruct-config-context",
+      "attribute_id": "attr-qwen2.5-qconfig-context",
+      "evidence_id": "ev-qwen2.5-qconfig-context",
+      "source_id": "source-qwen-qconfig",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json",
+      "source_version": "main · 2026-12-23",
+      "accessed_at": "2026-12-23T21:23:45+08:00",
+      "locator": "config.json · max_position_embeddings, use_sliding_window",
+      "claim": "所查默认配置的 max_position_embeddings 为 32768，use_sliding_window 为 false。",
+      "limit": "不能仅凭 sliding_window 开关推断开箱可用长度；该陈述不代表任何服务端部署的默认配置。"
+    },
+    {
+      "asset_candidate": "qcard.context",
+      "asset_unit": "context",
+      "entity_id": "product-qwen2.5-7b-instruct-card-context",
+      "attribute_id": "attr-qwen2.5-qcard-context",
+      "evidence_id": "ev-qwen2.5-qcard-context",
+      "source_id": "source-qwen-qcard",
+      "source_url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
+      "source_version": "main · 2026-12-23",
+      "accessed_at": "2026-12-23T21:23:45+08:00",
+      "locator": "Introduction · Context Length 与 Processing Long Texts",
+      "claim": "模型卡列出 131072 token 上下文，同时注明当前配置为 32768，并介绍超过该长度时使用 YaRN。",
+      "limit": "未验证具体服务端是否启用扩展，也未测长文本效果；不能由此推出当前服务默认支持 131072。"
+    }
+  ]
+}

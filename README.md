@@ -2,12 +2,14 @@
 
 G02 是面向 AI 算力与大模型产业的研究原型，采用 Vue 3 + Vite、FastAPI、SQLite 和受控的单 Agent 调用链路。研究工具只读取已发布知识，关键事实必须关联证据；模型不可用时返回明确失败状态。智能升级在保留原四个研究工具的基础上，增加只读推荐工具 `recommend_entities`、结构化推荐面板和受控数据源更新页。
 
+首次从远端下载、安装依赖、初始化数据库和启动系统，见 [DOWNLOAD_AND_RUN.md](DOWNLOAD_AND_RUN.md)。
+
 当前正式中期 Dataset 含 60 个实体、58 个来源和 80 条证据，详见 [数据汇总](docs/data/dataset-summary.md) 与 [来源登记](docs/data/source-register.md)。固定任务统计验收结果见 [统计报告](docs/testing/statistical-acceptance-report.md)。
 
 ## 运行环境
 
 - Python 3.11.x
-- Node.js 20.19 及以上的 20.x 版本
+- Node.js 26.x LTS
 
 后端和前端分别使用 `127.0.0.1:8000` 与 `127.0.0.1:5173`。根目录 `.env.example` 包含真实 API、模型和冻结超时配置；复制为 `.env` 后填写本地模型配置，禁止提交真实密钥。后端启动时会自动加载根目录 `.env`，进程环境变量优先于 `.env`。
 

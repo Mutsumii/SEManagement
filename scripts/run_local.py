@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -43,7 +44,16 @@ def main(argv: list[str] | None = None) -> int:
         cwd=ROOT / "backend",
     )
     frontend = subprocess.Popen(
-        ["npm", "run", "dev", "--", "--host", "127.0.0.1", "--port", "5173"],
+        [
+            "npm.cmd" if os.name == "nt" else "npm",
+            "run",
+            "dev",
+            "--",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "5173",
+        ],
         cwd=ROOT / "frontend",
     )
     print(f"后端 PID {backend.pid}：http://127.0.0.1:8000")

@@ -25,6 +25,7 @@ from .prompts import PROMPT_VERSION
 from .registry import ToolRegistry, build_default_registry
 from .result_builder import ResultBuilder
 from .schemas import AgentRequest, AgentResponse, ComparisonTable, ErrorDetail
+from ..services.collector_config import build_deployment_collector_factory
 
 logger = logging.getLogger("g02.agent.service")
 
@@ -38,6 +39,7 @@ class AgentService:
         registry: ToolRegistry,
         model_client: ModelClient | None = None,
         config: AgentConfig | None = None,
+        collector_factory: Callable[..., Any] | None = None,
     ) -> None:
         self.config = config or AgentConfig.from_env()
         self.registry = registry
@@ -51,6 +53,7 @@ class AgentService:
             config=self.config,
         )
         self.result_builder = ResultBuilder(self.model_client)
+        self.collector_factory = collector_factory
         self._last_task_record: dict[str, Any] | None = None
 
     @classmethod
@@ -70,7 +73,12 @@ class AgentService:
             max_calls=cfg.max_tool_calls,
             timeout_seconds=cfg.tool_timeout_seconds,
         )
-        return cls(registry=registry, model_client=model_client, config=cfg)
+        return cls(
+            registry=registry,
+            model_client=model_client,
+            config=cfg,
+            collector_factory=build_deployment_collector_factory(),
+        )
 
     @property
     def last_task_record(self) -> dict[str, Any] | None:
@@ -81,7 +89,12 @@ class AgentService:
         """Expose LLM config presence check for GET /api/v1/health without calling LLM."""
         return self.model_client.is_configured()
 
-    def run(self, request: AgentRequest | dict[str, Any]) -> AgentResponse:
+    def run(
+        self,
+        request: AgentRequest | dict[str, Any],
+        *,
+        verified_history: dict[str, Any] | None = None,
+    ) -> AgentResponse:
         """Synchronously execute one bounded research task and return a contract-valid AgentResponse."""
         if isinstance(request, dict):
             req = AgentRequest.model_validate(request)
@@ -109,7 +122,15 @@ class AgentService:
                 ),
                 retryable=False,
             )
-            self._persist_record(req, response, started_at, start_mono, tool_logs=[])
+            self._persist_record(
+                req,
+                response,
+                started_at,
+                start_mono,
+                tool_logs=[],
+                verified_history=verified_history,
+                synthesis_invoked=False,
+            )
             return response
 
         # Ensure at least one professional tool is registered
@@ -121,7 +142,15 @@ class AgentService:
                 message="未注册任何可用的只读专业工具，Agent 无法访问已发布知识库。",
                 retryable=False,
             )
-            self._persist_record(req, response, started_at, start_mono, tool_logs=[])
+            self._persist_record(
+                req,
+                response,
+                started_at,
+                start_mono,
+                tool_logs=[],
+                verified_history=verified_history,
+                synthesis_invoked=False,
+            )
             return response
 
         exec_state: ExecutionState | None = None
@@ -135,6 +164,7 @@ class AgentService:
             plan_context = self.planner.create_plan(
                 req,
                 timeout_seconds=min(float(self.config.llm_timeout_seconds), remaining),
+                verified_history=verified_history,
             )
 
             # Stage 2: Bounded whitelist tool execution & evidence verification
@@ -142,7 +172,46 @@ class AgentService:
                 query=req.query,
                 plan_context=plan_context,
                 deadline_monotonic=deadline,
+                verified_history=verified_history,
+                material_collection_enabled=self.collector_factory is not None,
             )
+
+            if exec_state.material_requests:
+                if (
+                    self.collector_factory is not None
+                    and exec_state.budget_registry is not None
+                ):
+                    try:
+                        collector = self.collector_factory(
+                            task_id=task_id,
+                            model_client=self.model_client,
+                            deadline_monotonic=deadline,
+                            registry=exec_state.budget_registry,
+                        )
+                        exec_state.material_collection_status = collector.run(
+                            [
+                                str(item.get("need") or "")
+                                for item in exec_state.material_requests
+                            ]
+                        )
+                    except Exception as exc:
+                        logger.warning(
+                            "Task %s collector phase failed: %s",
+                            task_id,
+                            type(exc).__name__,
+                        )
+                        exec_state.material_collection_status = {
+                            "state": "collector_failed",
+                            "executed": False,
+                            "candidate_count": 0,
+                        }
+                    exec_state.tool_logs = exec_state.budget_registry.logs
+                else:
+                    exec_state.material_collection_status = {
+                        "state": "collector_unavailable",
+                        "executed": False,
+                        "candidate_count": 0,
+                    }
 
             # Stage 3: Evidence-grounded structured synthesis
             remaining = deadline - time.monotonic()
@@ -153,6 +222,9 @@ class AgentService:
                     or exec_state.entity_details
                     or exec_state.resolved_citations
                 ):
+                    exec_state.finalize_method_delivery(
+                        "run_ended_before_synthesis"
+                    )
                     response = self._failed_response(
                         task_id=task_id,
                         query=req.query,
@@ -170,6 +242,11 @@ class AgentService:
                         start_mono,
                         tool_logs=[log.to_dict() for log in exec_state.tool_logs],
                         effective_constraints=plan_context.effective_constraints,
+                        verified_history=verified_history,
+                        synthesis_invoked=exec_state.synthesis_invoked,
+                        method_events=list(exec_state.method_events),
+                        protocol_events=list(exec_state.protocol_events),
+                        protocol_error_count=exec_state.protocol_errors,
                     )
                     return response
 
@@ -181,6 +258,7 @@ class AgentService:
                 timeout_seconds=min(
                     float(self.config.llm_timeout_seconds), max(2.0, remaining)
                 ),
+                verified_history=verified_history,
             )
 
         except LLMUnavailableError as exc:
@@ -224,6 +302,8 @@ class AgentService:
                 state=exec_state,
             )
 
+        if exec_state is not None:
+            exec_state.finalize_method_delivery("run_ended_before_delivery")
         self._persist_record(
             req,
             response,
@@ -232,6 +312,17 @@ class AgentService:
             tool_logs=[log.to_dict() for log in (exec_state.tool_logs if exec_state else [])],
             effective_constraints=(
                 plan_context.effective_constraints if plan_context is not None else None
+            ),
+            verified_history=verified_history,
+            synthesis_invoked=bool(exec_state and exec_state.synthesis_invoked),
+            method_events=(
+                list(exec_state.method_events) if exec_state is not None else []
+            ),
+            protocol_events=(
+                list(exec_state.protocol_events) if exec_state is not None else []
+            ),
+            protocol_error_count=(
+                exec_state.protocol_errors if exec_state is not None else 0
             ),
         )
         return response
@@ -277,6 +368,11 @@ class AgentService:
         start_mono: float,
         tool_logs: list[dict[str, Any]],
         effective_constraints: dict[str, Any] | None = None,
+        verified_history: dict[str, Any] | None = None,
+        synthesis_invoked: bool = False,
+        method_events: list[dict[str, Any]] | None = None,
+        protocol_events: list[dict[str, Any]] | None = None,
+        protocol_error_count: int = 0,
     ) -> None:
         duration_ms = int((time.monotonic() - start_mono) * 1000)
         record = {
@@ -288,6 +384,27 @@ class AgentService:
             "query": request.query,
             "constraints": request.constraints.model_dump(mode="json"),
             "effective_constraints": effective_constraints,
+            "history_context": (
+                {
+                    "present": True,
+                    "scope": verified_history.get("scope"),
+                    "display_marker": verified_history.get("display_marker"),
+                    "candidate_count": len(
+                        verified_history.get("display_order") or []
+                    ),
+                    "display_complete": bool(
+                        (verified_history.get("display_coverage") or {}).get(
+                            "complete", False
+                        )
+                    ),
+                }
+                if isinstance(verified_history, dict)
+                else {"present": False}
+            ),
+            "synthesis_invoked": synthesis_invoked,
+            "protocol_error_count": protocol_error_count,
+            "protocol_events": list(protocol_events or []),
+            "method_events": list(method_events or []),
             "plan": [p.model_dump(mode="json") for p in response.plan],
             "tool_calls": tool_logs,
             "citation_ids": [c.evidence_id for c in response.citations],

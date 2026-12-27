@@ -247,6 +247,17 @@
         }
       }
     },
+    "/api/v1/research/session/reset": {
+      "post": {
+        "operationId": "resetResearchSession",
+        "summary": "使当前研究会话的结果绑定失效",
+        "responses": {
+          "200": {
+            "description": "会话已重置"
+          }
+        }
+      }
+    },
     "/api/v1/knowledge/entities": {
       "get": {
         "operationId": "listKnowledgeEntities",

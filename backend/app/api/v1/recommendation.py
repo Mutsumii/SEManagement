@@ -4,10 +4,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ...core.errors import envelope
+from ...services.research_history import (
+    bind_recommendation_result,
+    enforce_current_visibility,
+    ensure_research_session,
+)
+from ...services.protected_delivery import recommendation_is_current
 from ...services.recommendation import (
     RecommendationError,
     RecommendationService,
@@ -45,10 +51,29 @@ class FeedbackRequest(StrictModel):
 
 
 @router.post("/recommendations/run", operation_id="runRecommendation")
-def run_recommendation(body: RecommendationRun):
-    return RecommendationService().recommend(
+def run_recommendation(body: RecommendationRun, request: Request, response: Response):
+    session_token = ensure_research_session(request, response)
+    result = RecommendationService().recommend(
         body.query, body.recommendation_context
     )
+    ranking_current = (
+        recommendation_is_current(
+            result,
+            query=body.query,
+            context=body.recommendation_context,
+        )
+        if isinstance(result.get("recommendation"), dict)
+        and result["recommendation"].get("status") == "ranked"
+        else None
+    )
+    result = enforce_current_visibility(
+        result,
+        ranking_is_current=ranking_current,
+    )
+    result_ref = bind_recommendation_result(session_token, result)
+    if result_ref is not None:
+        result["result_ref"] = result_ref
+    return result
 
 
 @router.post("/research/feedback", operation_id="submitRecommendationFeedback")

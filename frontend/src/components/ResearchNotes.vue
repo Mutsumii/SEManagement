@@ -1,20 +1,29 @@
 <script setup lang="ts">
-import { TriangleAlert } from '@lucide/vue'
 import type { ResearchResponse } from '../types/contracts'
-defineProps<{ result: ResearchResponse }>()
+
+const props = defineProps<{ result: ResearchResponse }>()
 </script>
 
 <template>
-  <section v-if="result.missing_information.length || result.warnings.length" class="notice caution">
-    <TriangleAlert :size="19" />
+  <div v-if="result.warnings.length" class="notice caution" role="note">
+    <strong>限制与提示</strong>
+    <ul>
+      <li v-for="(warning, index) in result.warnings" :key="`warning-${index}`">
+        {{ warning }}
+      </li>
+    </ul>
+  </div>
+  <details
+    v-if="!result.recommendation && result.missing_information.length"
+    class="notes-more notes-compact"
+  >
+    <summary>查看数据缺口（{{ result.missing_information.length }}）</summary>
     <div>
-      <strong>信息缺口与警告</strong>
       <ul>
         <li v-for="(item, index) in result.missing_information" :key="index">
-          <strong>{{ item.field }}</strong><span v-if="item.entity_id">（{{ item.entity_id }}）</span> · {{ item.reason }}
+          <strong>{{ item.field }}</strong> · {{ item.reason }}
         </li>
-        <li v-for="(warning, index) in result.warnings" :key="'warning-' + index">{{ warning }}</li>
       </ul>
     </div>
-  </section>
+  </details>
 </template>

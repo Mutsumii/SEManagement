@@ -1,0 +1,290 @@
+[
+  {
+    "id": "reuse",
+    "kind": "method",
+    "description": "判断复用命中、实际减少的工作与用户等待路径",
+    "tags": "KV Cache 前缀缓存 复用 命中率 实际节省 排队 首 Token 生成 长文档 重复输入 prefix caching",
+    "origin": "local",
+    "version": "2026.12.27-2",
+    "sha256": "87db262df3da7c66f3f5bc76fc1d7adff655cb1014b064baa1f1babbede1897b"
+  },
+  {
+    "id": "comparison",
+    "kind": "method",
+    "description": "判断性能对照的可比性、指标与归因条件",
+    "tags": "吞吐 单请求 延迟 批量 对比实验 基准 公平 比较 归因 benchmark throughput batch",
+    "origin": "local",
+    "version": "2026.12.23-1",
+    "sha256": "76c8f0961974eb17126a7b1b36b95ae9aae80d219370b98dc16aad3adf5dc89f"
+  },
+  {
+    "id": "cost",
+    "kind": "method",
+    "description": "识别报价、资源用量折算、账单与全项目成本边界",
+    "tags": "报价 预算 复现 成本 投入 支出 采购 租用 估算 研发 账单 美元 cost price budget",
+    "origin": "local",
+    "version": "2026.12.23-1",
+    "sha256": "f78c4eab12fe5e51bf540d119f8765ecaa77e28340e5e8c76a9e06c71a9ac321"
+  },
+  {
+    "id": "review",
+    "kind": "method",
+    "description": "寻找最强反例，核实结论的适用边界",
+    "tags": "反驳 质疑 推翻 反方 反例 漏洞 前提 论证 证据充分 结论 站得住",
+    "origin": "local",
+    "version": "2026.12.23-1",
+    "sha256": "fb7f726d5bd1952bb6dfb04c39d64a136e41224f2400db8fc3921bf5b5b54f7d"
+  },
+  {
+    "id": "bound",
+    "kind": "method",
+    "description": "其他因素固定时，复算局部加速对串行总时间的影响",
+    "tags": "串行 局部 提速 总耗时 算 加速 上限 缩短 收益 speedup Amdahl",
+    "origin": "local",
+    "version": "2026.12.23-1",
+    "sha256": "e2c992c8ae6f4d1a1aafb899f446af6931da34b5fa85b8b84c28c06593782ace"
+  },
+  {
+    "id": "denominator",
+    "kind": "method",
+    "description": "解释比例差异与统计权重",
+    "tags": "命中率 成功率 分母 比例 总体 组别 平均 加权 请求数 样本量 aggregation rate",
+    "origin": "local",
+    "version": "2026.12.23-1",
+    "sha256": "9effdf953266ca24fac2e0017a7a538ddc8a79e70088e13a31cab0b6372bb793"
+  },
+  {
+    "id": "tail",
+    "kind": "method",
+    "description": "核对尾部延迟与逐请求达标情况",
+    "tags": "慢请求 长尾 尾部 P95 P99 延迟 分位数 排队 生成 超时 失败 缺失 分母为零 上限 TTFT latency percentile",
+    "origin": "local",
+    "version": "2026.12.27-2",
+    "sha256": "4d984dacdfb355b512b958ce95676d9698cf43d1687fc45275706307f3e276fc"
+  },
+  {
+    "id": "lineage",
+    "kind": "method",
+    "description": "判断多个来源能否独立佐证及版本差异",
+    "tags": "出处 转引 转载 来源 版本 独立 复测 复现 冲突 重复引用 佐证",
+    "origin": "local",
+    "version": "2026.12.23-1",
+    "sha256": "3e4f5732dedb790e351e41ffc0fec9c55955c27d2ba68dff74928923f33a60f9"
+  },
+  {
+    "id": "transfer",
+    "kind": "example",
+    "description": "示范如何排查命中改善但尾部等待未变",
+    "tags": "案例 排队 命中率 缓存 尾延迟 长文档 问答 排查",
+    "origin": "local",
+    "version": "2026.12.23-1",
+    "sha256": "2422e0d33771de584630661a160bafee71a1fef71932d05ae1d2adfad033873c"
+  },
+  {
+    "id": "goodput",
+    "kind": "method",
+    "description": "区分联合达标请求速率和每卡可承载上限",
+    "tags": "goodput SLA SLO 合同 达标率 门槛 每秒 违约 容量 每卡 交集",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "6e643a1d5c2cd28071868d506456ae146bf34f398ac7119fc502e44c39d91e9b"
+  },
+  {
+    "id": "capacity",
+    "kind": "method",
+    "description": "按设备核算模型加载和并发时的显存边界",
+    "tags": "KV 缓存 权重 长度 峰值 分片 占用 共享 块 GPU 显存 内存",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "496fe6f22dfec6c5095589dbdc316f0defc63e9cf1618d481179da929444d7c8"
+  },
+  {
+    "id": "load",
+    "kind": "method",
+    "description": "按到达过程解释压测与排队",
+    "tags": "排队 负载 到达 流量 高峰 请求 并发 串行 突发 客户端 压测",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "be48c3013240d299a9d4e30cd52ae59e1eddcbf5f4023a1096677023803a84bb"
+  },
+  {
+    "id": "quality",
+    "kind": "method",
+    "description": "判断速度收益是否牺牲交付质量",
+    "tags": "质量 截断 输出 拒答 精度 准确率 合格 任务 评测 返工",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "18e83baba8e523484e638274376019ceb216c8b13546efcc5abd4b1e1567318a"
+  },
+  {
+    "id": "unitcost",
+    "kind": "method",
+    "description": "核算合格任务费用与采购切换阈值",
+    "tags": "费用 账单 成本 每单 单价 交付 固定 边际 重试 闲置 盈亏",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "5b493e4ecaf2764b5456bf218015ab9eab0bf44469e8b32400b4eddffa57ed1a"
+  },
+  {
+    "id": "split",
+    "kind": "method",
+    "description": "检查阶段分离后的资源配比与传输瓶颈",
+    "tags": "预填充 解码 分离 prefill decode 传输 通信 带宽 队列 流水",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "013088365a9442f907811e87395a052c5e3fe60b74a891802af1159c7d417015"
+  },
+  {
+    "id": "frontier",
+    "kind": "method",
+    "description": "在硬门槛与偏好冲突时解释选择边界",
+    "tags": "方案 取舍 排名 并列 优先级 支配 偏好 权衡 推荐",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "c3b552766ada8aef6c730c1f1d9601d6d20f5bf409dd23ed6e646de21293f0d0"
+  },
+  {
+    "id": "fleet",
+    "kind": "method",
+    "description": "从交付批次还原可分配供给",
+    "tags": "采购 上线 验收 存量 新增 交货 台账 机房 供给 可售",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "6411c3f5200c8f2c6fd96ee04315dcf90fc1630f8b197e1ec22340ac59f2340c"
+  },
+  {
+    "id": "dispatch",
+    "kind": "example",
+    "description": "案例 · 夜间批量任务与日间交互服务",
+    "tags": "批处理 离线 在线 咨询 吞吐",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "54d375e97f284b34d403d677c59c8b55a9ab0e20aa442830b49801972c90c483"
+  },
+  {
+    "id": "ledger",
+    "kind": "example",
+    "description": "案例 · 合作公告与季报的重复计数",
+    "tags": "季报 批次 公告 重复 统计",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "a7e837efbc9da56d94c29a8f6507839a022ed4adacc81ab9d2de0e44c9ba15d6"
+  },
+  {
+    "id": "relay",
+    "kind": "example",
+    "description": "案例 · 更快的客服和更贵的工单",
+    "tags": "工单 客服 回复 复核 重试",
+    "version": "2.4.0",
+    "origin": "local",
+    "sha256": "22044f8369bc053791ff89cb3f0e44d0726ec4304bc2bbfc6320a2c1d631be69"
+  },
+  {
+    "id": "architecture",
+    "kind": "method",
+    "description": "解释模型结构对计算、权重和缓存的不同影响",
+    "tags": "模型 架构 专家 MoE 注意力 GQA MLA 蒸馏 路由",
+    "version": "2026.12.27-1",
+    "origin": "local",
+    "sha256": "697ef5c589f3c9b9ce9d5c7c2cf7cdd91729924d17a24bbfa232892af31adf37"
+  },
+  {
+    "id": "deployment",
+    "kind": "method",
+    "description": "判断部署承诺、资源边界与服务报价能否兑现",
+    "tags": "部署 上下文 长输入 配置 输出 截断 并发 可行性 报价 输入输出分布 联合达标 每千次 完整费用",
+    "version": "2026.12.27-2",
+    "origin": "local",
+    "sha256": "aac0b1087994db61ddce30271d3bbece3e98a4bc853d128bca5262f0b4503f2b"
+  },
+  {
+    "id": "market",
+    "kind": "method",
+    "description": "沿采购、到货、部署和可调度链路判断市场变化",
+    "tags": "行业 产业 趋势 份额 需求 出货 收入 供应链 采购 到货 部署 可调度 实际使用 转载",
+    "version": "2026.12.27-2",
+    "origin": "local",
+    "sha256": "1544923bfc33c37f3fcfff8cc9090cf1ec7806617d7f98862f411c6d79da02a9"
+  },
+  {
+    "id": "impact",
+    "kind": "method",
+    "description": "判断资料或用户条件变化后哪些结论仍成立",
+    "tags": "复核 失效 修订 历史 变化 重新判断 依据 撤回",
+    "version": "2026.12.27-1",
+    "origin": "local",
+    "sha256": "fbff333635d74de8ca3a377af9798f6893d2aa7998731e88a701d5576f38f196"
+  },
+  {
+    "id": "causality",
+    "kind": "method",
+    "description": "区分整套方案的观测收益与单个组件的贡献",
+    "tags": "归因 因果 升级 加速 混杂 反例 消融",
+    "version": "2026.12.27-1",
+    "origin": "local",
+    "sha256": "109b9fe4d2774076869fa8f533c1add880e0b42a836e99c0439d67b0df4dd08b"
+  },
+  {
+    "id": "synthesis",
+    "kind": "method",
+    "description": "组织跨资料解释，处理冲突、缺口与推断",
+    "tags": "研究 综述 机制 证据分歧 解释 冲突 趋势",
+    "version": "2026.12.27-1",
+    "origin": "local",
+    "sha256": "8c98553a1d9c6f45a6a2d80d6d1ca6b9214fff652b21329bb842fb2a9a3e7024"
+  },
+  {
+    "id": "scope",
+    "description": "辨认混合诉求及各自需要的依据",
+    "kind": "method",
+    "tags": "拆解 联合承诺 独立目标 问题范围",
+    "origin": "local",
+    "version": "3.3.0",
+    "sha256": "bfa7ff222da777e691a8caece91532dad0aeaf2b41b4a0a36ab985dd52f497e9"
+  },
+  {
+    "id": "pivot",
+    "description": "根据新观察改变查证方向，决定是否继续",
+    "kind": "method",
+    "tags": "调整计划 证据价值 停止 补查 失败",
+    "origin": "local",
+    "version": "3.3.0",
+    "sha256": "8219311a888d46a2b0e60c8b83269634078529792d84906acda5c6d5d299b389"
+  },
+  {
+    "id": "clarify",
+    "description": "判断哪些歧义值得追问用户",
+    "kind": "method",
+    "tags": "澄清 偏好 用户条件 资料不足 现场实测",
+    "origin": "local",
+    "version": "3.3.0",
+    "sha256": "fe7e113b6b2bf807a3bf15728a9b7d0ca11b50fc6e35e9152df63653a421955a"
+  },
+  {
+    "id": "revise",
+    "description": "区分临时假设、正式修正和跨轮指代",
+    "kind": "method",
+    "tags": "追问 假设 取消 条件 话题切换 过去",
+    "origin": "local",
+    "version": "3.3.0",
+    "sha256": "ceb9d1ba439023d2a6a70e860d88b4914cb80b4209c186581fa358f733539481"
+  },
+  {
+    "id": "applicability",
+    "description": "评估实验结论能否延伸到目标环境",
+    "kind": "method",
+    "tags": "迁移 外推 环境差异 规模 负载",
+    "origin": "local",
+    "version": "3.3.0",
+    "sha256": "0218fd26636ed1f164ab9c9623b7de40e970434036aa33c31f42307121a645fe"
+  },
+  {
+    "id": "answer",
+    "description": "按读者用途组织直接、有限定的结论",
+    "kind": "method",
+    "tags": "短答 汇报 论证 解释 综合 反驳",
+    "origin": "local",
+    "version": "3.3.0",
+    "sha256": "f7239d92e7227795ebbd37692f5767be18181f7772b4dfbcba2819a7fbd20739"
+  }
+]

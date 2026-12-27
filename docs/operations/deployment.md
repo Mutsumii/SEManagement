@@ -7,8 +7,8 @@
 - 数据库文件 `data/g02.db`，运行时文件不提交
 - 模型配置只放在仓库根目录的 `.env`，由 `.env.example` 复制
 
-Python 基线是 3.11.x，Node.js 基线是 20。仓库已验证的版本文件为 `.python-version`（3.11.18）和 `.nvmrc`（20）。
-启动前先在同一个 PowerShell 中执行 `node --version`，输出必须是 `v20.x`；如果系统默认是其他主版本，先切换到 Node 20 再运行前端和发布门禁。
+Python 基线是 3.11.x，Node.js 基线是 26 LTS。仓库已验证的版本文件为 `.python-version`（3.11.18）和 `.nvmrc`（26）。
+启动前先在同一个 PowerShell 中执行 `node --version`，输出必须是 `v26.x`；如果系统默认是其他主版本，先切换到 Node 26 再运行前端和发布门禁。
 
 ## 第一次准备
 

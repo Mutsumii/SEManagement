@@ -1,0 +1,14 @@
+{
+  "name": "g02-acquire",
+  "version": "3.2",
+  "files": {
+    "SKILL.md": "8833a9a2eb4f97af546389ff14df3f7ccaccc7691172a5683b7e5f99aacc9299",
+    "index.tsv": "0cd23f221cc1ab652c26036d33cb65560b03f398a981a53e039f26fc26d5c75d",
+    "references/authority.md": "ceb1cea5405f0a5989637cabec4e8c49bd6b4247737e17db60a8837c98514642",
+    "references/extract.md": "f3b503d82864326c7b58f2222b72babd470e9b3608f5bf01c5dc49d018dc9988",
+    "references/read.md": "3e24bff386ff58c0b636b8e0d833fdaba16a66a802e1ffec75b88925cfe64f6b",
+    "references/refresh.md": "60f48573efeef542e46919a61cc1ef28e984d544da855a6491665dd59c53599a",
+    "references/seek.md": "acd34066017c842401863378c70b6f737004d895c7fde12bbe7b4de3d58905a6",
+    "references/verify.md": "f02884984c38a17a202165309159d6336a9164dd29655d989cf7add4e0f8f86c"
+  }
+}

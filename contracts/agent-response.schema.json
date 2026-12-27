@@ -407,6 +407,15 @@
         "type": "string"
       }
     },
+    "result_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "minLength": 1,
+      "maxLength": 128
+    },
     "interaction": {
       "type": [
         "object",
@@ -619,6 +628,15 @@
         },
         "explanation": {
           "type": "string"
+        },
+        "recommendation_task_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "minLength": 1,
+          "maxLength": 128
         },
         "evidence_ids": {
           "type": "array",
