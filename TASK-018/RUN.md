@@ -22,7 +22,7 @@ export G02_DB_PATH="/tmp/g02-offline-$$.db"
 npm --prefix frontend run build
 ```
 
-实测结果：契约通过、24 题校验通过、后端 `164 passed`、根级非 live `51 passed, 3 deselected`、前端构建 `0` 错误。
+实测结果：契约通过、24 题校验通过、后端 `165 passed`、根级非 live `51 passed, 3 deselected`、前端构建 `0` 错误。
 
 ## 3. 运行 TASK-018 全部 5 批真实模型配对评测
 

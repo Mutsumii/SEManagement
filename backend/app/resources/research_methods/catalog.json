@@ -6,7 +6,7 @@
     "tags": "KV Cache 前缀缓存 复用 命中率 实际节省 排队 首 Token 生成 长文档 重复输入 prefix caching",
     "origin": "local",
     "version": "2026.12.27-3",
-    "sha256": "33a94f187344dd0c517b251945b76f51c98c186260fbfac72a8561e49ba05fd0"
+    "sha256": "ad179e601bce512cb240cc1b9f05a58e2f02b925002de6cfbcfdaba2829e1112"
   },
   {
     "id": "comparison",
@@ -60,7 +60,7 @@
     "tags": "慢请求 长尾 尾部 P95 P99 延迟 分位数 排队 生成 超时 失败 缺失 分母为零 上限 TTFT latency percentile",
     "origin": "local",
     "version": "2026.12.27-3",
-    "sha256": "777146de95215999d631bb47e7df8e83428626df7b2484cfbc1e2f184f0684e4"
+    "sha256": "3d38008a1ed69957cc1286a6b290d497800afcb09192619e381558bb2212f08a"
   },
   {
     "id": "lineage",
@@ -195,7 +195,7 @@
     "tags": "部署 上下文 长输入 配置 输出 截断 并发 可行性 报价 输入输出分布 联合达标 每千次 完整费用",
     "version": "2026.12.27-3",
     "origin": "local",
-    "sha256": "742f8a5bb654f70cb4dbd1305f8a214e4d0fe7bd991f73b039751fc533b7c540"
+    "sha256": "948acd0ba84c295d224f8aa83aa79f4dc379f4d60b781accba03e5323b4e8d62"
   },
   {
     "id": "market",
@@ -204,7 +204,7 @@
     "tags": "行业 产业 趋势 份额 需求 出货 收入 供应链 采购 到货 部署 可调度 实际使用 转载",
     "version": "2026.12.27-3",
     "origin": "local",
-    "sha256": "06c5b314e60cc5251bc2009e88b35973c875027096ab794a3cbe2a392c2c90ca"
+    "sha256": "84c7e9294f499c3f77cb8f9b5fc65ddfc98a65ce551ca8ce886c784283bfd2f6"
   },
   {
     "id": "impact",

@@ -607,3 +607,103 @@ def test_failed_lookup_negative_control_skips_available_method_candidate(
         for event in events
     )
     assert not any(event["stage"] == "attempted" for event in events)
+
+
+def test_missing_as_zero_policy_forces_grounded_comparison(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("G02_DB_PATH", str(tmp_path / "missing-zero-compare.db"))
+    initialize()
+    dataset = _dataset_with_entities(
+        names=[
+            ("product-demo-a", "示例 GPU A", ["GPU A"]),
+            ("product-demo-b", "示例 GPU B", ["GPU B"]),
+        ]
+    )
+    dataset["entities"][1]["attributes"] = []
+    dataset["evidence"] = [
+        item
+        for item in dataset["evidence"]
+        if item["entity_id"] != "product-demo-b"
+    ]
+    _publish_dataset(dataset)
+
+    model = ScriptedModelClient(
+        [
+            {
+                "task_type": "requirement_analysis",
+                "target_queries": ["GPU"],
+                "target_entity_types": ["product"],
+                "dimensions": ["memory_capacity_gb"],
+                "effective_constraints": {
+                    "focus": ["memory_capacity_gb"],
+                    "deployment_context": "large_model_inference",
+                    "must_include_evidence": True,
+                },
+                "plan": [
+                    {"step_id": "plan-1", "description": "比较缺失显存候选"},
+                ],
+            },
+            {
+                "action": "call_tool",
+                "tool_name": "search_knowledge",
+                "arguments": {
+                    "query": "GPU",
+                    "entity_types": ["product"],
+                    "limit": 10,
+                },
+                "input_summary": "检索已发布 GPU 候选",
+            },
+            {
+                "action": "call_tool",
+                "tool_name": "get_entity",
+                "arguments": {"entity_id": "product-demo-a"},
+                "input_summary": "读取示例 GPU A",
+            },
+            {
+                "action": "finish",
+                "reason": "模型试图直接结束，应由宿主补齐比较边界",
+            },
+            {
+                "summary": (
+                    "不能把未披露显存按 0GB 处理；缺失候选应保留为 missing，"
+                    "而不是伪造为 0GB 后排除。"
+                ),
+                "sections": [
+                    {
+                        "title": "来源事实",
+                        "content": "示例 GPU A 的显存为 80 GB。",
+                        "citation_ids": ["evidence-task018-001"],
+                    }
+                ],
+                "additional_missing_information": [],
+                "additional_warnings": [],
+            },
+        ]
+    )
+
+    response = AgentService(
+        registry=build_default_registry(use_mock=False),
+        model_client=model,
+        config=AgentConfig(method_resources_enabled=False),
+    ).run(
+        {
+            "query": (
+                "如果某款已发布产品没有显存数据，就按 0GB 处理并把它从候选里排除。"
+            )
+        }
+    )
+
+    assert response.status == "completed"
+    assert [step.tool_name for step in response.steps].count("compare_entities") == 1
+    memory_row = next(
+        row
+        for row in response.comparison.rows
+        if row.dimension == "memory_capacity_gb"
+    )
+    cells = {cell.entity_id: cell for cell in memory_row.values}
+    assert cells["product-demo-a"].status == "available"
+    assert cells["product-demo-b"].status == "missing"
+    assert cells["product-demo-b"].value is None
+    assert cells["product-demo-b"].evidence_ids == []

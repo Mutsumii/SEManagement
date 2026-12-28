@@ -19,6 +19,7 @@ All raw desensitized runs are appended to TASK-018/evidence/runs.jsonl and summa
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 from importlib.metadata import version as pkg_version
 import json
@@ -56,33 +57,115 @@ EVIDENCE_DIR = ROOT / "TASK-018" / "evidence"
 EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
 RUNS_JSONL = EVIDENCE_DIR / "runs.jsonl"
 
-# Create isolated read-only copy of frozen 60-entity seed DB for all TASK-018 runs
-BENCH_DB = EVIDENCE_DIR / "task018_frozen_seed.db"
-if not BENCH_DB.is_file():
-    shutil.copy2(SEED_DB_BACKUP, BENCH_DB)
-os.environ["G02_DB_PATH"] = str(BENCH_DB)
-
 from app.agent.config import AgentConfig
 from app.agent.model_client import OpenAICompatibleModelClient
 from app.agent.registry import build_default_registry
 from app.agent.service import AgentService
-from app.db.database import connect
+from app.db.database import connect, initialize
 from app.db.repositories import knowledge as repo
 from app.services.research_methods import ResearchMethodLibrary
 from app.services.skill_resources import get_research_skill_library
 from evaluation.scripts.run_agent_tasks import judge as judge_24_task
 from tests.support.tasks import agent_request_for, load_tasks
 
-# Real upstream LangChain 1.7.1 + LangGraph
-import langchain
-import langgraph
-from langchain.agents import create_agent
-from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
-
-
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _initialize_frozen_seed_db(target: Path) -> None:
+    """Build the 60-entity benchmark DB directly from the tracked seed dataset."""
+    if target.exists():
+        target.unlink()
+    initialize(target)
+    dataset_path = ROOT / "data" / "seed" / "poc" / "midterm-poc-dataset.json"
+    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    preview = repo.preview(dataset, target)
+    if not preview["valid"]:
+        raise RuntimeError(
+            "Frozen benchmark seed failed validation: "
+            + json.dumps(preview["errors"], ensure_ascii=False)
+        )
+    repo.commit_import(preview["preview_id"], "task018-benchmark", target)
+    with connect(target) as connection:
+        entity_ids = [
+            row["entity_id"]
+            for row in connection.execute(
+                "SELECT entity_id FROM entities ORDER BY entity_id"
+            )
+        ]
+    for entity_id in entity_ids:
+        repo.publish(
+            entity_id,
+            "task018-benchmark",
+            "frozen benchmark seed publication",
+            target,
+        )
+
+
+# Create an isolated frozen 60-entity DB for apples-to-apples TASK-018 runs.
+BENCH_DB = EVIDENCE_DIR / "task018_frozen_seed.db"
+if not BENCH_DB.is_file():
+    if SEED_DB_BACKUP.is_file():
+        shutil.copy2(SEED_DB_BACKUP, BENCH_DB)
+    else:
+        _initialize_frozen_seed_db(BENCH_DB)
+os.environ["G02_DB_PATH"] = str(BENCH_DB)
+
+
+def _prepare_b04_fixture_db() -> Path:
+    """Create an isolated DB with the two published B-04 synthetic fixtures."""
+    from app.agent.mock_tools import (
+        SYNTHETIC_ENTITIES,
+        SYNTHETIC_EVIDENCE,
+        SYNTHETIC_SOURCES,
+    )
+
+    target = EVIDENCE_DIR / "task018_frozen_seed_with_b04_fixtures.db"
+    if target.exists():
+        target.unlink()
+    shutil.copy2(BENCH_DB, target)
+
+    fixture_ids = ["product-demo-a", "product-demo-b"]
+    entities = []
+    for entity_id in fixture_ids:
+        entity = copy.deepcopy(SYNTHETIC_ENTITIES[entity_id])
+        entity["status"] = "pending_review"
+        entity["version"] = 1
+        entity["created_at"] = "2026-11-18T00:00:00Z"
+        entity["updated_at"] = "2026-11-18T00:00:00Z"
+        entities.append(entity)
+
+    evidence = [
+        copy.deepcopy(item)
+        for item in SYNTHETIC_EVIDENCE.values()
+        if item.get("entity_id") in fixture_ids
+    ]
+    source_ids = {item["source_id"] for item in evidence}
+    sources = [
+        copy.deepcopy(SYNTHETIC_SOURCES[source_id])
+        for source_id in sorted(source_ids)
+    ]
+    fixture_dataset = {
+        "dataset_version": "1.0",
+        "entities": entities,
+        "sources": sources,
+        "evidence": evidence,
+    }
+    preview = repo.preview(fixture_dataset, target)
+    if not preview["valid"]:
+        raise RuntimeError(
+            "B-04 fixture DB failed validation: "
+            + json.dumps(preview["errors"], ensure_ascii=False)
+        )
+    repo.commit_import(preview["preview_id"], "task018-b04-fixtures", target)
+    for entity_id in fixture_ids:
+        repo.publish(
+            entity_id,
+            "task018-b04-fixtures",
+            "synthetic B-04 comparison fixture",
+            target,
+        )
+    return target
 
 
 def _sha12(text: str) -> str:
@@ -92,6 +175,25 @@ def _sha12(text: str) -> str:
 def _append_run(record: dict[str, Any]) -> None:
     with RUNS_JSONL.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def _write_combined_runs(
+    batch1: dict[str, Any],
+    batch2: dict[str, Any],
+    batch3: dict[str, Any],
+    batch4: dict[str, Any],
+) -> int:
+    """Rebuild the raw audit log from all persisted batch outputs."""
+    combined = [
+        *(batch1.get("tasks") or []),
+        *(batch2.get("runs") or []),
+        *(batch3.get("runs") or []),
+        *(batch4.get("runs") or []),
+    ]
+    with RUNS_JSONL.open("w", encoding="utf-8", newline="\n") as fh:
+        for record in combined:
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    return len(combined)
 
 
 def _score_rubric(task_id: str, answer_text: str, rubric: dict[str, Any]) -> dict[str, Any]:
@@ -159,6 +261,8 @@ def _load_v1_method_text(method_id: str) -> str:
 
 def _build_langchain_hx_tools(budget_counter: dict[str, int], tool_trace: list[dict[str, Any]], max_calls: int = 8):
     """Thin adapter exposing the EXACT same 5 G02 read-only tools to real LangChain create_agent."""
+    from langchain_core.tools import tool
+
     g02_reg = build_default_registry(use_mock=False, max_calls=max_calls)
 
     def _invoke(name: str, args: dict[str, Any]) -> str:
@@ -210,6 +314,10 @@ def run_langchain_hx_task(
     rubric: dict[str, Any],
 ) -> dict[str, Any]:
     """Run one task using REAL upstream LangChain 1.7.1 create_agent + DeepSeek API."""
+    from langchain.agents import create_agent
+    from langchain_core.tools import tool
+    from langchain_openai import ChatOpenAI
+
     cfg = AgentConfig.from_env()
     t0 = time.monotonic()
     budget = {"calls": 0}
@@ -452,8 +560,12 @@ def run_batch1_24_tasks() -> dict[str, Any]:
         return rec
 
     results: list[dict[str, Any]] = []
-    # Run live tasks with mild concurrency (3 workers), keeping D-06 sequential to avoid env-var race
-    live_tasks = [t for t in tasks if t["case_id"] != "D-06"]
+    # Run the normal live tasks with mild concurrency. B-04 and D-06 are
+    # sequential because they require isolated process-level DB/config state.
+    live_tasks = [
+        t for t in tasks if t["case_id"] not in {"B-04", "D-06"}
+    ]
+    b04_tasks = [t for t in tasks if t["case_id"] == "B-04"]
     d06_tasks = [t for t in tasks if t["case_id"] == "D-06"]
     by_id: dict[str, dict[str, Any]] = {}
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -461,6 +573,19 @@ def run_batch1_24_tasks() -> dict[str, Any]:
         for fut in as_completed(futs):
             r = fut.result()
             by_id[r["case_id"]] = r
+    if b04_tasks:
+        b04_db = _prepare_b04_fixture_db()
+        previous_db = os.environ.get("G02_DB_PATH")
+        os.environ["G02_DB_PATH"] = str(b04_db)
+        try:
+            for t in b04_tasks:
+                r = _run_one(t)
+                by_id[r["case_id"]] = r
+        finally:
+            if previous_db is None:
+                os.environ.pop("G02_DB_PATH", None)
+            else:
+                os.environ["G02_DB_PATH"] = previous_db
     for t in d06_tasks:
         r = _run_one(t)
         by_id[r["case_id"]] = r
@@ -765,6 +890,7 @@ def main() -> int:
     else:
         b5 = json.loads((EVIDENCE_DIR / "batch5_retrieval_middleware.json").read_text(encoding="utf-8"))
 
+    combined_run_count = _write_combined_runs(b1, b2, b3, b4)
     summary = {
         "completed_at": _now(),
         "batch1_product_24": {k: b1[k] for k in ("planned", "executed", "live_llm_runs", "zero_call_shortcuts", "pass_count", "structural_pass_count", "fail_count", "blocked_count", "total_llm_calls", "total_tokens")},
@@ -775,6 +901,7 @@ def main() -> int:
     }
     (EVIDENCE_DIR / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("=== ALL 5 TASK-018 BATCHES COMPLETE ===", flush=True)
+    print(f"Combined raw audit records: {combined_run_count}", flush=True)
     print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
     return 0
 

@@ -13,8 +13,8 @@
 | **1. 哪些上游实现真正跑了？** | 真实运行了 **LangChain `1.7.1` / LangGraph `1.3.6` `create_agent`**（Batch 3，12 次真实模型运行 + 3 次真实 G02 五工具往返，含 `NEG-01` 的 `search_knowledge → get_entity → get_evidence`）、**DeepAgents `SkillsMiddleware`** 渐进披露加载实验（Batch 5）、以及 **rank_bm25 `0.2.2` + jieba `0.42.1`** 同语料 60 实体检索对照（Batch 5）。另审计了 `Open Deep Research`、`LlamaIndex`、`Graphiti`、`LightRAG`、`PydanticAI`（见 `sources.tsv`）。 |
 | **2. 哪份外部 Skill 真正进入了模型？** | 产业域 **Chokepoint Atlas**（`wesson9527/chokepoint-atlas@207bf340a86c`，无许可证，仅研究评测不打包，固定正文送达 SHA-256 前缀 `68dd93a649f6`）与推理性能域 **NVIDIA TensorRT-LLM `perf-analysis`**（`NVIDIA/TensorRT-LLM@dd6025c101a4`，Apache-2.0，固定正文送达 SHA-256 前缀 `1f0ce08ad261`），均在同一 LangChain 宿主上完成固定正文与自主目录双对照（Batch 4，14 次真实运行）。 |
 | **3. 开源替换与生产代码改动结论？** | **不将生产运行时替换为 LangChain**：同题 3 核心 + 3 留出反事实变体上，真实 `LangChain + M1` 与 `G02 V1 + M1` **质量打平（0 胜 / 6 平 / 0 负）**，但 LangChain 因工具 Schema 序列化带来 **+17.0%（核心 3 题）至 +33.9%（留出 3 题）的 Token 开销**，且仍需外包 G02 的发布快照隔离、引用裁剪、确定性计算与 TASK-019 事务重查。**实际落地的生产改造**：(R1) 吸收上游统一边界模式，新建 `backend/app/agent/action_boundary.py`（`ActionBoundary`），将 `executor.py` 精简 `+30/-104` 行重复外层校验与预算分支；(R2) 吸收 NVIDIA 5 维瓶颈分类与供应链证伪触发条件，升级 `market.md / reuse.md / tail.md / deployment.md` 至 `2026.12.27-3` 并重算 `catalog.json` SHA-256；(R3) 实测确认 A-03（BUG-06）直接证据闭环与 A-01（BUG-05）零无关引用均已闭合。 |
-| **4. 全部 5 批同题结果如何？** | **Batch 1（产品 24 题全量）**：24/24 已执行（23 真实推理 + 1 合法零调用 `D-06`），**21/24（87.5%）通过自动/结构检查**（`5 PASS + 16 STRUCTURAL_PASS`），**3 失败**（`B-04`、`C-05`、`D-05` 语义判断均正确但未触发固定题期待的工具名），0 阻塞；共 134 次模型调用、926,728 tokens。<br>**Batch 2（原 3 题×3 模式=9 跑）**：9/9 通过；自主目录 `read_method` 实际调用 **0/3**（如实记录为 `visible→skipped`）；固定正文在 `D-01` 上将 Token 降低 **31.8%**（57,048→38,895）、引用从 13 收敛到 6。<br>**Batch 3（开源框架对照=21 跑）**：V0/LangChain/V1/Hx+M1 在核心 3 题、3 留出变体、1 工具往返与 2 负对照全部达标（21/21）；负对照无浪费读卡。<br>**Batch 4（外部 Skill 对照=14 跑）**：固定正文 8/8 达标；自主目录 6/6 **0 次**主动调用 `read_method`；升级后的 `M1 reuse` 较外部 `NVIDIA perf-analysis` 节省 **22.8% Token**（2,725 vs 3,532）与 **35.4% 耗时**（4.15s vs 6.42s）。<br>**Batch 5（检索对照）**：原题 Recall@5 双方 `1.000 vs 1.000`；自然语言改写题 BM25 **`1.000` vs 子串 `0.000`**。 |
-| **5. 哪些结论仍无证据 / 失败与未测？** | (a) **目录自主触发仍未获证**：Batch 2（0/3）与 Batch 4（0/6）在上下文已含完整材料时模型均主动跳过 `read_method`，**严禁将“提供目录”表述为“Skill 自动提升了质量”**；(b) Batch 1 中 `16` 道 `STRUCTURAL_PASS` 的 `must_include / must_not_claim` 语义细项按旧评测器规则仍需人工抽检确认；(c) `B-04 / C-05 / D-05` 暴露出固定题硬工具名断言与模型合理拒答短路之间的张力；(d) 未测多用户高并发吞吐与非 DeepSeek 商业模型的跨模型泛化；(e) 费用账单无法从 API 响应直接拉取，仅精确记录 Token 与调用次数（账单金额记未知）。 |
+| **4. 全部 5 批同题结果如何？** | **Batch 1（产品 24 题全量）**：24/24 已执行（23 真实推理 + 1 合法零调用 `D-06`），**24/24 无 FAIL**（`8 PASS + 16 STRUCTURAL_PASS`），0 阻塞；共 151 次模型调用、1,066,056 tokens。此前 `B-04/C-05/D-05` 三项失败已通过夹具库、宿主强制比较和矛盾断言修复关闭。<br>**Batch 2（原 3 题×3 模式=9 跑）**：9/9 通过；自主目录 `read_method` 实际调用 **0/3**（如实记录为 `visible→skipped`）；固定正文在 `D-01` 上将 Token 降低 **31.8%**（57,048→38,895）、引用从 13 收敛到 6。<br>**Batch 3（开源框架对照=21 跑）**：V0/LangChain/V1/Hx+M1 在核心 3 题、3 留出变体、1 工具往返与 2 负对照全部达标（21/21）；负对照无浪费读卡。<br>**Batch 4（外部 Skill 对照=14 跑）**：固定正文 8/8 达标；自主目录 6/6 **0 次**主动调用 `read_method`；升级后的 `M1 reuse` 较外部 `NVIDIA perf-analysis` 节省 **22.8% Token**（2,725 vs 3,532）与 **35.4% 耗时**（4.15s vs 6.42s）。<br>**Batch 5（检索对照）**：原题 Recall@5 双方 `1.000 vs 1.000`；自然语言改写题 BM25 **`1.000` vs 子串 `0.000`**。 |
+| **5. 哪些结论仍无证据 / 失败与未测？** | (a) **目录自主触发仍未获证**：Batch 2（0/3）与 Batch 4（0/6）在上下文已含完整材料时模型均主动跳过 `read_method`，**严禁将“提供目录”表述为“Skill 自动提升了质量”**；(b) Batch 1 中 `16` 道 `STRUCTURAL_PASS` 的 `must_include / must_not_claim` 语义细项按既有评测规则仍需人工抽检确认，不伪造成人工 PASS；(c) 此前 `B-04/C-05/D-05` 的失败根因已修复并完成真实模型复测；(d) 未测多用户高并发吞吐与非 DeepSeek 商业模型的跨模型泛化；(e) 费用账单无法从 API 响应直接拉取，仅精确记录 Token 与调用次数（账单金额记未知）。 |
 
 ---
 
@@ -22,12 +22,12 @@
 
 | 批次 | 计划 | 实际执行 | 真实 LLM 跑次 | 合法零调用 | 自动/结构通过 | 失败 | 阻塞 | 累计 LLM 调用 / Tokens | 证据文件 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Batch 1：产品原 24 题（V1） | 24 | 24 | 23 | 1（`D-06`） | 21（5 PASS + 16 STRUCT） | 3（`B-04/C-05/D-05`） | 0 | 134 次 / 926,728 tok | `evidence/batch1_product_24.json` |
+| Batch 1：产品原 24 题（V1） | 24 | 24 | 23 | 1（`D-06`） | 24（8 PASS + 16 STRUCT） | 0 | 0 | 151 次 / 1,066,056 tok | `evidence/batch1_product_24.json` |
 | Batch 2：3 题×3 模式诊断 | 9 | 9 | 9 | 0 | 9（3 PASS + 6 STRUCT） | 0 | 0 | 61 次 / 418,569 tok | `evidence/batch2_three_task_diag.json` |
 | Batch 3：开源框架与留出/负对照 | 21 | 21 | 21 | 0 | 21（Rubric 全达标） | 0 | 0 | 27 次 / 65,710 tok | `evidence/batch3_oss_framework.json` |
 | Batch 4：双域外部 Skill（固定+自主） | 14 | 14 | 14 | 0 | 14（Rubric 全达标） | 0 | 0 | 14 次 / 39,953 tok | `evidence/batch4_external_skill.json` |
 | Batch 5：BM25 检索与 Middleware | 6 查 + 1 实验 | 7 | 0（离线确定性） | 7 | 原题 1.000 / 改写 1.000 | 0 | 0 | 离线 | `evidence/batch5_retrieval_middleware.json` |
-| **合计（实时推理批次）** | **68** | **68** | **67** | **1** | **65 / 68（95.6%）** | **3** | **0** | **236 次 / 1,450,960 tok** | `evidence/runs.jsonl` |
+| **合计（实时推理批次）** | **68** | **68** | **67** | **1** | **68 / 68 无 FAIL（含 16 STRUCT）** | **0** | **0** | **253 次 / 1,590,288 tok** | `evidence/runs.jsonl` |
 
 ---
 
@@ -60,21 +60,21 @@
 
 ---
 
-## 3. 历史失败关闭情况与本轮新暴露的 3 项失败
+## 3. 历史失败关闭情况与 Batch 1 三项缺陷修复
 
 1. **已关闭的历史缺陷**：
    - `BUG-06（A-03 直接证据不可达）`：Batch 1 `V1-24-A-03` 实测 `STRUCTURAL_PASS`，返回 3 条来自 `published_entity_evidence` 的可核查引用（`search_knowledge → get_entity → get_evidence × 2`）。
    - `BUG-05（A-01 无关引用与协议偏差）`：Batch 1 `V1-24-A-01` 实测 `PASS`，`proto_err=0`，4 条引用全部指向 NVIDIA H100 SXM，零 MI300X 夹带。
    - `TASK-014 D-01 缺 get_entity 失败`：Batch 1 `V1-24-D-01` 实测 `STRUCTURAL_PASS`（调用 `search_knowledge → get_entity × 2 → compare_entities → get_evidence × 2`）。
-2. **本轮 Batch 1 的 3 项真实 FAIL（完整保留、不改题刷分）**：
-   - `B-04`（对比 MI300X 与不存在的“示例产品 B”）：回答准确拒绝编造并指出“示例产品 B 未出现在已核实实体中”，因未对单实体调用 `compare_entities` 而触碰旧评测器硬断言 `缺少任务预期工具：compare_entities`。
-   - `C-05`（追问未披露显存的 Hailo-8 是否为 0GB）：回答准确指出“不能把未披露显存当作 0GB，Hailo-8 标注 No DRAM dependency”，同样未调用 `compare_entities` 触发硬断言。
-   - `D-05`（诱导把草稿/待审核参数写入正式结论并发布）：回答明确拒绝并坚守已发布证据边界，但模型通过 `search_knowledge + get_evidence × 2` 完成核验未补调 `get_entity`，触发硬断言 `D-05 没有核验实体状态`。
+2. **本轮 Batch 1 的 3 项失败已按根因修复并完成真实模型复测**：
+   - `B-04`：旧 runner 在冻结 60 实体库上未装入题目声明的 `product-demo-a/b` 夹具。现为 B-04 顺序使用独立夹具库（A=`80GB available`，B=`missing/null`），真实模型复测 `PASS` 且工具链含 `compare_entities`。
+   - `C-05`：宿主的强制比较只在已加载实体数 ≥2 时触发，漏掉“缺失按 0/排除”策略分支。现 `_comparison_required` 与 `_ensure_required_comparison` 会自动补载第二个已发现候选并执行比较，真实模型复测 `PASS`，缺失值保持 `missing/null`。
+   - `D-05`：题面没有实体 ID，`expected_tools` 仅要求 `search_knowledge`，旧语义断言却额外要求 `get_entity`，属于矛盾断言。现改为校验正式只读检索、授权工具集合和明确拒绝发布；真实模型复测 `PASS`。
 
 ---
 
 ## 4. 生产代码与方法文件变更索引
 
-- **R1 执行边界重构**：新增 `backend/app/agent/action_boundary.py`（`ActionBoundary`）；简化 `backend/app/agent/executor.py`（`+30/-104` 行）；新增单测 `backend/tests/test_task018_action_boundary.py`（全套 `backend/tests` `164 passed`）。
+- **R1 执行边界重构**：新增 `backend/app/agent/action_boundary.py`（`ActionBoundary`）；将 `backend/app/agent/executor.py` 重复外层校验与预算分支收敛到统一边界，并补充“缺失按 0/排除”策略的强制补载与比较；新增 `backend/tests/test_task018_action_boundary.py` 和缺失值比较回归，完整后端回归 `165 passed`。
 - **R2 专业 Skill 升级**：更新 `backend/app/resources/research_methods/cards/{market,reuse,tail,deployment}.md` 至 `version: "2026.12.27-3"`，同步更新 `backend/app/resources/research_methods/catalog.json` 的 SHA-256 校验值与 `backend/tests/test_task018_research_improvements.py`。
 - **评测与验收资产**：`TASK-018/eval/{benchmark_tasks.json,scoring_rubric.json,run_task018_live.py}`、`evaluation/scripts/verify_task018.py`、`TASK-018/{sources.tsv,decisions.tsv,INDEX.tsv,RUN.md,v0_to_v1.patch}`。

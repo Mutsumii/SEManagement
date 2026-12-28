@@ -814,11 +814,10 @@ class ResearchExecutor:
             # Reserve the final two calls for comparison and evidence verification.
             # This prevents model-side query retries from starving mandatory steps.
             if (
-                self._comparison_required(plan_context, state)
-                and len(state.entity_details) >= 2
+                self._comparison_required(plan_context, state, query=query)
                 and scoped_registry.remaining_budget <= 2
             ):
-                step_index += self._run_required_comparison(
+                step_index += self._ensure_required_comparison(
                     scoped_registry=scoped_registry,
                     state=state,
                     plan_context=plan_context,
@@ -2261,27 +2260,60 @@ class ResearchExecutor:
     ) -> int:
         """Ensure comparison-oriented tasks execute compare_entities at least once."""
         if (
-            not self._comparison_required(plan_context, state)
+            not self._comparison_required(plan_context, state, query=query)
             or scoped_registry.remaining_budget <= 0
         ):
             return 0
 
-        return self._run_required_comparison(
+        calls_used = 0
+        if len(state.entity_details) < 2:
+            unloaded_candidates = [
+                entity_id
+                for entity_id in state.discovered_entities
+                if entity_id not in state.entity_details
+            ]
+            for entity_id in unloaded_candidates:
+                if len(state.entity_details) >= 2 or scoped_registry.remaining_budget <= 1:
+                    break
+                calls_used += 1
+                self._invoke_and_record(
+                    scoped_registry=scoped_registry,
+                    state=state,
+                    step_id=f"exec-{step_index_start + calls_used}",
+                    tool_name="get_entity",
+                    arguments={"entity_id": entity_id},
+                    input_summary=f"为保留缺失值比较补载候选实体 {entity_id}",
+                )
+
+        if len(state.entity_details) < 2 or scoped_registry.remaining_budget <= 0:
+            return calls_used
+
+        calls_used += self._run_required_comparison(
             scoped_registry=scoped_registry,
             state=state,
             plan_context=plan_context,
-            step_index_start=step_index_start,
+            step_index_start=step_index_start + calls_used,
             query=query,
         )
+        return calls_used
 
     @staticmethod
     def _comparison_required(
         plan_context: ResearchPlanContext,
         state: ExecutionState,
+        *,
+        query: str = "",
     ) -> bool:
+        if state.comparison_table.rows:
+            return False
+        if len(state.entity_details) >= 2:
+            return True
         return bool(
-            not state.comparison_table.rows
-            and len(state.entity_details) >= 2
+            query
+            and _MISSING_AS_ZERO_RE.search(query)
+            and len(
+                set(state.entity_details) | set(state.discovered_entities)
+            ) >= 2
         )
 
     def _run_required_comparison(
