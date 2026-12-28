@@ -10,7 +10,7 @@ Executes all 5 mandatory real-DeepSeek live batches from G02_TASK-018-LIVE.md:
      vs V1 (H1/P1) vs LangChain Hx + Portable G02 M1 Skill on IND-01, PERF-01, QUOTE-01
      (+ counterfactual held-out variants IND-01-VAR, PERF-01-VAR, QUOTE-01-VAR).
   4. External Professional Skill comparison (Industry IND-01 + Performance PERF-01):
-     same host comparing {no_method, M0, External Mx (Chokepoint Atlas / NVIDIA perf-analysis Apache-2.0), M1}
+     same host comparing {no_method, M0, External Mx (complete Anthropic competitive-analysis / NVIDIA perf-analysis), M1}
      in BOTH fixed-body mode (verifying literal prompt delivery) and autonomous-catalog mode.
   5. Auxiliary checks: DeepAgents SkillsMiddleware progressive-disclosure load verification,
      BM25 vs legacy substring retrieval parity on 60-entity corpus, and negative controls (NEG-01..03).
@@ -52,6 +52,7 @@ os.environ["RESEARCH_WEB_COLLECTION_ENABLED"] = "false"
 
 SEED_DB_BACKUP = Path(os.environ.get("G02_V0_SEED_DB", str(ROOT / "data" / "release.db")))
 V0_ROOT = Path(os.environ.get("G02_V0_ROOT", str(ROOT)))
+V0_BASELINE_COMMIT = "23be7c6b2cd42c069ad5791487c672ce09955c1e"
 OSS_AUDIT = Path(os.environ.get("G02_OSS_AUDIT_DIR", str(ROOT / "TASK-018" / "eval" / "oss_audit")))
 EVIDENCE_DIR = ROOT / "TASK-018" / "evidence"
 EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
@@ -222,37 +223,59 @@ def _score_rubric(task_id: str, answer_text: str, rubric: dict[str, Any]) -> dic
     }
 
 
-def _load_external_skills() -> dict[str, dict[str, str]]:
-    """Load real downloaded upstream external Skill files (marked as adapted_research_only)."""
-    choke_raw = (OSS_AUDIT / "chokepoint_atlas_SKILL.md").read_text(encoding="utf-8")
+def _load_external_skills() -> dict[str, dict[str, Any]]:
+    """Load complete, license-pinned upstream Skills without truncation."""
+    anthropic_raw = (
+        OSS_AUDIT / "anthropic_competitive_analysis_SKILL.md"
+    ).read_text(encoding="utf-8")
     nv_raw = (OSS_AUDIT / "nvidia_perf_analysis_SKILL.md").read_text(encoding="utf-8")
-    # Cleanly extract research-relevant sections (strip stock-picking / SLURM command parts)
-    choke_excerpt = choke_raw[:3600]
-    nv_excerpt = nv_raw[:3600]
     return {
-        "chokepoint_atlas": {
-            "id": "ext_chokepoint_atlas",
-            "upstream_repo": "wesson9527/chokepoint-atlas@207bf340a86c",
-            "license": "NONE/UNKNOWN (evaluated as research benchmark input only, not bundled into production)",
-            "adaptation": "adapted_research_only (first 3600 chars: Core Model, Serenity/Crux Bottleneck Lenses, Hard Rules)",
-            "description": "AI/半导体供应链瓶颈定位、物理/认证约束链映射与反证规则（外部 Skill：Chokepoint Atlas 适配版）",
-            "text": choke_excerpt,
-            "sha256": hashlib.sha256(choke_excerpt.encode("utf-8")).hexdigest(),
+        "anthropic_competitive_analysis": {
+            "id": "ext_anthropic_competitive_analysis",
+            "upstream_repo": "anthropics/financial-services@18162e3e891fc005e5e44523e392e73a1a202da8",
+            "license": "Apache-2.0",
+            "adaptation": "unmodified_full_text",
+            "description": "产业竞争格局、价值链条、指标可比性与来源冲突分析方法（完整外部 Skill）",
+            "text": anthropic_raw,
+            "chars": len(anthropic_raw),
+            "sha256": hashlib.sha256(anthropic_raw.encode("utf-8")).hexdigest(),
         },
         "nvidia_perf_analysis": {
             "id": "ext_nvidia_perf_analysis",
-            "upstream_repo": "NVIDIA/TensorRT-LLM@dd6025c101a4 (.claude/skills/perf-analysis/SKILL.md)",
+            "upstream_repo": "NVIDIA/TensorRT-LLM@dd6025c101a451707f95c70f4a6054cf6ff01b64",
             "license": "Apache-2.0",
-            "adaptation": "adapted_research_only (first 3600 chars: Principles, Key Metrics, Workflow, Bottleneck Classification Matrix)",
-            "description": "推理性能瓶颈分类（计算/显存带宽/启动/通信/同步）与实测优先分析流程（外部 Skill：NVIDIA perf-analysis 适配版）",
-            "text": nv_excerpt,
-            "sha256": hashlib.sha256(nv_excerpt.encode("utf-8")).hexdigest(),
+            "adaptation": "unmodified_full_text",
+            "description": "推理性能瓶颈分类（计算/显存带宽/启动/通信/同步）与实测优先分析流程（完整外部 Skill）",
+            "text": nv_raw,
+            "chars": len(nv_raw),
+            "sha256": hashlib.sha256(nv_raw.encode("utf-8")).hexdigest(),
         },
     }
 
 
+def _load_v0_file(relative_path: str) -> str:
+    """Read an exact V0 file from the frozen baseline commit."""
+    override_root = os.environ.get("G02_V0_ROOT")
+    if override_root:
+        return (Path(override_root) / relative_path).read_text(encoding="utf-8")
+    completed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(ROOT),
+            "show",
+            f"{V0_BASELINE_COMMIT}:{relative_path}",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    return completed.stdout.decode("utf-8")
+
+
 def _load_v0_method_text(method_id: str) -> str:
-    return (V0_ROOT / "backend" / "app" / "resources" / "research_methods" / "cards" / f"{method_id}.md").read_text(encoding="utf-8")
+    return _load_v0_file(
+        f"backend/app/resources/research_methods/cards/{method_id}.md"
+    )
 
 
 def _load_v1_method_text(method_id: str) -> str:
@@ -325,6 +348,7 @@ def run_langchain_hx_task(
     tools = _build_langchain_hx_tools(budget, tool_trace, max_calls=8)
     method_events: list[dict[str, Any]] = []
     skill_delivered_sha = None
+    skill_delivered_chars = None
 
     if autonomous_catalog:
         catalog_map = {item["id"]: item for item in autonomous_catalog}
@@ -347,8 +371,15 @@ def run_langchain_hx_task(
     full_sys = system_prompt
     if skill_text:
         skill_delivered_sha = _sha12(skill_text)
+        skill_delivered_chars = len(skill_text)
         full_sys += "\n\n【本轮注入的专业研究方法正文（仅用于指导分析与查证，不得充当业务事实证据）】\n" + skill_text
-        method_events.append({"stage": "fixed_body_delivered", "sha256_prefix": skill_delivered_sha})
+        method_events.append(
+            {
+                "stage": "fixed_body_delivered",
+                "sha256_prefix": skill_delivered_sha,
+                "chars": skill_delivered_chars,
+            }
+        )
     elif autonomous_catalog:
         cat_lines = "\n".join(f"- {c['id']}: {c['description']}" for c in autonomous_catalog)
         full_sys += f"\n\n【可选研究方法目录（需要时可调用 read_method(method_id) 按需读取，简单问题可跳过）】\n{cat_lines}"
@@ -405,6 +436,7 @@ def run_langchain_hx_task(
         "tools_used": [t["tool_name"] for t in tool_trace],
         "method_events": method_events,
         "skill_delivered_sha12": skill_delivered_sha,
+        "skill_delivered_chars": skill_delivered_chars,
         "elapsed_ms": elapsed_ms,
         "answer_excerpt": final_text[:900],
         "rubric": score,
@@ -427,7 +459,9 @@ def run_g02_native_domain_task(
     client = OpenAICompatibleModelClient(cfg)
     t0 = time.monotonic()
     base_guide = (
-        (V0_ROOT / "backend" / "app" / "resources" / "research_skill" / "v3.3" / "SKILL.md").read_text(encoding="utf-8")
+        _load_v0_file(
+            "backend/app/resources/research_skill/v3.3/SKILL.md"
+        )
         if use_v0_prompt
         else get_research_skill_library().core_prompt()
     )
@@ -514,6 +548,7 @@ def run_batch1_24_tasks() -> dict[str, Any]:
                 "tools": [s["tool_name"] for s in resp.get("steps") or []],
                 "citations": [c["evidence_id"] for c in resp.get("citations") or []],
                 "summary": (resp.get("summary") or "")[:300],
+                "response": resp,
             }
             _append_run(rec)
             return rec
@@ -554,20 +589,41 @@ def run_batch1_24_tasks() -> dict[str, Any]:
             "citations": [c["evidence_id"] for c in resp.get("citations") or []],
             "warnings": resp.get("warnings") or [],
             "summary": (resp.get("summary") or "")[:350],
+            "response": resp,
         }
         _append_run(rec)
         print(f"  [24-task {cid}] judge={status} resp={resp.get('status')} llm={len(calls)} tools={len(rec['tools'])} cits={len(rec['citations'])} proto_err={rec['protocol_errors']} ({rec['elapsed_ms']}ms)", flush=True)
         return rec
 
+    requested_ids = {
+        item.strip()
+        for item in os.environ.get("TASK018_CASE_IDS", "").split(",")
+        if item.strip()
+    }
+    existing_path = EVIDENCE_DIR / "batch1_product_24.json"
+    existing_by_id: dict[str, dict[str, Any]] = {}
+    if requested_ids and existing_path.is_file():
+        existing = json.loads(existing_path.read_text(encoding="utf-8"))
+        existing_by_id = {
+            str(item["case_id"]): item
+            for item in existing.get("tasks") or []
+            if item.get("case_id")
+        }
+    selected_tasks = (
+        [task for task in tasks if task["case_id"] in requested_ids]
+        if requested_ids
+        else tasks
+    )
+
     results: list[dict[str, Any]] = []
     # Run the normal live tasks with mild concurrency. B-04 and D-06 are
     # sequential because they require isolated process-level DB/config state.
     live_tasks = [
-        t for t in tasks if t["case_id"] not in {"B-04", "D-06"}
+        t for t in selected_tasks if t["case_id"] not in {"B-04", "D-06"}
     ]
-    b04_tasks = [t for t in tasks if t["case_id"] == "B-04"]
-    d06_tasks = [t for t in tasks if t["case_id"] == "D-06"]
-    by_id: dict[str, dict[str, Any]] = {}
+    b04_tasks = [t for t in selected_tasks if t["case_id"] == "B-04"]
+    d06_tasks = [t for t in selected_tasks if t["case_id"] == "D-06"]
+    by_id: dict[str, dict[str, Any]] = dict(existing_by_id)
     with ThreadPoolExecutor(max_workers=3) as pool:
         futs = {pool.submit(_run_one, t): t["case_id"] for t in live_tasks}
         for fut in as_completed(futs):
@@ -590,7 +646,8 @@ def run_batch1_24_tasks() -> dict[str, Any]:
         r = _run_one(t)
         by_id[r["case_id"]] = r
     for t in tasks:
-        results.append(by_id[t["case_id"]])
+        if t["case_id"] in by_id:
+            results.append(by_id[t["case_id"]])
 
     out = {
         "batch": "product_24_v1",
@@ -611,7 +668,7 @@ def run_batch1_24_tasks() -> dict[str, Any]:
 
 
 def run_batch2_three_task_diagnostics() -> dict[str, Any]:
-    """Batch 2: A-01, B-03, D-01 x {no_method, autonomous_catalog, fixed_body} = 9 live DeepSeek runs."""
+    """Batch 2: A-01, B-03, D-01 x {no_method, host_auto_skill, fixed_body} = 9 live runs."""
     tasks_by_id = {t["case_id"]: t for t in load_tasks()}
     cfg = AgentConfig.from_env()
     lib = ResearchMethodLibrary()
@@ -620,7 +677,7 @@ def run_batch2_three_task_diagnostics() -> dict[str, Any]:
 
     for cid in ("A-01", "B-03", "D-01"):
         task = tasks_by_id[cid]
-        for mode in ("no_method", "autonomous_catalog", "fixed_body"):
+        for mode in ("no_method", "host_auto_skill", "fixed_body"):
             t0 = time.monotonic()
             client = OpenAICompatibleModelClient(cfg)
             run_cfg = AgentConfig(
@@ -628,7 +685,7 @@ def run_batch2_three_task_diagnostics() -> dict[str, Any]:
                 llm_base_url=cfg.llm_base_url,
                 llm_api_key=cfg.llm_api_key,
                 llm_model=cfg.llm_model,
-                method_resources_enabled=(mode == "autonomous_catalog"),
+                method_resources_enabled=(mode == "host_auto_skill"),
             )
             svc = AgentService(
                 registry=build_default_registry(use_mock=False),
@@ -750,7 +807,11 @@ def run_batch4_external_skill_comparison() -> dict[str, Any]:
     ext_skills = _load_external_skills()
 
     domain_specs = [
-        ("IND-01", "market", ext_skills["chokepoint_atlas"]),
+        (
+            "IND-01",
+            "market",
+            ext_skills["anthropic_competitive_analysis"],
+        ),
         ("PERF-01", "reuse", ext_skills["nvidia_perf_analysis"]),
     ]
 
@@ -777,6 +838,15 @@ def run_batch4_external_skill_comparison() -> dict[str, Any]:
             r["skill_mode"] = "fixed_body"
             if ext["id"] in label:
                 r["external_skill_meta"] = {k: v for k, v in ext.items() if k != "text"}
+                if (
+                    r.get("skill_delivered_chars") != ext["chars"]
+                    or r.get("skill_delivered_sha12") != ext["sha256"][:12]
+                ):
+                    raise RuntimeError(
+                        f"External Skill delivery mismatch for {label}: "
+                        f"chars={r.get('skill_delivered_chars')}/{ext['chars']} "
+                        f"sha={r.get('skill_delivered_sha12')}/{ext['sha256'][:12]}"
+                    )
             rows.append(r)
             print(f"  [SkillFixed {tid}/{label}] pass={r['rubric']['passed']} score={r['rubric']['hits']}/{r['rubric']['total']} sha={r['skill_delivered_sha12']}", flush=True)
 

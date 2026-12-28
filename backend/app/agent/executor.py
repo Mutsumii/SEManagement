@@ -69,6 +69,12 @@ _EXPLICIT_DEMO_ENTITY_RE = re.compile(
     re.IGNORECASE,
 )
 _ASCII_WORD_RE = re.compile(r"[a-z0-9]+")
+_NEGATED_MODEL_PREFIX_RE = re.compile(
+    r"(?:不要用|不得用|不能用|不用|别用|禁止用|排除|除了|"
+    r"do\s+not\s+use|don't\s+use|without|excluding|except)"
+    r"\s*(?:使用|拿|把|将)?\s*$",
+    re.IGNORECASE,
+)
 
 
 def _explicit_entity_ids(query: str) -> list[str]:
@@ -77,7 +83,27 @@ def _explicit_entity_ids(query: str) -> list[str]:
 
 
 def _explicit_model_tokens(query: str) -> list[str]:
-    return list(dict.fromkeys(_MODEL_TOKEN_RE.findall(query)))
+    tokens: list[str] = []
+    for match in _MODEL_TOKEN_RE.finditer(query):
+        prefix = query[max(0, match.start() - 24):match.start()]
+        if _NEGATED_MODEL_PREFIX_RE.search(prefix):
+            continue
+        token = match.group(1)
+        if token not in tokens:
+            tokens.append(token)
+    return tokens
+
+
+def _negated_only_model_tokens(query: str) -> set[str]:
+    positive = {token.casefold() for token in _explicit_model_tokens(query)}
+    negated: set[str] = set()
+    for match in _MODEL_TOKEN_RE.finditer(query):
+        prefix = query[max(0, match.start() - 24):match.start()]
+        if _NEGATED_MODEL_PREFIX_RE.search(prefix):
+            token = match.group(1).casefold()
+            if token not in positive:
+                negated.add(token)
+    return negated
 
 
 def _explicit_named_targets(query: str) -> list[str]:
@@ -620,6 +646,39 @@ class ResearchExecutor:
                             self.config.method_resources_enabled
                         ),
                     )
+                    hypothesis_only = any(
+                        marker in query
+                        for marker in (
+                            "只有假设",
+                            "没有观测",
+                            "没有实测",
+                            "hypothesis only",
+                        )
+                    )
+                    existence_lookup_control = bool(
+                        _explicit_entity_ids(query)
+                        and not plan_context.dimensions
+                    )
+                    if (
+                        not hypothesis_only
+                        and not existence_lookup_control
+                        and self.config.method_auto_route_enabled
+                        and scoped_registry.remaining_budget > 0
+                    ):
+                        selected_method_id = str(
+                            method_candidates[0]["id"]
+                        )
+                        state.add_method_event(
+                            "attempted",
+                            prompt_seq=state.method_prompt_seq,
+                            method_id=selected_method_id,
+                            source="host_auto_route",
+                        )
+                        self._invoke_method_read(
+                            scoped_registry=scoped_registry,
+                            state=state,
+                            decision={"id": selected_method_id},
+                        )
             except ResearchMethodError as exc:
                 state.add_warning(
                     f"研究方法目录不可用 ({exc.code})：{exc} 本轮将跳过方法卡。"
@@ -743,6 +802,16 @@ class ResearchExecutor:
                 if len(named_targets) >= 2
                 else plan_context.target_queries
             )
+            negated_tokens = _negated_only_model_tokens(query)
+            if negated_tokens:
+                comparison_targets = [
+                    target
+                    for target in comparison_targets
+                    if not any(
+                        token in target.casefold()
+                        for token in negated_tokens
+                    )
+                ]
             comparison_types = (
                 list(plan_context.target_entity_types)
                 if plan_context.target_entity_types
@@ -1719,12 +1788,16 @@ class ResearchExecutor:
     ) -> bool:
         """Avoid replacing an evidence-driven finish with an unrelated search."""
 
+        recommendation_has_candidates = bool(
+            isinstance(state.recommendation, dict)
+            and state.recommendation.get("candidates")
+        )
         if (
             state.discovered_entities
             or state.entity_details
             or state.resolved_citations
             or state.comparison_table.rows
-            or state.recommendation is not None
+            or recommendation_has_candidates
         ):
             return False
 
@@ -2259,6 +2332,28 @@ class ResearchExecutor:
         query: str,
     ) -> int:
         """Ensure comparison-oriented tasks execute compare_entities at least once."""
+        comparison_intent = any(
+            marker in query.casefold()
+            for marker in ("比较", "对比", "compare")
+        )
+        if comparison_intent and len(state.entity_details) < 2:
+            loaded = ", ".join(
+                str(entity.get("name") or entity_id)
+                for entity_id, entity in state.entity_details.items()
+            ) or "无"
+            state.add_missing(
+                None,
+                "comparison_target",
+                (
+                    "比较至少需要两个已发布实体；当前仅核实到"
+                    f" {loaded}，缺少第二个比较对象，不能形成完整比较表。"
+                ),
+            )
+            state.add_warning(
+                "比较任务不足两个已发布实体；保留单对象事实并明确比较失败，"
+                "不自行编造第二个产品。"
+            )
+            return 0
         if (
             not self._comparison_required(plan_context, state, query=query)
             or scoped_registry.remaining_budget <= 0

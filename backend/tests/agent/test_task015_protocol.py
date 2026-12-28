@@ -243,7 +243,10 @@ def test_method_skip_and_active_read_have_action_time_events() -> None:
     skip_service = AgentService(
         registry=build_default_registry(use_mock=True),
         model_client=skip_model,
-        config=AgentConfig(method_resources_enabled=True),
+        config=AgentConfig(
+            method_resources_enabled=True,
+            method_auto_route_enabled=False,
+        ),
     )
     skip_service.run({"query": "请分析命中率的分母与样例产品 A。"})
     assert skip_service.last_task_record is not None
@@ -270,7 +273,10 @@ def test_method_skip_and_active_read_have_action_time_events() -> None:
     read_service = AgentService(
         registry=build_default_registry(use_mock=True),
         model_client=read_model,
-        config=AgentConfig(method_resources_enabled=True),
+        config=AgentConfig(
+            method_resources_enabled=True,
+            method_auto_route_enabled=False,
+        ),
     )
     read_service.run({"query": "请分析命中率的分母与样例产品 A。"})
     assert read_service.last_task_record is not None
@@ -307,6 +313,7 @@ def test_last_budget_method_failure_records_failed_without_fake_delivery() -> No
         config=AgentConfig(
             max_tool_calls=1,
             method_resources_enabled=True,
+            method_auto_route_enabled=False,
         ),
     )
 

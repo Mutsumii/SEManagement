@@ -849,3 +849,92 @@ def test_agent_result_builder_preserves_recommendation_and_verified_evidence(
         "upgrade-evidence-a-memory_capacity_gb"
     ]
     assert body["sections"][0]["title"] == "推荐结论与依据"
+
+
+def test_nonranked_recommendation_continues_grounded_synthesis(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("G02_DB_PATH", str(tmp_path / "nonranked-builder.db"))
+    initialize()
+
+    class SynthesisModelClient:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def complete_json(self, **_kwargs) -> dict:
+            self.calls += 1
+            return {
+                "summary": (
+                    "已比较 NVIDIA H200 SXM 与 AMD Instinct MI300X："
+                    "两者显存规格明确，但部署约束不足，暂不作唯一采购决定。"
+                ),
+                "sections": [
+                    {
+                        "title": "候选与限制",
+                        "content": (
+                            "H200 SXM 为 141 GB，MI300X 为 192 GB；"
+                            "仍需确认模型规模与部署环境。"
+                        ),
+                        "citation_ids": ["evidence-demo-001"],
+                    }
+                ],
+                "additional_missing_information": [],
+                "additional_warnings": [],
+            }
+
+    model = SynthesisModelClient()
+    state = ExecutionState(succeeded_calls=2)
+    state.recommendation = {
+        "status": "needs_clarification",
+        "target_entity_type": "product",
+        "recommendation_task_id": "task-nonranked",
+        "normalized_requirements": {
+            "goal": "推理部署候选",
+            "hard_constraints": [],
+            "soft_preferences": [],
+            "unknowns": ["model_scale", "deployment_environment"],
+        },
+        "ranking_method": "none",
+        "candidates": [],
+        "excluded_candidates": [],
+        "explanation": "预算或目标模型规模未明确，暂不生成确定排名。",
+        "evidence_ids": [],
+    }
+    state.resolved_citations["evidence-demo-001"] = CitationItem(
+        evidence_id="evidence-demo-001",
+        source_id="source-demo-001",
+        source_title="Synthetic fixture",
+        url="https://example.invalid/fixture",
+        locator="fixture#memory",
+        quote="Synthetic fixture",
+        source_version="fixture-v1",
+        captured_at=TIMESTAMP,
+    )
+    response = ResultBuilder(model).build(
+        task_id="task_nonranked_recommendation",
+        query="请为推理部署推荐候选，只分析显存容量和软件生态。",
+        plan_context=ResearchPlanContext(
+            task_type="requirement_analysis",
+            target_queries=[],
+            target_entity_types=["product"],
+            dimensions=["memory_capacity_gb", "software_ecosystem"],
+            effective_constraints={
+                "focus": ["memory_capacity_gb", "software_ecosystem"],
+                "deployment_context": "large_model_inference",
+                "must_include_evidence": True,
+            },
+        ),
+        state=state,
+    )
+
+    assert model.calls == 1
+    assert response.status == "partial"
+    assert response.recommendation["status"] == "needs_clarification"
+    assert "已比较 NVIDIA H200 SXM" in response.summary
+    assert response.sections[0].title == "候选与限制"
+    assert any(
+        item.field == "推荐约束"
+        and "model_scale" in item.reason
+        for item in response.missing_information
+    )

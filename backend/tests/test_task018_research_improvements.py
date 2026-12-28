@@ -512,8 +512,13 @@ def test_revised_methods_are_discovered_delivered_once_and_reused_without_reinje
 
     assert service.last_task_record is not None
     events = service.last_task_record["method_events"]
+    assert any(
+        event["stage"] == "attempted"
+        and event.get("source") == "host_auto_route"
+        for event in events
+    )
     assert sum(event["stage"] == "read_succeeded" for event in events) == 2
-    assert sum(event["stage"] == "reused" for event in events) == 1
+    assert sum(event["stage"] == "reused" for event in events) == 2
     assert {
         event["method_id"]
         for event in events
@@ -707,3 +712,141 @@ def test_missing_as_zero_policy_forces_grounded_comparison(
     assert cells["product-demo-b"].status == "missing"
     assert cells["product-demo-b"].value is None
     assert cells["product-demo-b"].evidence_ids == []
+
+
+def test_single_entity_comparison_records_missing_second_target(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("G02_DB_PATH", str(tmp_path / "single-compare.db"))
+    initialize()
+    _publish_dataset(
+        _dataset_with_entities(
+            names=[("product-nvidia-h100-sxm", "NVIDIA H100 SXM", ["H100"])]
+        )
+    )
+    model = ScriptedModelClient(
+        [
+            {
+                **_single_entity_plan(),
+                "target_queries": ["NVIDIA H100"],
+            },
+            {
+                "action": "call_tool",
+                "tool_name": "search_knowledge",
+                "arguments": {
+                    "query": "NVIDIA H100",
+                    "entity_types": ["product"],
+                },
+                "input_summary": "检索 H100",
+            },
+            {
+                "action": "call_tool",
+                "tool_name": "get_entity",
+                "arguments": {"entity_id": "product-nvidia-h100-sxm"},
+                "input_summary": "读取 H100",
+            },
+            {"action": "finish", "reason": "只有单对象事实"},
+            {
+                "summary": "NVIDIA H100 SXM 显存容量为 80 GB；缺少第二个比较对象。",
+                "sections": [
+                    {
+                        "title": "单对象事实",
+                        "content": "H100 SXM 显存容量为 80 GB。",
+                        "citation_ids": ["evidence-task018-001"],
+                    }
+                ],
+                "additional_missing_information": [],
+                "additional_warnings": [],
+            },
+        ]
+    )
+    response = AgentService(
+        registry=build_default_registry(use_mock=False),
+        model_client=model,
+        config=AgentConfig(method_resources_enabled=False),
+    ).run(
+        {
+            "query": (
+                "请比较 NVIDIA H100 的显存容量。我现在只提供这一款。"
+            )
+        }
+    )
+
+    assert response.status == "completed"
+    assert any(
+        item.field == "comparison_target"
+        and "缺少第二个比较对象" in item.reason
+        for item in response.missing_information
+    )
+    assert "compare_entities" not in {
+        step.tool_name for step in response.steps
+    }
+
+
+def test_unbound_unknown_target_drops_unrelated_search_citations(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("G02_DB_PATH", str(tmp_path / "unknown-citation.db"))
+    initialize()
+    _publish_dataset(
+        _dataset_with_entities(
+            names=[("product-nvidia-h100-sxm", "NVIDIA H100 SXM", ["H100"])]
+        )
+    )
+    model = ScriptedModelClient(
+        [
+            {
+                "task_type": "general_research",
+                "target_queries": ["GPU"],
+                "target_entity_types": ["product"],
+                "dimensions": ["memory_capacity_gb"],
+                "effective_constraints": {
+                    "focus": ["memory_capacity_gb"],
+                    "deployment_context": "large_model_inference",
+                    "must_include_evidence": True,
+                },
+                "plan": [
+                    {"step_id": "plan-1", "description": "检索未知型号"},
+                ],
+            },
+            {
+                "action": "call_tool",
+                "tool_name": "search_knowledge",
+                "arguments": {
+                    "query": "GPU",
+                    "entity_types": ["product"],
+                    "limit": 5,
+                },
+                "input_summary": "检索候选",
+            },
+            {"action": "finish", "reason": "未命中目标型号"},
+            {
+                "summary": (
+                    "当前已发布知识库未找到 G02-UNKNOWN-GPU-ZX9，"
+                    "显存、功耗和互联技术均未知。"
+                ),
+                "sections": [
+                    {
+                        "title": "未命中",
+                        "content": "知识库没有该型号，不能用其他 GPU 替代。",
+                        "citation_ids": [],
+                    }
+                ],
+                "additional_missing_information": [],
+                "additional_warnings": [],
+            },
+        ]
+    )
+    response = AgentService(
+        registry=build_default_registry(use_mock=False),
+        model_client=model,
+        config=AgentConfig(method_resources_enabled=False),
+    ).run({"query": "请给出 G02-UNKNOWN-GPU-ZX9 的规格。"})
+
+    assert response.citations == []
+    assert any(
+        "不保留自由搜索命中实体的引用" in warning
+        for warning in response.warnings
+    )

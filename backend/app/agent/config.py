@@ -99,6 +99,7 @@ class AgentConfig:
     max_tool_calls: int = MAX_TOOL_CALLS
     max_supplement_rounds: int = MAX_SUPPLEMENT_ROUNDS
     method_resources_enabled: bool = True
+    method_auto_route_enabled: bool = True
     use_mock_tools: bool = False
     execution_log_path: str | None = None
 
@@ -183,6 +184,9 @@ class AgentConfig:
             max_supplement_rounds=MAX_SUPPLEMENT_ROUNDS,
             method_resources_enabled=_bool_env(
                 "AGENT_METHOD_RESOURCES_ENABLED", default=True
+            ),
+            method_auto_route_enabled=_bool_env(
+                "AGENT_METHOD_AUTO_ROUTE_ENABLED", default=True
             ),
             use_mock_tools=_bool_env("AGENT_USE_MOCK_TOOLS", default=False),
             execution_log_path=os.getenv("AGENT_EXECUTION_LOG_PATH") or None,

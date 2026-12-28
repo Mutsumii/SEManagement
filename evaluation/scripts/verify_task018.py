@@ -52,9 +52,23 @@ def verify_task018(evidence_dir: Path) -> tuple[bool, list[str], dict[str, Any]]
         live_non_d06 = [t for t in tasks if t.get("case_id") != "D-06" and int(t.get("llm_calls") or 0) > 0]
         if len(live_non_d06) < 22:
             errors.append(f"[batch1] Expected >=22 live LLM tasks (excluding D-06), got {len(live_non_d06)}")
+        delivered_skill_tasks = [
+            t
+            for t in live_non_d06
+            if any(
+                event.get("stage") == "delivered"
+                for event in t.get("method_events") or []
+            )
+        ]
+        if len(delivered_skill_tasks) != len(live_non_d06):
+            errors.append(
+                "[batch1] Every live product task must receive an actual method "
+                f"Skill delivery; got {len(delivered_skill_tasks)}/{len(live_non_d06)}"
+            )
         summary["batch1"] = {
             "executed": len(tasks),
             "live_llm_runs": len(live_non_d06),
+            "skill_delivered_runs": len(delivered_skill_tasks),
             "pass": b1.get("pass_count"),
             "structural_pass": b1.get("structural_pass_count"),
             "fail": b1.get("fail_count"),
@@ -71,7 +85,21 @@ def verify_task018(evidence_dir: Path) -> tuple[bool, list[str], dict[str, Any]]
         fixed = [r for r in runs if r.get("mode") == "fixed_body"]
         if len(fixed) != 3 or any(not any(e.get("stage") == "fixed_body_delivered" for e in r.get("method_events") or []) for r in fixed):
             errors.append("[batch2] Missing fixed_body_delivered proof")
-        summary["batch2"] = {"executed": len(runs)}
+        host_auto = [r for r in runs if r.get("mode") == "host_auto_skill"]
+        if len(host_auto) != 3 or any(
+            not any(
+                event.get("stage") == "delivered"
+                for event in r.get("method_events") or []
+            )
+            for r in host_auto
+        ):
+            errors.append(
+                "[batch2] Expected 3 host-routed runs with actual Skill delivery"
+            )
+        summary["batch2"] = {
+            "executed": len(runs),
+            "host_auto_skill_delivered": len(host_auto),
+        }
 
     # Batch 3: Real OSS Agent (LangChain) framework comparison + tool roundtrip
     b3 = data.get("batch3")
@@ -92,10 +120,30 @@ def verify_task018(evidence_dir: Path) -> tuple[bool, list[str], dict[str, Any]]
         ext_fixed = [r for r in runs if "skill_fixed_Mx_" in str(r.get("batch") or "") and r.get("skill_delivered_sha12") and int(r.get("llm_calls") or 0) > 0]
         if len(ext_fixed) < 2:
             errors.append(f"[batch4] Expected >=2 external fixed-body skill runs with delivery proof, got {len(ext_fixed)}")
+        full_text_failures = []
+        for run in ext_fixed:
+            meta = run.get("external_skill_meta") or {}
+            if (
+                meta.get("adaptation") != "unmodified_full_text"
+                or not meta.get("chars")
+                or run.get("skill_delivered_chars") != meta.get("chars")
+                or run.get("skill_delivered_sha12") != str(meta.get("sha256") or "")[:12]
+            ):
+                full_text_failures.append(str(run.get("batch") or run.get("run_id")))
+        if full_text_failures:
+            errors.append(
+                "[batch4] External Skill delivery was not the complete file: "
+                + ", ".join(full_text_failures)
+            )
         ext_auto = [r for r in runs if r.get("batch") == "skill_auto_Mx" and int(r.get("llm_calls") or 0) > 0]
         if len(ext_auto) < 2:
             errors.append(f"[batch4] Expected >=2 external autonomous skill runs, got {len(ext_auto)}")
-        summary["batch4"] = {"executed": len(runs), "ext_fixed_delivered": len(ext_fixed), "ext_auto_runs": len(ext_auto)}
+        summary["batch4"] = {
+            "executed": len(runs),
+            "ext_fixed_delivered": len(ext_fixed),
+            "ext_full_text_delivered": len(ext_fixed) - len(full_text_failures),
+            "ext_auto_runs": len(ext_auto),
+        }
 
     summary["jsonl_records"] = jsonl_count
     return len(errors) == 0, errors, summary

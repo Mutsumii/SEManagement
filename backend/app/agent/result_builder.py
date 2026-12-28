@@ -94,6 +94,7 @@ def _resolve_missing_entity_id(
 def _required_missing_fields(plan_context: ResearchPlanContext) -> set[str]:
     return {
         *STANDARD_COMPARISON_DIMENSIONS.keys(),
+        "comparison_target",
         *plan_context.dimensions,
     }
 
@@ -501,12 +502,52 @@ class ResultBuilder:
             verified_citation_ids=verified_citation_ids,
             warnings=state.warnings,
         )
-        protected_mode = verified_history is not None or recommendation is not None
+        recommendation_ranked = bool(
+            recommendation is not None
+            and recommendation.get("status") == "ranked"
+        )
         protected_materials = (
             build_protected_materials(state, verified_history)
-            if protected_mode
+            if verified_history is not None or recommendation is not None
             else None
         )
+        recommendation_current = bool(
+            recommendation_ranked
+            and protected_materials
+            and protected_materials.get("picks")
+        )
+        if recommendation_ranked and not recommendation_current:
+            invalidated_explanation = (
+                "候选、排序条件或依据在本轮生成后已变化，"
+                "原排名已失效，请重新研究。"
+            )
+            recommendation["status"] = "insufficient_data"
+            recommendation["ranking_method"] = "none"
+            recommendation["candidates"] = []
+            recommendation["evidence_ids"] = []
+            recommendation["explanation"] = invalidated_explanation
+        protected_mode = (
+            verified_history is not None or recommendation_current
+        )
+        if recommendation is not None and not recommendation_current:
+            state.add_warning(
+                f"确定性推荐未形成可用排名（{recommendation['status']}）："
+                f"{recommendation['explanation']} "
+                "本轮继续依据已核实的实体和比较结果回答，不虚构确定排名。"
+            )
+            unknowns = list(
+                (recommendation.get("normalized_requirements") or {}).get(
+                    "unknowns"
+                )
+                or []
+            )
+            if unknowns:
+                state.add_missing(
+                    None,
+                    "推荐约束",
+                    "继续澄清这些条件后才能形成确定排名："
+                    + "、".join(str(item) for item in unknowns),
+                )
         ontology_guidance = None
         try:
             ontology_guidance = get_ontology_registry().guidance(
@@ -588,7 +629,7 @@ class ResultBuilder:
             material_collection_status=state.material_collection_status,
         )
 
-        if recommendation is not None:
+        if recommendation_current:
             state.finalize_method_delivery(
                 "recommendation_path_skips_synthesis"
             )
@@ -844,7 +885,7 @@ class ResultBuilder:
             }
 
         summary = str(raw_synthesis.get("summary") or "").strip()
-        if recommendation is not None:
+        if recommendation_current:
             summary = recommendation["explanation"] or summary
         if not summary:
             summary = "已基于当前已发布知识库和可核实证据整理研究结果，请结合引用与信息缺口查看详情。"
@@ -884,10 +925,12 @@ class ResultBuilder:
                 ReportSection(
                     title="研究结论与来源事实",
                     content=summary,
-                    citation_ids=list(verified_citation_ids),
+                    citation_ids=(
+                        list(verified_citation_ids) if target_entity_ids else []
+                    ),
                 )
             )
-        if recommendation is not None:
+        if recommendation_current:
             sections = [
                 ReportSection(
                     title="推荐结论与依据",
@@ -904,8 +947,7 @@ class ResultBuilder:
             protected_mode
             and protected_materials is not None
             and (
-                recommendation is None
-                or recommendation["status"] == "ranked"
+                recommendation_current
                 or verified_history is not None
             )
         ):
@@ -913,7 +955,7 @@ class ResultBuilder:
             protected_output = deliver_protected(
                 protected_materials,
                 raw_synthesis.get("protected_plan"),
-                recommendation_branch=recommendation is not None,
+                recommendation_branch=recommendation_current,
             )
             protected_rejected = bool(protected_output["rejected"])
             protected_parts = protected_output["parts"]
@@ -936,7 +978,7 @@ class ResultBuilder:
                 for citation in verified_citations_list
                 if citation.evidence_id in used_citation_ids
             ]
-            if recommendation is not None:
+            if recommendation_current:
                 recommendation["explanation"] = summary
                 recommendation["evidence_ids"] = list(
                     dict.fromkeys(
@@ -974,10 +1016,18 @@ class ResultBuilder:
                 if citation.evidence_id in supported_ids
             ]
         elif not protected_mode and verified_citations_list:
-            state.add_warning(
-                "模型未提供可核查的章节或比较单元格引用绑定；"
-                "系统未按自由文本猜测裁剪，保留本轮全部已核实引用。"
-            )
+            if target_entity_ids or state.entity_details:
+                state.add_warning(
+                    "模型未提供可核查的章节或比较单元格引用绑定；"
+                    "系统仅保留已加载或已限定到本轮目标实体的已核实引用。"
+                )
+            else:
+                response_citations = []
+                state.add_warning(
+                    "模型未提供可核查的章节或比较单元格引用绑定，"
+                    "且本轮没有已确认的目标实体；为避免无关引用误导，"
+                    "不保留自由搜索命中实体的引用。"
+                )
 
         # Merge any additional missing_information from synthesis
         raw_extra_missing = raw_synthesis.get("additional_missing_information")

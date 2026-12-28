@@ -1,5 +1,5 @@
 {
-  "completed_at": "2026-12-28T01:49:23.381567Z",
+  "completed_at": "2026-12-28T02:23:02.730914Z",
   "batch1_product_24": {
     "planned": 24,
     "executed": 24,
@@ -9,8 +9,8 @@
     "structural_pass_count": 16,
     "fail_count": 0,
     "blocked_count": 0,
-    "total_llm_calls": 151,
-    "total_tokens": 1066056
+    "total_llm_calls": 133,
+    "total_tokens": 943719
   },
   "batch2_three_task_diag": {
     "planned": 9,

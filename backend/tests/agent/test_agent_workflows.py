@@ -10,7 +10,12 @@ import json
 from pathlib import Path
 
 from app.agent.config import AgentConfig
-from app.agent.executor import ExecutionState, _named_discovered_entity_ids
+from app.agent.executor import (
+    ExecutionState,
+    _explicit_model_tokens,
+    _named_discovered_entity_ids,
+    _negated_only_model_tokens,
+)
 from app.agent.model_client import LLMUnavailableError
 from app.agent.registry import ToolRegistry, build_default_registry
 from app.agent.result_builder import _sanitize_comparison_table
@@ -52,6 +57,15 @@ def test_named_model_tokens_bind_discovered_entities_in_query_order() -> None:
         "product-nvidia-h100-sxm",
         "product-nvidia-h200-sxm",
     ]
+
+
+def test_negated_model_reference_is_not_a_comparison_target() -> None:
+    query = (
+        "请只说明 NVIDIA H200 的显存容量和显存带宽。"
+        "不要用 H100 的参数代替 H200。"
+    )
+    assert _explicit_model_tokens(query) == ["H200"]
+    assert _negated_only_model_tokens(query) == {"h100"}
 
 
 def test_available_comparison_cell_without_verified_evidence_is_downgraded() -> None:

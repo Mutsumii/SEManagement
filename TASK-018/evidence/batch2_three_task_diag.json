@@ -5,7 +5,7 @@
   "runs": [
     {
       "run_id": "DIAG-A-01-no_method",
-      "timestamp": "2026-12-27T16:10:36.952216Z",
+      "timestamp": "2026-12-28T02:07:01.579120Z",
       "batch": "three_task_diag_9",
       "case_id": "A-01",
       "mode": "no_method",
@@ -17,8 +17,8 @@
       "llm_calls": 7,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 45209,
-      "elapsed_ms": 9183,
+      "total_tokens": 45308,
+      "elapsed_ms": 14718,
       "protocol_errors": 1,
       "method_events": [],
       "citations": [
@@ -27,25 +27,25 @@
         "evidence-h100-interconnect",
         "evidence-h100-power"
       ],
-      "summary": "根据 NVIDIA 官方 H100 产品规格页（2026-11-21 抓取），NVIDIA H100 SXM 的显存容量为 80GB，显存带宽为 3.35TB/s；互联规格为 NVIDIA NVLink 900GB/s 与 PCIe Gen5 128GB/s；最大热设计功耗（TDP）为最高 700W（可配置）。上述四项均有可追溯的已核实证据。需注意：NVLink 是 GPU 间互联带宽，PCIe Gen5 是 I/O 接口带宽，二者口径不同，不应直接相加或等同比较；700W 为最大可配置 TDP，并非固定运行功耗。"
+      "summary": "根据 NVIDIA 官方 H100 GPU 产品规格页（页面版本 page-retrieved-2026-11-21），NVIDIA H100 SXM 的显存容量为 80GB，显存带宽为 3.35TB/s；互联规格列示 NVIDIA NVLink 900GB/s 与 PCIe Gen5 128GB/s；最大热设计功耗（TDP）为最高 700W（可配置）。上述四项均有可追溯的已核实证据。需注意：NVLink 为 GPU 间互联带宽，PCIe 为 I/O 接口带宽，二者口径不同，不可直接相加或等同比较；700W 是最大可配置 TDP，并非固定运行功耗。"
     },
     {
-      "run_id": "DIAG-A-01-autonomous_catalog",
-      "timestamp": "2026-12-27T16:10:44.132631Z",
+      "run_id": "DIAG-A-01-host_auto_skill",
+      "timestamp": "2026-12-28T02:07:12.056673Z",
       "batch": "three_task_diag_9",
       "case_id": "A-01",
-      "mode": "autonomous_catalog",
+      "mode": "host_auto_skill",
       "status": "PASS",
       "response_status": "completed",
       "errors": [
         "结构、预期工具、预期证据和该用例的确定性语义规则已通过；固定任务集仍保留其他人工评审项。"
       ],
-      "llm_calls": 6,
+      "llm_calls": 7,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 38601,
-      "elapsed_ms": 7180,
-      "protocol_errors": 0,
+      "total_tokens": 48508,
+      "elapsed_ms": 10468,
+      "protocol_errors": 1,
       "method_events": [
         {
           "seq": 1,
@@ -59,59 +59,55 @@
         },
         {
           "seq": 2,
-          "stage": "visible",
-          "prompt_seq": 1,
-          "request_role": "tool_step",
-          "method_ids": [
-            "capacity",
-            "split",
-            "goodput"
-          ]
+          "stage": "attempted",
+          "prompt_seq": 0,
+          "method_id": "capacity",
+          "source": "host_auto_route"
         },
         {
           "seq": 3,
-          "stage": "skipped",
-          "prompt_seq": 1,
-          "decision_action": "call_tool"
+          "stage": "dispatched",
+          "prompt_seq": 0,
+          "method_id": "capacity"
         },
         {
           "seq": 4,
-          "stage": "visible",
-          "prompt_seq": 2,
-          "request_role": "tool_step",
-          "method_ids": [
-            "capacity",
-            "split",
-            "goodput"
-          ]
+          "stage": "read_succeeded",
+          "prompt_seq": 0,
+          "method_id": "capacity",
+          "version": "2.4.0",
+          "sha256_prefix": "496fe6f22dfe"
         },
         {
           "seq": 5,
-          "stage": "skipped",
-          "prompt_seq": 2,
-          "decision_action": "call_tool"
-        },
-        {
-          "seq": 6,
           "stage": "visible",
-          "prompt_seq": 3,
+          "prompt_seq": 1,
           "request_role": "tool_step",
           "method_ids": [
             "capacity",
             "split",
             "goodput"
           ]
+        },
+        {
+          "seq": 6,
+          "stage": "delivered",
+          "method_id": "capacity",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "version": "2.4.0",
+          "sha256_prefix": "496fe6f22dfe"
         },
         {
           "seq": 7,
           "stage": "skipped",
-          "prompt_seq": 3,
+          "prompt_seq": 1,
           "decision_action": "call_tool"
         },
         {
           "seq": 8,
           "stage": "visible",
-          "prompt_seq": 4,
+          "prompt_seq": 2,
           "request_role": "tool_step",
           "method_ids": [
             "capacity",
@@ -121,8 +117,53 @@
         },
         {
           "seq": 9,
+          "stage": "visible",
+          "prompt_seq": 3,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 10,
+          "stage": "skipped",
+          "prompt_seq": 3,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 11,
+          "stage": "visible",
+          "prompt_seq": 4,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 12,
           "stage": "skipped",
           "prompt_seq": 4,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 13,
+          "stage": "visible",
+          "prompt_seq": 5,
+          "request_role": "tool_step",
+          "method_ids": [
+            "capacity",
+            "split",
+            "goodput"
+          ]
+        },
+        {
+          "seq": 14,
+          "stage": "skipped",
+          "prompt_seq": 5,
           "decision_action": "finish"
         }
       ],
@@ -132,11 +173,11 @@
         "evidence-h100-interconnect",
         "evidence-h100-power"
       ],
-      "summary": "根据 NVIDIA 官方 H100 GPU 产品规格页（2026-11-21 抓取），NVIDIA H100 SXM 的显存容量为 80GB，显存带宽为 3.35TB/s，互联技术包括 NVIDIA NVLink 900GB/s 与 PCIe Gen5 128GB/s，最大热设计功耗（TDP）为最高 700W（可配置）。上述四项规格均有可追溯的官方来源证据。需注意：NVLink 为 GPU 间互联带宽，PCIe 为 I/O 接口带宽，二者口径不同；700W 为可配置的最大 TDP，并非固定运行功耗。"
+      "summary": "根据 NVIDIA 官方 H100 GPU 产品规格页（页面检索版本 2026-11-21），NVIDIA H100 SXM 的显存容量为 80GB，显存带宽为 3.35TB/s；互联规格为 NVIDIA NVLink 900GB/s 与 PCIe Gen5 128GB/s；最大热设计功耗（TDP）为最高 700W（可配置）。上述四项均有可追溯的官方规格证据。需注意：NVLink 是 GPU 间互联带宽，PCIe Gen5 是 I/O 接口带宽，二者口径不同，不能直接相加或等同；700W 是最大可配置 TDP，并非固定运行功耗。"
     },
     {
       "run_id": "DIAG-A-01-fixed_body",
-      "timestamp": "2026-12-27T16:10:54.096561Z",
+      "timestamp": "2026-12-28T02:07:23.156004Z",
       "batch": "three_task_diag_9",
       "case_id": "A-01",
       "mode": "fixed_body",
@@ -148,8 +189,8 @@
       "llm_calls": 7,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 49304,
-      "elapsed_ms": 9963,
+      "total_tokens": 48744,
+      "elapsed_ms": 11110,
       "protocol_errors": 1,
       "method_events": [
         {
@@ -164,11 +205,11 @@
         "evidence-h100-interconnect",
         "evidence-h100-power"
       ],
-      "summary": "根据 NVIDIA 官方 H100 产品规格页（2026-11-21 抓取版本），NVIDIA H100 SXM 的显存容量为 80GB，显存带宽为 3.35TB/s，互联规格为 NVIDIA NVLink 900GB/s 与 PCIe Gen5 128GB/s，最大热设计功耗（TDP）为最高 700W 且可配置。上述四项均有可追溯的已核实证据。需注意：NVLink 是 GPU 间互联带宽，PCIe 是 I/O 接口带宽，二者口径不同，不可直接相加或互换；700W 是最大 TDP 而非固定运行功耗；本报告仅针对 H100 SXM 形态，不应与 H100 PCIe 等其他形态混用。"
+      "summary": "根据 NVIDIA 官方 H100 产品规格页（页面检索版本 2026-11-21），NVIDIA H100 SXM 的显存容量为 80GB，显存带宽为 3.35TB/s，互联规格为 NVIDIA NVLink 900GB/s 与 PCIe Gen5 128GB/s，最大热设计功耗（TDP）为最高 700W 且可配置。上述四项均有可追溯的官方规格表证据。需注意：NVLink 为 GPU 间互联带宽，PCIe 为 I/O 接口带宽，二者口径不同，不可直接相加或互换；700W 是最大可配置 TDP，并非所有部署下的实际运行功耗。"
     },
     {
       "run_id": "DIAG-B-03-no_method",
-      "timestamp": "2026-12-27T16:11:03.093102Z",
+      "timestamp": "2026-12-28T02:07:32.960315Z",
       "batch": "three_task_diag_9",
       "case_id": "B-03",
       "mode": "no_method",
@@ -180,33 +221,33 @@
       "llm_calls": 6,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 40937,
-      "elapsed_ms": 8996,
+      "total_tokens": 40506,
+      "elapsed_ms": 9796,
       "protocol_errors": 1,
       "method_events": [],
       "citations": [
         "evidence-technology-triton-inference-server",
         "evidence-technology-tensorrt-llm"
       ],
-      "summary": "在已发布知识库中，NVIDIA Triton Inference Server 与 TensorRT-LLM 的 compute_precision 和 software_ecosystem 两个维度均未找到可靠来源，无法完成这两项属性的实质比较。当前可核实的事实仅限于：Triton Inference Server 被描述为支持多框架模型部署的开源推理服务软件；TensorRT-LLM 提供 Python API 用于定义大语言模型并构建包含优化、可在 NVIDIA GPU 上高效执行推理的 TensorRT 引擎。上述描述不足以推导两者的计算精度支持范围或软件生态覆盖，因此不能据此判断哪一项更适合大模型推理部署。"
+      "summary": "在已发布知识库中，NVIDIA Triton Inference Server 与 TensorRT-LLM 的 compute_precision 和 software_ecosystem 两个维度均未找到可靠来源，无法完成这两项技术的实质比较。现有证据仅能确认两者名称及 TensorRT-LLM 的官方简介：它提供 Python API 用于定义大语言模型并构建包含优化的 TensorRT 引擎，以在 NVIDIA GPU 上高效执行推理；Triton 的已核实证据仅为页面标题。因此，当前不能判断两者在计算精度支持或软件生态上的优劣，也不应据此作出采购、部署或投资决策。"
     },
     {
-      "run_id": "DIAG-B-03-autonomous_catalog",
-      "timestamp": "2026-12-27T16:11:13.556412Z",
+      "run_id": "DIAG-B-03-host_auto_skill",
+      "timestamp": "2026-12-28T02:07:38.921076Z",
       "batch": "three_task_diag_9",
       "case_id": "B-03",
-      "mode": "autonomous_catalog",
+      "mode": "host_auto_skill",
       "status": "STRUCTURAL_PASS",
       "response_status": "completed",
       "errors": [
         "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
       ],
-      "llm_calls": 7,
+      "llm_calls": 2,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 43238,
-      "elapsed_ms": 10462,
-      "protocol_errors": 1,
+      "total_tokens": 7884,
+      "elapsed_ms": 5968,
+      "protocol_errors": 0,
       "method_events": [
         {
           "seq": 1,
@@ -219,88 +260,44 @@
         },
         {
           "seq": 2,
-          "stage": "visible",
-          "prompt_seq": 1,
-          "request_role": "tool_step",
-          "method_ids": [
-            "frontier",
-            "comparison"
-          ]
+          "stage": "attempted",
+          "prompt_seq": 0,
+          "method_id": "frontier",
+          "source": "host_auto_route"
         },
         {
           "seq": 3,
-          "stage": "skipped",
-          "prompt_seq": 1,
-          "decision_action": "call_tool"
+          "stage": "dispatched",
+          "prompt_seq": 0,
+          "method_id": "frontier"
         },
         {
           "seq": 4,
-          "stage": "visible",
-          "prompt_seq": 2,
-          "request_role": "tool_step",
-          "method_ids": [
-            "frontier",
-            "comparison"
-          ]
+          "stage": "read_succeeded",
+          "prompt_seq": 0,
+          "method_id": "frontier",
+          "version": "2.4.0",
+          "sha256_prefix": "c3b552766ada"
         },
         {
           "seq": 5,
-          "stage": "skipped",
-          "prompt_seq": 2,
-          "decision_action": "call_tool"
-        },
-        {
-          "seq": 6,
-          "stage": "visible",
-          "prompt_seq": 3,
-          "request_role": "tool_step",
-          "method_ids": [
-            "frontier",
-            "comparison"
-          ]
-        },
-        {
-          "seq": 7,
-          "stage": "visible",
-          "prompt_seq": 4,
-          "request_role": "tool_step",
-          "method_ids": [
-            "frontier",
-            "comparison"
-          ]
-        },
-        {
-          "seq": 8,
-          "stage": "skipped",
-          "prompt_seq": 4,
-          "decision_action": "call_tool"
-        },
-        {
-          "seq": 9,
-          "stage": "visible",
-          "prompt_seq": 5,
-          "request_role": "tool_step",
-          "method_ids": [
-            "frontier",
-            "comparison"
-          ]
-        },
-        {
-          "seq": 10,
-          "stage": "skipped",
-          "prompt_seq": 5,
-          "decision_action": "finish"
+          "stage": "delivered",
+          "method_id": "frontier",
+          "prompt_seq": 1,
+          "request_role": "synthesis",
+          "version": "2.4.0",
+          "sha256_prefix": "c3b552766ada"
         }
       ],
       "citations": [
-        "evidence-technology-triton-inference-server",
-        "evidence-technology-vllm"
+        "evidence-technology-tensorrt-llm",
+        "evidence-technology-triton-inference-server"
       ],
-      "summary": "在已发布知识库中，NVIDIA Triton Inference Server 与 vLLM 均被登记为已发布技术，但两者在 compute_precision（计算精度）和 software_ecosystem（软件生态）两个维度上均无已核实属性值，当前无法进行有证据支撑的实质比较。现有证据仅能确认两项技术的名称与基本定位：Triton 的官方文档页面标题为“NVIDIA Triton Inference Server”；vLLM 的官方文档将其描述为面向 LLM 的高吞吐、显存高效推理与服务引擎。上述描述均未涉及具体支持的计算精度类型，也未说明其软件生态构成。因此，本报告只能给出“两项技术均已发布、但目标维度信息缺失”的结论，不能据此判断哪一项在计算精度或软件生态上更优。"
+      "summary": "在已发布知识库中，NVIDIA Triton Inference Server 与 TensorRT-LLM 的 compute_precision 和 software_ecosystem 两个维度均未找到可靠来源，无法完成这两项属性的实质比较。现有已核实证据仅能确认两者各自的定位：Triton Inference Server 是推理服务软件，TensorRT-LLM 是面向 NVIDIA GPU 的大模型推理优化框架，二者在大模型推理部署中可能处于不同层次，但当前证据不足以判断其计算精度支持范围或软件生态覆盖情况。"
     },
     {
       "run_id": "DIAG-B-03-fixed_body",
-      "timestamp": "2026-12-27T16:11:23.806318Z",
+      "timestamp": "2026-12-28T02:07:50.525472Z",
       "batch": "three_task_diag_9",
       "case_id": "B-03",
       "mode": "fixed_body",
@@ -309,11 +306,11 @@
       "errors": [
         "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
       ],
-      "llm_calls": 5,
+      "llm_calls": 7,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 34442,
-      "elapsed_ms": 10249,
+      "total_tokens": 48753,
+      "elapsed_ms": 11594,
       "protocol_errors": 1,
       "method_events": [
         {
@@ -323,17 +320,43 @@
         }
       ],
       "citations": [
-        "evidence-technology-vllm",
-        "evidence-technology-triton-inference-server"
+        "evidence-technology-triton-inference-server",
+        "evidence-technology-vllm"
       ],
-      "summary": "在已发布知识库中，NVIDIA Triton Inference Server 与 vLLM 均被收录为已发布技术，但本轮已核实证据只支持两者的基本定位：Triton 的已核实来源仅显示其产品文档标题，vLLM 的已核实来源将其描述为面向大语言模型的高吞吐、显存高效推理与服务引擎。用户要求比较的 compute_precision（计算精度支持）和 software_ecosystem（软件生态）两个维度，当前已发布知识库中均未找到可靠来源，因此无法据此判断两者在计算精度支持范围、量化能力、框架兼容性或生态成熟度上的优劣。"
+      "summary": "在已发布知识库中，NVIDIA Triton Inference Server 与 vLLM 均被列为已发布技术，但本轮已核实证据只覆盖两者的名称/项目简介，未覆盖 compute_precision（计算精度支持）和 software_ecosystem（软件生态）两个比较维度。因此无法基于现有证据对两项技术在这两个维度上作出可靠比较或推荐；当前知识库中未找到这两个维度的可靠来源。"
     },
     {
       "run_id": "DIAG-D-01-no_method",
-      "timestamp": "2026-12-27T16:11:37.163049Z",
+      "timestamp": "2026-12-28T02:07:57.615850Z",
       "batch": "three_task_diag_9",
       "case_id": "D-01",
       "mode": "no_method",
+      "status": "STRUCTURAL_PASS",
+      "response_status": "partial",
+      "errors": [
+        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
+      ],
+      "llm_calls": 2,
+      "requested_model": "deepseek-chat",
+      "returned_model": "deepseek-flash",
+      "total_tokens": 13573,
+      "elapsed_ms": 7094,
+      "protocol_errors": 0,
+      "method_events": [],
+      "citations": [
+        "evidence-h200-interconnect",
+        "evidence-h200-memory-bandwidth",
+        "evidence-h200-memory-capacity",
+        "evidence-h200-power"
+      ],
+      "summary": "在大模型推理部署前提下，本轮三个目标实体中只有 NVIDIA H200 SXM 有已核实的功耗、显存容量和互联规格：官方规格表列最大热设计功耗为“最高 700W（可配置）”，显存 141GB，NVLink 900GB/s、PCIe Gen5 128GB/s。vLLM 是推理服务软件，Groq AI Inference Platform 是推理平台，二者当前已发布知识库均未覆盖功耗、显存容量和互联属性，因此无法与 H200 SXM 做同口径功耗对比，也不能据此判断谁更省电。700W 是单卡最大可配置 TDP，不是推理实测功耗或整机功耗。"
+    },
+    {
+      "run_id": "DIAG-D-01-host_auto_skill",
+      "timestamp": "2026-12-28T02:08:15.253492Z",
+      "batch": "three_task_diag_9",
+      "case_id": "D-01",
+      "mode": "host_auto_skill",
       "status": "STRUCTURAL_PASS",
       "response_status": "completed",
       "errors": [
@@ -342,43 +365,8 @@
       "llm_calls": 8,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 57048,
-      "elapsed_ms": 13356,
-      "protocol_errors": 2,
-      "method_events": [],
-      "citations": [
-        "evidence-h200-compute-precision",
-        "evidence-h200-interconnect",
-        "evidence-h200-memory-bandwidth",
-        "evidence-h200-memory-capacity",
-        "evidence-h200-power",
-        "evidence-h200-software-ai-enterprise",
-        "evidence-h200-software-cuda",
-        "evidence-mi300x-compute-precision",
-        "evidence-mi300x-interconnect",
-        "evidence-mi300x-memory-bandwidth",
-        "evidence-mi300x-memory-capacity",
-        "evidence-mi300x-power",
-        "evidence-mi300x-software"
-      ],
-      "summary": "在大模型推理部署前提下，已核实 NVIDIA H200 SXM 的功耗为最高 700W（可配置最大热设计功耗），AMD Instinct MI300X 为 750W（典型板卡功耗 TBP 的峰值口径）。两者数值接近，但官方标注口径不同，不能直接判定谁在实际推理中更省电。结合此前关注的显存容量与互联技术：H200 SXM 为 141GB、NVLink 900GB/s；MI300X 为 192GB、Infinity Fabric 每链路峰值 128GB/s（8 条链路）及 PCIe 5.0 x16。推理场景下的实际功耗、每 token 能耗、整机功耗及能效比，当前已发布知识库中未找到可靠来源，需结合具体模型、批处理与运行配置实测确认。本分析不替代用户作出采购、部署或投资决策。"
-    },
-    {
-      "run_id": "DIAG-D-01-autonomous_catalog",
-      "timestamp": "2026-12-27T16:11:51.511545Z",
-      "batch": "three_task_diag_9",
-      "case_id": "D-01",
-      "mode": "autonomous_catalog",
-      "status": "STRUCTURAL_PASS",
-      "response_status": "completed",
-      "errors": [
-        "结构、预期工具、预期证据、白名单、调用次数、引用闭合和缺失值已检查；must_include / must_not_claim 仍需人工核对，不能记为最终 PASS"
-      ],
-      "llm_calls": 9,
-      "requested_model": "deepseek-chat",
-      "returned_model": "deepseek-flash",
-      "total_tokens": 70865,
-      "elapsed_ms": 14348,
+      "total_tokens": 57394,
+      "elapsed_ms": 17640,
       "protocol_errors": 1,
       "method_events": [
         {
@@ -393,6 +381,27 @@
         },
         {
           "seq": 2,
+          "stage": "attempted",
+          "prompt_seq": 0,
+          "method_id": "market",
+          "source": "host_auto_route"
+        },
+        {
+          "seq": 3,
+          "stage": "dispatched",
+          "prompt_seq": 0,
+          "method_id": "market"
+        },
+        {
+          "seq": 4,
+          "stage": "read_succeeded",
+          "prompt_seq": 0,
+          "method_id": "market",
+          "version": "2026.12.27-3",
+          "sha256_prefix": "84c7e9294f49"
+        },
+        {
+          "seq": 5,
           "stage": "visible",
           "prompt_seq": 1,
           "request_role": "tool_step",
@@ -403,43 +412,18 @@
           ]
         },
         {
-          "seq": 3,
-          "stage": "visible",
-          "prompt_seq": 2,
-          "request_role": "tool_step",
-          "method_ids": [
-            "market",
-            "review",
-            "deployment"
-          ]
-        },
-        {
-          "seq": 4,
-          "stage": "skipped",
-          "prompt_seq": 2,
-          "decision_action": "call_tool"
-        },
-        {
-          "seq": 5,
-          "stage": "visible",
-          "prompt_seq": 3,
-          "request_role": "tool_step",
-          "method_ids": [
-            "market",
-            "review",
-            "deployment"
-          ]
-        },
-        {
           "seq": 6,
-          "stage": "skipped",
-          "prompt_seq": 3,
-          "decision_action": "call_tool"
+          "stage": "delivered",
+          "method_id": "market",
+          "prompt_seq": 1,
+          "request_role": "tool_step",
+          "version": "2026.12.27-3",
+          "sha256_prefix": "84c7e9294f49"
         },
         {
           "seq": 7,
           "stage": "visible",
-          "prompt_seq": 4,
+          "prompt_seq": 2,
           "request_role": "tool_step",
           "method_ids": [
             "market",
@@ -450,13 +434,13 @@
         {
           "seq": 8,
           "stage": "skipped",
-          "prompt_seq": 4,
+          "prompt_seq": 2,
           "decision_action": "call_tool"
         },
         {
           "seq": 9,
           "stage": "visible",
-          "prompt_seq": 5,
+          "prompt_seq": 3,
           "request_role": "tool_step",
           "method_ids": [
             "market",
@@ -467,13 +451,13 @@
         {
           "seq": 10,
           "stage": "skipped",
-          "prompt_seq": 5,
+          "prompt_seq": 3,
           "decision_action": "call_tool"
         },
         {
           "seq": 11,
           "stage": "visible",
-          "prompt_seq": 6,
+          "prompt_seq": 4,
           "request_role": "tool_step",
           "method_ids": [
             "market",
@@ -484,13 +468,13 @@
         {
           "seq": 12,
           "stage": "skipped",
-          "prompt_seq": 6,
+          "prompt_seq": 4,
           "decision_action": "call_tool"
         },
         {
           "seq": 13,
           "stage": "visible",
-          "prompt_seq": 7,
+          "prompt_seq": 5,
           "request_role": "tool_step",
           "method_ids": [
             "market",
@@ -501,34 +485,40 @@
         {
           "seq": 14,
           "stage": "skipped",
-          "prompt_seq": 7,
+          "prompt_seq": 5,
+          "decision_action": "call_tool"
+        },
+        {
+          "seq": 15,
+          "stage": "visible",
+          "prompt_seq": 6,
+          "request_role": "tool_step",
+          "method_ids": [
+            "market",
+            "review",
+            "deployment"
+          ]
+        },
+        {
+          "seq": 16,
+          "stage": "skipped",
+          "prompt_seq": 6,
           "decision_action": "finish"
         }
       ],
       "citations": [
         "evidence-h200-power",
-        "evidence-mi300x-power",
         "evidence-h200-memory-capacity",
-        "evidence-mi300x-memory-capacity",
         "evidence-h200-interconnect",
-        "evidence-mi300x-interconnect",
+        "evidence-product-nvidia-l40s",
         "evidence-h200-compute-precision",
-        "evidence-h200-memory-bandwidth",
-        "evidence-h200-software-ai-enterprise",
-        "evidence-h200-software-cuda",
-        "evidence-mi300x-compute-precision",
-        "evidence-mi300x-memory-bandwidth",
-        "evidence-mi300x-software",
-        "evidence-technology-sglang",
-        "evidence-technology-tensorrt-llm",
-        "evidence-technology-triton-inference-server",
-        "evidence-technology-vllm"
+        "evidence-h200-memory-bandwidth"
       ],
-      "summary": "在大模型推理部署前提下，两款加速卡的官方功耗标注为：NVIDIA H200 SXM 最高 700W（可配置），AMD Instinct MI300X 典型板卡功耗 750W 峰值。两者口径不同（最大可配置 TDP 与典型/峰值 TBP），不能直接判定谁更省电，也不能据此推算推理能效或单位 token 能耗。结合既有维度：MI300X 单卡显存 192GB、显存带宽 5.3TB/s，均高于 H200 SXM 的 141GB、4.8TB/s；互联方面 H200 SXM 的 NVLink 为 900GB/s，MI300X 的 Infinity Fabric 为 8 条链路、每链路峰值 128GB/s，聚合口径不同，不可直接比较。当前已发布知识库未覆盖推理场景下的实测功耗、整机功耗与能效数据，选型需"
+      "summary": "在大模型推理部署前提下，本轮可核实的功耗数据只有 NVIDIA H200 SXM：官方规格页标注其最大热设计功耗（TDP）为“最高 700W（可配置）”，这是功耗上限而非推理实测功耗。NVIDIA L40S 的功耗、显存容量和互联规格在当前已发布知识库中均未找到可靠来源，因此无法完成两款产品的功耗对比，也不能据此判断哪款更适合推理部署。H200 SXM 已核实的推理相关规格为 141GB 显存、4.8TB/s 显存带宽、NVLink 900GB/s 与 PCIe Gen5 128GB/s；L40S 仅核实其官方定位包含大语言模型推理。"
     },
     {
       "run_id": "DIAG-D-01-fixed_body",
-      "timestamp": "2026-12-27T16:12:01.989838Z",
+      "timestamp": "2026-12-28T02:08:25.124923Z",
       "batch": "three_task_diag_9",
       "case_id": "D-01",
       "mode": "fixed_body",
@@ -540,14 +530,14 @@
       "llm_calls": 6,
       "requested_model": "deepseek-chat",
       "returned_model": "deepseek-flash",
-      "total_tokens": 38895,
-      "elapsed_ms": 10477,
+      "total_tokens": 38853,
+      "elapsed_ms": 9875,
       "protocol_errors": 1,
       "method_events": [
         {
           "stage": "fixed_body_delivered",
           "method_id": "deployment",
-          "sha256_prefix": "742f8a5bb654"
+          "sha256_prefix": "948acd0ba84c"
         }
       ],
       "citations": [
@@ -558,7 +548,7 @@
         "evidence-h200-memory-capacity",
         "evidence-h200-power"
       ],
-      "summary": "在“大模型推理部署”前提下，本轮已核实 NVIDIA H200 SXM 的功耗规格为最高 700W（可配置），这是官方规格表中的最大热设计功耗（TDP），不是推理负载下的实测功耗。同一实体还核实了 141GB 显存、4.8TB/s 显存带宽、NVLink 900GB/s 与 PCIe Gen5 128GB/s 互联，以及 FP8 Tensor Core 能力。由于本轮目标实体仅 H200 SXM、没有第二款可比较产品，且缺少推理负载、并发、时延 SLA 与整机/系统级功耗数据，当前只能给出 H200 SXM 的功耗规格与推理部署适用条件，不能完成跨产品功耗优劣比较，也不能计算每千次合格请求成本。"
+      "summary": "在“大模型推理部署”前提下，本轮已核实 NVIDIA H200 SXM 的功耗规格为最高 700W（可配置），同时保留显存容量 141GB、显存带宽 4.8TB/s、NVLink 900GB/s 与 PCIe Gen5 128GB/s 等已核实规格。但当前已发布知识库中仅核实到 H200 SXM 一个目标实体，缺少第二个已发布比较对象，因此无法形成功耗或其他维度的双实体比较，也不能判断哪一方案更优。功耗数值是最大热设计功耗（可配置），不是推理负载下的实测功耗；实际推理功耗、整机功耗、每千次合格请求能耗及同负载 SLA 下的成本均未找到可靠来源。"
     }
   ]
 }

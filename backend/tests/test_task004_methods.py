@@ -123,7 +123,7 @@ def test_method_card_is_read_on_demand_and_never_becomes_evidence() -> None:
     service = AgentService(
         registry=build_default_registry(use_mock=True),
         model_client=model,
-        config=AgentConfig(),
+        config=AgentConfig(method_auto_route_enabled=False),
     )
 
     response = service.run({"query": query})
@@ -186,7 +186,7 @@ def test_method_candidates_can_be_skipped_without_forcing_analysis() -> None:
     service = AgentService(
         registry=build_default_registry(use_mock=True),
         model_client=model,
-        config=AgentConfig(),
+        config=AgentConfig(method_auto_route_enabled=False),
     )
 
     response = service.run({"query": query})
@@ -215,7 +215,10 @@ def test_method_read_failures_repeat_and_exhaust_only_the_shared_eight_call_budg
     service = AgentService(
         registry=build_default_registry(use_mock=True),
         model_client=model,
-        config=AgentConfig(max_tool_calls=8),
+        config=AgentConfig(
+            max_tool_calls=8,
+            method_auto_route_enabled=False,
+        ),
     )
 
     response = service.run({"query": "请分析命中率的分母与统计权重。"})
